@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Überraschungskisten – Tüdelkaffe (Demo-Shop)</title>
+<meta name="description" content="Du wählst Größe und Stimmung, den Inhalt verraten wir nicht. Auch die Landschaft hier ist jedes Mal eine andere.">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body data-stil="bunt">
+<div class="demo" role="note">Fiktiver Demo-Shop – keine echten Bestellungen.<span class="demo-lang"> Alle Produkte, Preise und Daten sind erfunden.</span></div>
+<header class="leiste">
+  <div class="innen">
+    <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 16h28l-3 18H9z" fill="#C9A26B"/><path d="M6 16l5-6h18l5 6z" fill="#E0C089"/><path d="M15 9c0-3 3-4 3-6M21 9c0-3 3-4 3-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> <span class="logo-text">Tüdelkaffe</span></a>
+    <nav aria-label="Hauptmenü">
+      <ul>
+        <li><a href="index.html">Galerie</a></li><li><a href="welten.html">Welten</a></li><li><a href="shop.html" aria-current="page">Shop</a></li><li><a href="workshops.html">Workshops</a></li><li><a href="ueber-uns.html">Über uns</a></li>
+        <li><a class="korb-link" href="warenkorb.html">Warenkorb <span class="zaehler" data-korb-anzahl hidden>0</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="kopfbild" data-landschaft="ueberraschung" aria-labelledby="titel">
+  <div class="kopf-ebenen" aria-hidden="true"></div>
+  <button class="knopf hell wuerfel" type="button" data-wuerfel>Neue Landschaft würfeln</button><p class="landschaft-name">Gerade zu sehen: <span data-landschaft-name></span></p>
+  <div class="kopf-text"><div class="innen">
+    <p class="pfad"><a href="shop.html">Shop</a> / Überraschungskisten</p>
+    <h1 id="titel">Überraschungskisten</h1>
+    <p>Du wählst Größe und Stimmung, den Inhalt verraten wir nicht. Auch die Landschaft hier ist jedes Mal eine andere.</p>
+  </div></div>
+</section>
+<section class="abschnitt" aria-label="Produkte">
+  <div class="innen">
+    <p class="einleitung">Jede Überraschungskiste enthält ein komplettes Kreativprojekt mit Anleitung und Getränk. Zu jeder Landschaft, die oben auftauchen kann, gibt es eine eigene Kiste: Wüstennacht, Blumenwiese und Weinberg.</p>
+    <div class="filter welt-filter" role="group" aria-label="Nach Welt filtern" data-welt-filter></div>
+    <div class="gitter" data-produkte="ueberraschung"></div>
+    <p class="klein" style="margin-top:2rem">Alle Preise inkl. MwSt., zzgl. Versand. Ab 50 € versandkostenfrei. Fiktive Angaben.</p>
+  </div>
+</section>
+</main>
+
+<footer class="fuss">
+  <div class="innen">
+    <div>
+      <p><strong>Tüdelkaffe</strong> – Kreativkisten mit Kaffee und Tee.</p>
+      <p class="klein" style="color:#CFC4AE">Ein erfundenes Unternehmen aus einem Weiterbildungsprojekt. © 2026 (fiktiv)</p>
+    </div>
+    <nav aria-label="Weitere Seiten">
+      <a href="index.html">Zurück in die Galerie</a>
+      <a href="impressum.html">Impressum</a>
+      <a href="datenschutz.html">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="js/landschaften.js"></script>
+<script src="js/produkte.js"></script>
+<script src="js/shop.js"></script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tüdelkaffe – Kreativkisten mit Kaffee und Tee (Demo-Shop)</title>
+<meta name="description" content="Fiktiver Demo-Shop: Tüdelkisten mit Bastelmaterial, Anleitung und Kaffee oder Tee, dazu Online-Workshops.">
+<style>
+  /* ---------- Grundwerte (Farben, Schriften) ---------- */
+  :root {
+    /* maritim */
+    --meer: #16324F;
+    --sand: #F2E6CF;
+    --signal: #C23B22;
+    /* warm & handgemacht */
+    --hafer: #EFE4CC;
+    --salbei: #4A6A47;
+    --rost: #9A4325;
+    --tinte: #2E2922;
+    /* bunt & verspielt */
+    --pfirsich: #FFE3D1;
+    --minze: #BFEBD6;
+    --flieder: #DCCBF5;
+    --zitrone: #FFE48A;
+    --pflaume: #2B2440;
+    /* ruhig & minimalistisch */
+    --weiss: #FFFFFF;
+    --schwarz: #000000;
+    --grau: #5C5C5C;
+
+    --serif: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --sans: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --maxbreite: 68rem;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    color: var(--tinte);
+    background: var(--meer);
+  }
+  img, svg { display: block; max-width: 100%; }
+  h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; margin: 0 0 .5em; text-wrap: balance; }
+  h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); letter-spacing: -.01em; }
+  h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); }
+  h3 { font-size: 1.35rem; }
+  p { margin: 0 0 1em; max-width: 62ch; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid var(--zitrone); outline-offset: 3px; border-radius: 4px; }
+
+  .innen { max-width: var(--maxbreite); margin: 0 auto; padding: 0 1.5rem; position: relative; z-index: 1; }
+
+  /* ---------- Demo-Hinweis ---------- */
+  .demo {
+    background: var(--zitrone);
+    color: var(--pflaume);
+    text-align: center;
+    font-size: .95rem;
+    padding: .55rem 1rem;
+    font-weight: 600;
+  }
+
+  /* ---------- Kopfzeile ---------- */
+  .kopf { background: var(--meer); color: var(--sand); }
+  .kopf .innen { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: 1.1rem; padding-bottom: 1.1rem; flex-wrap: wrap; }
+  .logo { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; text-decoration: none; display: flex; align-items: center; gap: .5rem; }
+  .logo svg { width: 34px; height: 34px; }
+  .kopf nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.4rem; flex-wrap: wrap; }
+  .kopf nav a { text-decoration: none; padding: .2rem 0; border-bottom: 2px solid transparent; }
+  .kopf nav a:hover { border-bottom-color: var(--sand); }
+
+  /* ---------- Wellen-Übergänge ---------- */
+  .welle { display: block; width: 100%; height: 80px; margin-top: -1px; }
+  .welle path { transition: d .6s; }
+
+  /* ---------- Schwebende Formen ---------- */
+  .schwebt { position: absolute; pointer-events: none; z-index: 0; animation: schweben 9s ease-in-out infinite; }
+  .schwebt.langsam { animation-duration: 13s; }
+  .schwebt.versetzt { animation-delay: -4s; }
+  @keyframes schweben {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    50% { transform: translate(6px, -14px) rotate(4deg); }
+  }
+
+  /* ---------- 1  Maritim: Start ---------- */
+  .start { background: var(--meer); color: var(--sand); position: relative; overflow: hidden; padding: 2.5rem 0 1rem; }
+  .start .innen { display: grid; grid-template-columns: 1.1fr .9fr; gap: 2rem; align-items: center; }
+  .start p { font-size: 1.2rem; color: #E6DCC6; }
+  .knopf {
+    display: inline-block;
+    font: 600 1.05rem var(--sans);
+    padding: .85rem 1.5rem;
+    border-radius: 999px;
+    border: 0;
+    cursor: pointer;
+    text-decoration: none;
+    transition: transform .15s;
+  }
+  .knopf:hover { transform: translateY(-2px); }
+  .knopf.signal { background: var(--signal); color: #fff; }
+  .knopf.leise { background: transparent; color: var(--sand); box-shadow: inset 0 0 0 2px var(--sand); margin-left: .6rem; }
+  .kiste-bild { width: 100%; max-width: 420px; justify-self: center; }
+  .kiste-bild .ding { animation: aufsteigen 7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .kiste-bild .d2 { animation-delay: -1.8s; }
+  .kiste-bild .d3 { animation-delay: -3.5s; }
+  .kiste-bild .d4 { animation-delay: -5.2s; }
+  @keyframes aufsteigen {
+    0%, 100% { transform: translateY(0) rotate(-3deg); }
+    50% { transform: translateY(-16px) rotate(4deg); }
+  }
+
+  /* ---------- 2  Warm & handgemacht: Kisten ---------- */
+  .kisten { background: var(--hafer); color: var(--tinte); position: relative; overflow: hidden; padding: 1.5rem 0 3rem; }
+  .kisten h2 { color: var(--salbei); }
+  .kisten .einleitung { margin-bottom: 2.2rem; }
+  .produkte { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5rem; }
+  .produkt {
+    background: #FBF6EA;
+    padding: 1.8rem 1.8rem 1.6rem;
+    border-radius: 6px 22px 8px 18px;
+    border: 1.5px dashed #B59D74;
+    position: relative;
+  }
+  .produkt:nth-child(2) { transform: rotate(.6deg); margin-top: 1.5rem; }
+  .produkt:first-child { transform: rotate(-.5deg); }
+  .produkt svg { width: 72px; height: 72px; margin-bottom: .6rem; }
+  .produkt ul { padding-left: 1.1rem; margin: 0 0 1.2rem; }
+  .preiszeile { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+  .preis { font-family: var(--serif); font-size: 1.8rem; color: var(--rost); font-weight: 600; }
+  .knopf.rost { background: var(--rost); color: #fff; font-size: .98rem; padding: .7rem 1.2rem; }
+  .hinweis { font-size: .9rem; color: #5A5146; margin-top: 1.6rem; }
+
+  /* ---------- 3  Bunt & verspielt: Workshop ---------- */
+  .workshop { background: var(--pfirsich); color: var(--pflaume); position: relative; overflow: hidden; padding: 1.5rem 0 3.5rem; }
+  .workshop .zweispaltig { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem; align-items: start; }
+  .ablauf { list-style: none; counter-reset: schritt; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  .ablauf li { counter-increment: schritt; display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; align-items: center; background: #fff8f2; padding: .9rem 1rem; border-radius: 999px 24px 24px 999px; }
+  .ablauf li::before {
+    content: counter(schritt);
+    width: 3rem; height: 3rem; border-radius: 50%;
+    display: grid; place-items: center;
+    font: 700 1.3rem var(--serif);
+  }
+  .ablauf li:nth-child(1)::before { background: var(--minze); }
+  .ablauf li:nth-child(2)::before { background: var(--flieder); }
+  .ablauf li:nth-child(3)::before { background: var(--zitrone); }
+  .ticket {
+    background: var(--flieder);
+    border-radius: 40px;
+    padding: 2rem;
+    position: relative;
+  }
+  .ticket .preis { color: var(--pflaume); }
+  .knopf.pflaume { background: var(--pflaume); color: #fff; }
+  .termine { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.4rem; padding: 0; list-style: none; }
+  .termine li { background: #fff; border-radius: 999px; padding: .3rem .9rem; font-size: .95rem; }
+
+  /* ---------- 4  Ruhig & minimalistisch: Gutschein, Über uns ---------- */
+  .ruhig { background: var(--weiss); color: var(--schwarz); position: relative; overflow: hidden; padding: 2rem 0 4rem; }
+  .ruhig .zweispaltig { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; }
+  .ruhig p { color: #2A2A2A; }
+  .gutschein { border-top: 2px solid var(--schwarz); padding-top: 1.4rem; }
+  .gutschein .preis { color: var(--schwarz); }
+  .betraege { display: flex; gap: .6rem; flex-wrap: wrap; margin: 0 0 1.4rem; }
+  .betraege button {
+    font: 600 1rem var(--sans); padding: .55rem 1.1rem; border-radius: 999px;
+    border: 1.5px solid var(--schwarz); background: #fff; color: var(--schwarz); cursor: pointer;
+  }
+  .betraege button[aria-pressed="true"] { background: var(--schwarz); color: #fff; }
+  .knopf.schwarz { background: var(--schwarz); color: #fff; }
+  .ueber { border-top: 2px solid var(--schwarz); padding-top: 1.4rem; }
+  .ueber .klein { font-size: .9rem; color: var(--grau); }
+
+  /* ---------- Fuß (wieder maritim) ---------- */
+  .fuss { background: var(--meer); color: var(--sand); padding: 1rem 0 2.5rem; }
+  .fuss .innen { display: flex; justify-content: space-between; gap: 1.5rem; flex-wrap: wrap; align-items: baseline; }
+  .fuss nav { display: flex; gap: 1.4rem; }
+  .platzhalter { background: #0F2640; color: var(--sand); padding: 2rem 0; font-size: .95rem; }
+  .platzhalter h3 { font-size: 1.1rem; }
+  .platzhalter section + section { margin-top: 1.5rem; }
+
+  /* ---------- Meldung (Demo-Warenkorb) ---------- */
+  .meldung {
+    position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 150%);
+    background: var(--pflaume); color: #fff; padding: .9rem 1.4rem; border-radius: 14px;
+    max-width: calc(100% - 2rem); z-index: 10; transition: transform .35s ease, visibility .35s;
+    visibility: hidden;
+  }
+  .meldung.sichtbar { transform: translate(-50%, 0); visibility: visible; }
+
+  /* ---------- Handy ---------- */
+  @media (max-width: 760px) {
+    .start .innen, .produkte, .workshop .zweispaltig, .ruhig .zweispaltig { grid-template-columns: 1fr; }
+    .produkt:nth-child(2) { margin-top: 0; }
+    .kiste-bild { max-width: 300px; order: -1; }
+    .knopf.leise { margin: .8rem 0 0; }
+    .ruhig .zweispaltig { gap: 2.5rem; }
+    .welle { height: 48px; }
+    /* schwebende Formen am Rand halten, damit sie keinen Text überdecken */
+    .schwebt { opacity: .45; scale: .6; }
+    .kisten .schwebt, .ruhig .schwebt { top: 1rem !important; right: -10px !important; left: auto !important; bottom: auto !important; }
+    .kisten .schwebt + .schwebt { display: none; }
+    .workshop .schwebt { top: .5rem !important; bottom: auto !important; }
+    .workshop .schwebt:nth-child(1) { right: -10px !important; }
+    .workshop .schwebt:nth-child(2) { left: auto !important; right: 50px !important; }
+    .workshop .schwebt:nth-child(3) { left: -6px !important; }
+  }
+
+  /* ---------- Weniger Bewegung, wenn gewünscht ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="demo" role="note">Fiktiver Demo-Shop – keine echten Bestellungen. Alle Produkte, Preise und Daten sind erfunden.</div>
+
+<header class="kopf">
+  <div class="innen">
+    <a class="logo" href="#">
+      <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 16h28l-3 18H9z" fill="#C9A26B"/><path d="M6 16l5-6h18l5 6z" fill="#E0C089"/><path d="M15 9c0-3 3-4 3-6M21 9c0-3 3-4 3-6" stroke="#F2E6CF" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      Tüdelkaffe
+    </a>
+    <nav aria-label="Hauptmenü">
+      <ul>
+        <li><a href="#kisten">Kisten</a></li>
+        <li><a href="#workshop">Workshops</a></li>
+        <li><a href="#gutschein">Gutschein</a></li>
+        <li><a href="#ueber-uns">Über uns</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <!-- 1  Start: maritim -->
+  <section class="start" aria-labelledby="start-titel">
+    <svg class="schwebt langsam" style="left:4%; top:12%; width:90px" viewBox="0 0 90 20" aria-hidden="true"><path d="M2 10q11-9 22 0t22 0 22 0 22 0" stroke="#2C5378" stroke-width="3" fill="none"/></svg>
+    <svg class="schwebt versetzt" style="right:8%; bottom:10%; width:70px" viewBox="0 0 90 20" aria-hidden="true"><path d="M2 10q11-9 22 0t22 0 22 0 22 0" stroke="#2C5378" stroke-width="3" fill="none"/></svg>
+
+    <div class="innen">
+      <div>
+        <h1 id="start-titel">Kiste auf, Kopf aus.</h1>
+        <p>Bastelmaterial, Anleitung und ein guter Tee oder Kaffee – alles in einer Kiste. Für Abende, an denen du einfach tüdeln willst.</p>
+        <a class="knopf signal" href="#kisten">Kisten ansehen</a>
+        <a class="knopf leise" href="#workshop">Workshop buchen</a>
+      </div>
+
+      <svg class="kiste-bild" viewBox="0 0 400 360" role="img" aria-label="Offene Kiste, aus der Pinsel, Garnknäuel, Teebeutel und Kaffeebohne schweben">
+        <!-- schwebende Dinge -->
+        <g class="ding d1"><!-- Pinsel -->
+          <rect x="70" y="60" width="12" height="90" rx="5" fill="#E0C089" transform="rotate(-25 76 105)"/>
+          <rect x="66" y="40" width="20" height="26" rx="4" fill="#C23B22" transform="rotate(-25 76 105)"/>
+        </g>
+        <g class="ding d2"><!-- Garnknäuel -->
+          <circle cx="195" cy="70" r="34" fill="#BFEBD6"/>
+          <path d="M168 55q27 20 54 0M165 75q30 18 60 0M175 95q20-50 40-58" stroke="#4A6A47" stroke-width="2.5" fill="none"/>
+        </g>
+        <g class="ding d3"><!-- Teebeutel -->
+          <path d="M300 40v40" stroke="#F2E6CF" stroke-width="2"/>
+          <rect x="288" y="26" width="24" height="16" fill="#FFE48A"/>
+          <path d="M280 80h40l-4 52h-32z" fill="#F2E6CF"/>
+          <circle cx="300" cy="104" r="7" fill="#9A4325" opacity=".5"/>
+        </g>
+        <g class="ding d4"><!-- Kaffeebohne -->
+          <ellipse cx="250" cy="160" rx="18" ry="24" fill="#6B3E26" transform="rotate(30 250 160)"/>
+          <path d="M243 142q14 18 2 36" stroke="#3A2015" stroke-width="3" fill="none" transform="rotate(30 250 160)"/>
+        </g>
+        <!-- Kiste -->
+        <path d="M60 210 l70 -32 h200 l-60 32z" fill="#E0C089"/>
+        <path d="M60 210 h210 v120 h-210z" fill="#C9A26B"/>
+        <path d="M270 210 l60 -32 v120 l-60 32z" fill="#A8834F"/>
+        <path d="M60 210 l-30 -40 l100 8 z" fill="#D8B57B"/>
+        <path d="M330 178 l40 -26 l-30 50 z" fill="#B8925C"/>
+        <rect x="120" y="250" width="90" height="38" rx="4" fill="#F2E6CF"/>
+        <text x="165" y="275" text-anchor="middle" font-family="Palatino Linotype, Georgia, serif" font-size="17" fill="#16324F">Tüdelkiste</text>
+      </svg>
+    </div>
+  </section>
+
+  <!-- Übergang maritim → warm -->
+  <svg class="welle" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:var(--meer)">
+    <path d="M0 40 C 240 90 480 0 720 36 S 1200 80 1440 30 V80 H0 Z" fill="#EFE4CC"/>
+  </svg>
+
+  <!-- 2  Kisten: warm & handgemacht -->
+  <section class="kisten" id="kisten" aria-labelledby="kisten-titel">
+    <svg class="schwebt langsam" style="right:5%; top:8%; width:60px" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 5c18 10 22 32 0 50C8 37 12 15 30 5z" fill="#4A6A47" opacity=".25"/></svg>
+    <svg class="schwebt versetzt" style="left:2%; bottom:12%; width:46px" viewBox="0 0 60 60" aria-hidden="true"><path d="M30 5c18 10 22 32 0 50C8 37 12 15 30 5z" fill="#9A4325" opacity=".2"/></svg>
+
+    <div class="innen">
+      <h2 id="kisten-titel">Unsere Tüdelkisten</h2>
+      <p class="einleitung">Jede Kiste enthält alles für einen kreativen Abend: Material, eine bebilderte Anleitung und das passende Getränk. Du brauchst nur Wasser und etwas Zeit.</p>
+
+      <div class="produkte">
+        <article class="produkt">
+          <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="22" cy="26" r="12" fill="#7FA7C9"/><circle cx="44" cy="22" r="10" fill="#E39B7B"/><circle cx="36" cy="44" r="13" fill="#9DBF8F"/><circle cx="54" cy="46" r="8" fill="#FFE48A"/></svg>
+          <h3>Tüdelkiste Aquarell</h3>
+          <ul>
+            <li>12 Aquarellfarben und 2 Pinsel</li>
+            <li>10 Blatt Aquarellpapier</li>
+            <li>Anleitung für 3 Motive</li>
+            <li>Kräutertee „Pinselpause“ und Haferkekse</li>
+          </ul>
+          <div class="preiszeile">
+            <span class="preis">34,90 €</span>
+            <button class="knopf rost" type="button" data-produkt="Tüdelkiste Aquarell">In den Warenkorb</button>
+          </div>
+        </article>
+
+        <article class="produkt">
+          <svg viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="14" r="9" fill="none" stroke="#9A4325" stroke-width="4"/><path d="M28 22 L20 64 M33 23 L30 64 M39 23 L42 64 M44 22 L52 64" stroke="#C9A26B" stroke-width="3.5" stroke-linecap="round"/><path d="M22 40 q14 10 28 0" stroke="#C9A26B" stroke-width="3.5" fill="none"/></svg>
+          <h3>Tüdelkiste Makramee</h3>
+          <ul>
+            <li>Baumwollgarn, 50 m</li>
+            <li>Holzring und Holzperlen</li>
+            <li>Anleitung für eine Wandhänger-Pflanzenampel</li>
+            <li>Kaffee „Knotenlöser“, 125 g gemahlen</li>
+          </ul>
+          <div class="preiszeile">
+            <span class="preis">29,90 €</span>
+            <button class="knopf rost" type="button" data-produkt="Tüdelkiste Makramee">In den Warenkorb</button>
+          </div>
+        </article>
+      </div>
+
+      <p class="hinweis">Alle Preise inkl. MwSt., zzgl. Versand. Fiktive Angaben.</p>
+    </div>
+  </section>
+
+  <!-- Übergang warm → bunt -->
+  <svg class="welle" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:var(--hafer)">
+    <path d="M0 30 C 300 0 520 80 820 46 S 1260 0 1440 44 V80 H0 Z" fill="#FFE3D1"/>
+  </svg>
+
+  <!-- 3  Workshop: bunt & verspielt -->
+  <section class="workshop" id="workshop" aria-labelledby="workshop-titel">
+    <span class="schwebt" style="right:6%; top:10%; width:56px; height:56px; border-radius:50%; background:var(--minze)" aria-hidden="true"></span>
+    <span class="schwebt versetzt" style="left:46%; bottom:6%; width:34px; height:34px; border-radius:50%; background:var(--zitrone)" aria-hidden="true"></span>
+    <span class="schwebt langsam" style="left:3%; top:30%; width:24px; height:24px; border-radius:50%; background:var(--flieder)" aria-hidden="true"></span>
+
+    <div class="innen">
+      <h2 id="workshop-titel">Zusammen tüdeln: der Online-Workshop</h2>
+      <div class="zweispaltig">
+        <div>
+          <p>Lieber mit Begleitung? Im Live-Workshop zeigt dir eine Kursleitung jeden Schritt per Video. Du stellst Fragen, die anderen tüdeln mit.</p>
+          <ol class="ablauf">
+            <li>Kiste aussuchen und bestellen</li>
+            <li>Workshop zur Kiste buchen</li>
+            <li>Tee aufgießen, Kamera an, loslegen</li>
+          </ol>
+        </div>
+        <div class="ticket">
+          <h3>Online-Workshop, 90 Minuten</h3>
+          <p>Passend zu jeder Tüdelkiste. Den Zugangslink bekommst du per E-Mail.</p>
+          <ul class="termine" aria-label="Nächste Termine (fiktiv)">
+            <li>Do, 4. Dez., 19 Uhr</li>
+            <li>So, 7. Dez., 16 Uhr</li>
+            <li>Mi, 10. Dez., 19 Uhr</li>
+          </ul>
+          <div class="preiszeile">
+            <span class="preis">19,00 €</span>
+            <button class="knopf pflaume" type="button" data-produkt="Online-Workshop">Workshop buchen</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Übergang bunt → ruhig -->
+  <svg class="welle" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:var(--pfirsich)">
+    <path d="M0 50 C 360 10 720 70 1080 30 S 1380 40 1440 36 V80 H0 Z" fill="#FFFFFF"/>
+  </svg>
+
+  <!-- 4  Gutschein und Über uns: ruhig & minimalistisch -->
+  <section class="ruhig" aria-label="Gutschein und Über uns">
+    <svg class="schwebt langsam" style="right:4%; top:14%; width:80px" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36" fill="none" stroke="#000" stroke-width="1" opacity=".25"/></svg>
+
+    <div class="innen zweispaltig">
+      <div class="gutschein" id="gutschein">
+        <h2>Gutschein verschenken</h2>
+        <p>Für alle, die schon alles haben, außer einem ruhigen Abend. Der Gutschein gilt für Kisten und Workshops.</p>
+        <div class="betraege" role="group" aria-label="Betrag wählen">
+          <button type="button" aria-pressed="true" data-betrag="25">25 €</button>
+          <button type="button" aria-pressed="false" data-betrag="50">50 €</button>
+          <button type="button" aria-pressed="false" data-betrag="75">75 €</button>
+        </div>
+        <button class="knopf schwarz" type="button" id="gutschein-knopf" data-produkt="Gutschein über 25 €">Gutschein über 25 € in den Warenkorb</button>
+      </div>
+
+      <div class="ueber" id="ueber-uns">
+        <h2>Über uns</h2>
+        <p>Tüdelkaffe ist an einem verregneten Sonntag entstanden: Zwei Freundinnen wollten basteln, hatten aber nie das richtige Material im Haus. Daraus wurde die erste Tüdelkiste.</p>
+        <p>Heute packen wir jede Kiste von Hand und testen jede Anleitung selbst. Unser Ziel ist einfach: dir ein paar Stunden schenken, in denen nichts muss.</p>
+        <p class="klein">Tüdelkaffe ist ein erfundenes Unternehmen aus einem Weiterbildungsprojekt.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Übergang ruhig → maritim -->
+  <svg class="welle" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true" style="background:#FFFFFF">
+    <path d="M0 40 C 260 80 600 10 900 40 S 1300 70 1440 30 V80 H0 Z" fill="#16324F"/>
+  </svg>
+</main>
+
+<footer class="fuss">
+  <div class="innen">
+    <span>© 2026 Tüdelkaffe (fiktiv)</span>
+    <nav aria-label="Rechtliches">
+      <a href="#impressum">Impressum</a>
+      <a href="#datenschutz">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="platzhalter">
+  <div class="innen">
+    <section id="impressum">
+      <h3>Impressum</h3>
+      <p>Platzhalter: Das Impressum wird ergänzt. Tüdelkaffe ist ein fiktiver Demo-Shop.</p>
+    </section>
+    <section id="datenschutz">
+      <h3>Datenschutzerklärung</h3>
+      <p>Platzhalter: Die Datenschutzerklärung wird ergänzt. Diese Demo-Seite speichert keine Daten.</p>
+    </section>
+  </div>
+</div>
+
+<div class="meldung" id="meldung" role="status" aria-live="polite"></div>
+
+<script>
+  // Demo-Warenkorb: zeigt nur eine Meldung, es wird nichts bestellt.
+  const meldung = document.getElementById('meldung');
+  let timer;
+  function zeigeMeldung(text) {
+    meldung.textContent = text;
+    meldung.classList.add('sichtbar');
+    clearTimeout(timer);
+    timer = setTimeout(() => meldung.classList.remove('sichtbar'), 3500);
+  }
+  document.querySelectorAll('[data-produkt]').forEach(knopf => {
+    knopf.addEventListener('click', () => {
+      zeigeMeldung(knopf.dataset.produkt + ' vorgemerkt. Demo-Shop: Es wird nichts bestellt.');
+    });
+  });
+
+  // Gutschein-Betrag wählen
+  const gutscheinKnopf = document.getElementById('gutschein-knopf');
+  document.querySelectorAll('[data-betrag]').forEach(b => {
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-betrag]').forEach(x => x.setAttribute('aria-pressed', 'false'));
+      b.setAttribute('aria-pressed', 'true');
+      const text = 'Gutschein über ' + b.dataset.betrag + ' €';
+      gutscheinKnopf.dataset.produkt = text;
+      gutscheinKnopf.textContent = text + ' in den Warenkorb';
+    });
+  });
+</script>
+</body>
+</html>

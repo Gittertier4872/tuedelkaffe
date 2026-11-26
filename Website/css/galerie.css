@@ -1,0 +1,251 @@
+/* =========================================================
+   Tüdelkaffe – Startseite: Kamerafahrt durch 17 Räume
+   ========================================================= */
+html { scroll-behavior: auto; }
+body.galerie { overflow-x: hidden; background: #070B18; }
+body.galerie .oben { position: fixed; top: 0; left: 0; right: 0; z-index: 30; }
+body.galerie .leiste { position: static; transition: background .4s, color .4s; }
+
+/* Scrollstrecke (Höhe setzt galerie.js) */
+.strecke { width: 1px; }
+
+/* ---------- Bühne und Welt ---------- */
+.buehne {
+  position: fixed; inset: 0; overflow: hidden; z-index: 0;
+  perspective: 800px; perspective-origin: 50% 46%;
+  background: #070B18;
+}
+.welt { position: absolute; left: 50%; top: 46%; transform-style: preserve-3d; will-change: transform; }
+.raum { position: absolute; left: 0; top: 0; transform-style: preserve-3d; }
+
+/* Kulissen-Ebenen: Ränder laufen weich aus */
+.ebene3d {
+  position: absolute; left: 0; top: 0; backface-visibility: hidden;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent);
+  mask-composite: intersect;
+}
+.ebene3d svg, .ebene3d img { width: 100%; height: 100%; display: block; }
+.ebene3d img { object-fit: cover; }
+/* Relief aus einem Bild: vordere Kopien zeigen nur den unteren Teil */
+.ebene3d.relief1 {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 48%, #000 70%), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(to bottom, transparent 48%, #000 70%), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+.ebene3d.relief2 {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 70%, #000 86%), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to bottom, transparent 70%, #000 86%), linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+}
+
+/* Elemente rundum */
+.element3d { position: absolute; left: 0; top: 0; pointer-events: none; }
+.element3d svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* Boden und Decke */
+
+/* Schwebende Produktkarten */
+.karte3d {
+  position: absolute; left: 0; top: 0;
+  background: #FFFDF6; padding: 10px 10px 12px; border-radius: 12px;
+  box-shadow: 0 40px 80px rgba(0,0,0,.45);
+  font: 18px/1.3 "Segoe UI", system-ui, sans-serif; color: #2E2922; pointer-events: auto; cursor: pointer;
+  transition: box-shadow .3s, opacity .35s;
+}
+.karte3d svg { width: 100%; height: auto; border-radius: 6px; display: block; }
+.karte3d .produktfoto { border-radius: 6px; }
+.karte3d .produktfoto > svg { height: 100%; }
+.karte3d .produktfoto small { font-size: .55rem; }
+.karte3d > span { display: flex; justify-content: space-between; gap: 1rem; margin-top: 8px; }
+.karte3d b { white-space: nowrap; color: #9A4325; }
+
+/* ---------- Textkasten (HUD) ---------- */
+.hud {
+  position: fixed; z-index: 10; left: clamp(1rem, 3vw, 3rem); bottom: clamp(1rem, 5vh, 3.5rem);
+  width: min(32rem, calc(100vw - 2rem));
+  background: color-mix(in srgb, var(--grund) 93%, transparent); /* ohne Weichzeichner: der müsste jedes Bild neu rechnen */
+  color: var(--text);
+  padding: clamp(1.1rem, 2.4vw, 1.8rem);
+  border-radius: var(--radius);
+  transition: opacity .18s, transform .18s, background .4s, color .4s;
+}
+.hud.wechsel { opacity: 0; transform: translateY(10px); }
+.hud-kopf { display: flex; align-items: center; justify-content: space-between; gap: .6rem; margin-bottom: .3rem; }
+.hud-nr { font-size: .95rem; color: var(--text-2); margin: 0; }
+.hud-pfeile { display: flex; gap: .4rem; }
+.hud-pfeile button {
+  min-width: 2.75rem; min-height: 2.75rem; border-radius: 999px; cursor: pointer;
+  border: 2px solid currentColor; background: transparent; color: var(--text); font: 700 1.2rem/1 "Segoe UI", system-ui, sans-serif;
+}
+.hud-pfeile button:disabled { opacity: .35; cursor: default; }
+.hud-titel { font-size: clamp(1.9rem, 3.6vw, 3.4rem); letter-spacing: -.02em; margin-bottom: .25em; hyphens: auto; overflow-wrap: break-word; }
+body[data-stil="maritim"] .hud-titel { font-stretch: condensed; }
+body[data-stil="minimal"] .hud-titel { letter-spacing: -.045em; }
+.hud-text { font-size: 1.02rem; color: var(--text-2); }
+.hud-knoepfe { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+.hud-knoepfe .knopf { min-height: 2.75rem; }
+.hud-quelle { font-size: .8rem; color: var(--text-2); margin: .9rem 0 0; }
+.hud-quelle a { display: inline-block; padding: .2rem 0; min-height: 24px; }
+body[data-stil="bunt"] .hud { box-shadow: 0 20px 60px -20px rgba(123, 63, 196, .45); }
+body[data-stil="warm"] .hud { border: 1.5px dashed var(--linie); }
+body[data-stil="minimal"] .hud { border-top: 3px solid currentColor; }
+
+/* ---------- Raum-Navigation rechts ---------- */
+.punkte { position: fixed; z-index: 10; right: clamp(.5rem, 1.5vw, 1.5rem); top: 50%; transform: translateY(-50%); }
+.punkte ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.punkte button { position: relative; display: grid; place-items: center; width: 28px; height: 28px; background: none; border: 0; cursor: pointer; color: #fff; padding: 0; }
+.punkte button::after { content: ""; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(0,0,0,.35); transition: transform .2s, background .2s; }
+.punkte button[aria-current="true"]::after { background: #fff; transform: scale(1.3); }
+.punkt-name { position: absolute; right: calc(100% + .3rem); top: 50%; translate: 0 -50%; opacity: 0; transition: opacity .2s; background: rgba(10,10,30,.85); padding: .2rem .6rem; border-radius: 6px; white-space: nowrap; font: 600 .9rem "Segoe UI", system-ui, sans-serif; pointer-events: none; }
+.punkte button:hover .punkt-name, .punkte button:focus-visible .punkt-name { opacity: 1; }
+
+/* ---------- Hinweis und Ecklinks ---------- */
+.scroll-hinweis { position: fixed; z-index: 10; left: 50%; bottom: 1.4rem; transform: translateX(-50%); color: #fff; font-size: .95rem; display: flex; align-items: center; gap: .6rem; background: rgba(10,10,30,.55); padding: .5rem 1rem; border-radius: 999px; transition: opacity .5s; margin: 0; }
+.scroll-hinweis span { width: 18px; height: 28px; border: 2px solid #fff; border-radius: 10px; position: relative; flex: none; }
+.scroll-hinweis span::after { content: ""; position: absolute; left: 50%; top: 5px; width: 4px; height: 6px; margin-left: -2px; background: #fff; border-radius: 2px; animation: rad 1.6s infinite; }
+@keyframes rad { 0% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(10px); opacity: 0; } }
+body.unterwegs .scroll-hinweis { opacity: 0; pointer-events: none; }
+.ecklinks { position: fixed; z-index: 10; right: clamp(.8rem, 2vw, 2rem); bottom: .6rem; display: flex; gap: 1rem; font-size: .85rem; margin: 0; }
+.ecklinks a { color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.8); display: inline-block; padding: .3rem .2rem; min-height: 24px; }
+
+/* ---------- Vorhang beim Abflug in eine Seite ---------- */
+.vorhang { position: fixed; inset: 0; z-index: 40; background: #000; opacity: 0; pointer-events: none; transition: opacity .45s ease; }
+body.abflug .vorhang { opacity: 1; }
+
+/* ---------- Ohne Bewegung: einfache Liste ---------- */
+.raumliste { display: none; }
+body.ruhig { background: #0F2238; }
+body.ruhig .buehne, body.ruhig .strecke, body.ruhig .hud, body.ruhig .punkte, body.ruhig .scroll-hinweis, body.ruhig .ecklinks { display: none; }
+body.ruhig .oben { position: static; }
+body.ruhig .raumliste { display: grid; gap: 2rem; max-width: 76rem; margin: 2rem auto 4rem; padding: 0 1.5rem; }
+.raumkarte { display: grid; grid-template-columns: 1.2fr 1fr; background: var(--grund); color: var(--text); text-decoration: none; border-radius: var(--radius); overflow: hidden; }
+.raumkarte-bild svg, .raumkarte-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.raumkarte-text { padding: 2rem; }
+
+/* ---------- Handy ---------- */
+@media (max-width: 760px) {
+  .welt { top: 42%; }
+  .hud { left: .5rem; right: .5rem; bottom: .5rem; width: auto; padding: .9rem 1rem; }
+  .hud-titel { font-size: 1.7rem; }
+  .hud-text { font-size: .92rem; margin-bottom: .6rem; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .hud-quelle { font-size: .72rem; margin-top: .5rem; }
+  .hud .knopf.gross { font-size: 1rem; padding: .7rem 1.2rem; }
+  .punkte { display: none; }
+  .scroll-hinweis { bottom: auto; top: 6.5rem; font-size: .85rem; max-width: calc(100vw - 1rem); }
+  .ecklinks { display: none; }
+  .raumkarte { grid-template-columns: 1fr; }
+  body.galerie .leiste .innen { padding-top: .4rem; padding-bottom: .4rem; }
+}
+
+/* Name der aktuellen Kamerafahrt (zum Mitlernen der Filmbegriffe) */
+.fahrt-name { position: fixed; z-index: 10; left: 50%; bottom: 1.4rem; transform: translateX(-50%); margin: 0; white-space: nowrap; color: #fff; font: 600 .9rem/1.2 Bahnschrift, "Segoe UI", sans-serif; background: rgba(10,10,30,.5); padding: .35rem .8rem; border-radius: 999px; opacity: 0; transition: opacity .4s; pointer-events: none; }
+.fahrt-name.an { opacity: 1; }
+/* Raue Welten: Filmkorn und dunkle Ränder */
+.buehne::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s;
+  background: radial-gradient(ellipse at center, transparent 50%, rgba(0,0,0,.5) 100%); }
+body.rau .buehne::after { opacity: 1; }
+@media (max-width: 760px) { .fahrt-name { bottom: auto; top: 6.5rem; font-size: .8rem; } }
+
+/* Akt-Titel: kurze Zwischentitel wie im Stummfilm */
+.akt-titel { position: fixed; z-index: 11; left: 50%; top: 38%; transform: translate(-50%, -50%) scale(.96); margin: 0; text-align: center; color: #fff; font: 700 clamp(2rem, 6vw, 4.2rem)/1.05 "Palatino Linotype", Palatino, serif; text-shadow: 0 4px 30px rgba(0,0,0,.6); opacity: 0; transition: opacity .7s, transform 1.4s; pointer-events: none; }
+.akt-titel span { display: block; font: 600 1rem/1.4 Bahnschrift, "Segoe UI", sans-serif; letter-spacing: .08em; opacity: .85; }
+.akt-titel.an { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+/* Abspann: Schlussbild der Fahrt */
+.abspann { position: fixed; z-index: 12; left: 50%; top: 50%; transform: translate(-50%, -46%); width: min(640px, calc(100vw - 2rem)); padding: 2rem; text-align: center; color: #fff; background: rgba(12,10,30,.82); border-radius: 20px; opacity: 0; visibility: hidden; transition: opacity .8s, transform .8s, visibility 0s .8s; }
+.abspann h2 { margin: 0 0 .5rem; font: 700 clamp(1.8rem, 5vw, 3rem)/1.1 "Palatino Linotype", Palatino, serif; }
+.abspann-knoepfe { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: center; margin: 1.2rem 0 0; }
+body.im-abspann .abspann { opacity: 1; visibility: visible; transform: translate(-50%, -50%); transition: opacity .8s, transform .8s, visibility 0s; }
+body.im-abspann .hud, body.im-abspann .punkte { opacity: 0; pointer-events: none; }
+.hud, .punkte { transition: opacity .6s; }
+
+/* ---------- Lebendige Elemente: jedes mit eigenem Takt (--takt) und Startzeit (--verz) ---------- */
+.lebt > svg { animation-duration: var(--takt, 4s); animation-delay: var(--verz, 0s); animation-iteration-count: infinite; animation-timing-function: ease-in-out; transform-origin: 50% 100%; }
+.lebt-wiegen > svg { animation-name: lebWiegen; animation-direction: alternate; }
+.lebt-wiegen-sanft > svg { animation-name: lebWiegenSanft; animation-direction: alternate; }
+.lebt-schaukeln > svg { animation-name: lebSchaukeln; transform-origin: 50% 70%; }
+.lebt-pumpen > svg { animation-name: lebPumpen; transform-origin: 50% 20%; }
+.lebt-flackern > svg { animation-name: lebFlackern; animation-timing-function: steps(6, jump-none); }
+.lebt-funkeln > svg { animation-name: lebFunkeln; transform-origin: 50% 50%; }
+.lebt-blinzeln > svg { animation-name: lebBlinzeln; transform-origin: 50% 50%; animation-timing-function: linear; }
+.lebt-paddeln > svg { animation-name: lebPaddeln; transform-origin: 50% 50%; animation-direction: alternate; }
+.lebt-trippeln > svg { animation-name: lebTrippeln; }
+.lebt-wirbeln > svg { animation-name: lebWirbeln; transform-origin: 50% 100%; animation-direction: alternate; }
+.lebt-surren > svg { animation-name: lebSurren; transform-origin: 50% 50%; animation-direction: alternate; }
+.lebt-atmen > svg { animation-name: lebAtmen; transform-origin: 50% 100%; animation-direction: alternate; }
+.lebt-steigen > svg { animation-name: lebSteigen; animation-timing-function: linear; }
+.lebt-flattern > svg { animation-name: lebFlattern; transform-origin: 50% 50%; animation-direction: alternate; }
+.lebt-treiben > svg { animation-name: lebTreiben; animation-direction: alternate; }
+.lebt-leuchten > svg { animation-name: lebLeuchten; }
+.lebt-pendeln > svg { animation-name: lebPendeln; transform-origin: 50% 4%; animation-direction: alternate; }
+@keyframes lebPendeln { from { transform: rotate(-3.5deg); } to { transform: rotate(3.5deg); } }
+@keyframes lebWiegen { from { transform: rotate(-5deg) skewX(3deg); } to { transform: rotate(5deg) skewX(-3deg); } }
+@keyframes lebWiegenSanft { from { transform: rotate(-1.6deg); } to { transform: rotate(1.6deg); } }
+@keyframes lebSchaukeln { 0%, 100% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(5deg) translateY(-12px); } }
+@keyframes lebPumpen { 0%, 100% { transform: scale(1, 1); } 35% { transform: scale(1.08, .86); } 60% { transform: scale(.95, 1.08) translateY(-10px); } }
+@keyframes lebFlackern { 0%, 100% { opacity: 1; } 20% { opacity: .78; } 45% { opacity: 1; } 70% { opacity: .86; } }
+@keyframes lebFunkeln { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(.7) rotate(20deg); opacity: .6; } }
+@keyframes lebBlinzeln { 0%, 90%, 100% { transform: scaleY(1); } 93% { transform: scaleY(.08); } 96% { transform: scaleY(1); } }
+@keyframes lebPaddeln { from { transform: translateX(-14px) skewY(-3deg); } to { transform: translateX(14px) skewY(3deg); } }
+@keyframes lebTrippeln { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-26px); } 40% { transform: translateX(-26px) rotate(-4deg); } 70% { transform: translateX(18px); } }
+@keyframes lebWirbeln { from { transform: scaleX(.85) skewX(-6deg); } to { transform: scaleX(1.12) skewX(6deg); } }
+@keyframes lebSurren { from { transform: translate(-6px, -4px) rotate(-2deg); } to { transform: translate(6px, 5px) rotate(2deg); } }
+@keyframes lebAtmen { from { transform: scale(.96, .94); } to { transform: scale(1.03, 1.06); } }
+@keyframes lebSteigen { 0% { transform: translateY(20px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(-120px); opacity: 0; } }
+@keyframes lebFlattern { from { transform: scaleY(1); } to { transform: scaleY(.55) translateY(4px); } }
+@keyframes lebTreiben { from { transform: translateX(-60px); } to { transform: translateX(60px); } }
+@keyframes lebLeuchten { 0%, 100% { opacity: .9; } 50% { opacity: 1; } }
+@keyframes flosseSchlag { from { transform: rotate(-12deg); } to { transform: rotate(12deg); } }
+.darsteller { will-change: transform, opacity; }
+
+.abspann-weiter { margin: 1rem 0 0; font-size: .95rem; }
+.abspann .link-knopf { background: none; border: 0; padding: 0; min-height: 24px; color: #fff; text-decoration: underline; font: inherit; cursor: pointer; }
+
+/* ---------- Produktkarten in der Galerie: anklicken und bestellen ---------- */
+.buehne .ebene3d, .buehne .element3d, .buehne .raum { pointer-events: none; }
+.buehne .karte3d { pointer-events: auto; }
+.karte3d:hover, .karte3d:focus-within, .karte3d.offen { box-shadow: 0 0 0 6px #FFE08A, 0 40px 80px rgba(0,0,0,.5); }
+.k3-aktionen { position: absolute; left: 10px; right: 10px; top: 10px; aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; gap: 14px; background: rgba(20,14,30,.42); border-radius: 6px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.karte3d:hover .k3-aktionen, .karte3d:focus-within .k3-aktionen, .karte3d.offen .k3-aktionen { opacity: 1; pointer-events: auto; }
+.k3-aktionen button { width: 78px; height: 78px; border-radius: 50%; border: 0; display: grid; place-items: center; font: 700 26px/1 "Segoe UI", system-ui, sans-serif; color: #2E2922; background: #FFFDF6; box-shadow: 0 6px 16px rgba(0,0,0,.35); cursor: pointer; transition: transform .15s; }
+.k3-aktionen button:hover, .k3-aktionen button:focus-visible { transform: scale(1.12); outline: 4px solid #FFE08A; outline-offset: 2px; }
+.k3-aktionen button[data-k3="korb"] { background: #C23B22; color: #fff; width: 92px; height: 92px; font-size: 32px; }
+.k3-aktionen svg { width: 30px; height: 30px; }
+.karte3d.verschwindet { opacity: 0; }
+.plus-eins { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); font: 800 44px/1 "Segoe UI", system-ui, sans-serif; color: #C23B22; text-shadow: 0 2px 0 #fff, 0 0 12px #fff; pointer-events: none; animation: plusEins 1s ease-out forwards; }
+@keyframes plusEins { from { opacity: 1; transform: translate(-50%, 0) scale(.8); } to { opacity: 0; transform: translate(-50%, -90px) scale(1.25); } }
+
+/* Zylinderwelt: Blitze zucken, Oktaeder drehen sich, die Lichtbänder wechseln die Farbe */
+.lebt-blitzen > svg { animation-name: lebBlitzen; animation-timing-function: steps(1, end); }
+.lebt-drehen > svg { animation-name: lebDrehen; animation-timing-function: linear; transform-origin: 50% 50%; }
+.lebt-farbwechsel > svg { animation-name: lebFarbwechsel; animation-timing-function: linear; }
+@keyframes lebBlitzen { 0%, 100% { opacity: 0; } 4% { opacity: 1; } 7% { opacity: .2; } 10% { opacity: 1; } 14% { opacity: 0; } 55% { opacity: 0; } 57% { opacity: .9; } 60% { opacity: 0; } }
+@keyframes lebDrehen { to { transform: rotate(360deg); } }
+@keyframes lebFarbwechsel { to { filter: hue-rotate(360deg); } }
+@keyframes buchSchnapp { from { transform: rotate(0deg); } to { transform: rotate(-24deg); } }
+
+/* Tropfende Kerze in der Bibliothek: Tropfen bildet sich, fällt, Ring auf dem Wachssee */
+/* Flamme in Stufen: Die Kerze wird nur wenige Male pro Sekunde neu gezeichnet */
+@keyframes kerzeFlamme { from { transform: scale(1, 1) rotate(-2deg); } to { transform: scale(.92, 1.08) rotate(2deg); } }
+@keyframes wachsTropfen { 0%, 78% { opacity: 0; transform: translateY(0) scale(.4); } 82% { opacity: 1; transform: translateY(0) scale(1); } 86% { opacity: 1; transform: translateY(6px) scale(1, 1.2); } 93% { opacity: 1; transform: translateY(476px) scale(.9, 1.3); } 94%, 100% { opacity: 0; transform: translateY(476px); } }
+@keyframes wachsRing { 0%, 93% { opacity: 0; transform: scale(.4); } 94% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(2.4); } }
+
+/* Biots grüßen: Zylinder lüften, Arm heben, leicht verbeugen */
+@keyframes biotHut { 0%, 55%, 92%, 100% { transform: translate(0, 0) rotate(0deg); } 64%, 80% { transform: translate(70px, -70px) rotate(28deg); } }
+@keyframes biotArm { 0%, 56%, 90%, 100% { opacity: 0; } 62%, 82% { opacity: 1; } }
+@keyframes biotVerbeugen { 0%, 58%, 92%, 100% { transform: rotate(0deg); } 66%, 80% { transform: rotate(-7deg) translateY(6px); } }
+
+/* Leistung: Gezeichnete Ebenen haben ihre weichen Ränder schon im SVG, brauchen keine CSS-Maske */
+.ebene3d.svg-ebene { -webkit-mask-image: none; mask-image: none; }
+/* Animationen nur im aktiven Raum */
+.raum:not(.aktiv) .lebt > svg, .raum:not(.aktiv) svg * { animation-play-state: paused !important; }
+
+/* Leistung: bewegte Ebenen nur einmal zeichnen, danach nur noch verschieben */
+.element3d, .karte3d, .ebene3d { will-change: transform; }
+
+/* Leistung: Kopfzeile über der bewegten Galerie ohne Weichzeichner */
+.leiste { backdrop-filter: none; background: color-mix(in srgb, var(--grund) 96%, transparent); }
+
+/* Automatische Sparstufen für langsame Rechner (setzt galerie.js) */
+body.sparsam .verzichtbar { display: none !important; }
+body.sparsam .lebt > svg { animation: none !important; }
+body.sehr-sparsam .partikel, body.sehr-sparsam .ebene3d.relief1, body.sehr-sparsam .ebene3d.relief2 { display: none !important; }

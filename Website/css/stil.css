@@ -1,0 +1,342 @@
+/* =========================================================
+   Tüdelkaffe – gemeinsames Design für alle Unterseiten
+   ---------------------------------------------------------
+   Jede Seite wählt mit <body data-stil="..."> einen von vier Stilen:
+   maritim · warm · bunt · minimal  (Polystilistik)
+   Keine externen Schriften: nur Schriften, die auf Windows/Mac
+   schon installiert sind.
+   ========================================================= */
+
+/* ---------- Die vier Stile ---------- */
+body[data-stil="maritim"] {
+  --grund: #0F2238; --flaeche: #16324F; --text: #F2E6CF; --text-2: #CFC4AE;
+  --akzent: #C23B22; --akzent-text: #FFFFFF; --karte: #1B3A5C; --linie: #2C5378;
+  --fehler: #FFB4AB; --erfolg: #9BE3B4;
+  --display: "Bahnschrift", "DIN Alternate", "Arial Narrow", sans-serif; --display-gewicht: 700;
+  --radius: 4px;
+}
+body[data-stil="warm"] {
+  --grund: #EFE4CC; --flaeche: #E6D6B5; --text: #2E2922; --text-2: #5A5146;
+  --akzent: #9A4325; --akzent-text: #FFFFFF; --karte: #FBF6EA; --linie: #B59D74;
+  --display: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; --display-gewicht: 600;
+  --radius: 6px 22px 8px 18px;
+}
+body[data-stil="bunt"] {
+  --grund: #FFF0F6; --flaeche: #F3E6FF; --text: #2B2440; --text-2: #4E4566;
+  --akzent: #7B3FC4; --akzent-text: #FFFFFF; --karte: #FFFFFF; --linie: #E3C9F5;
+  --display: "Segoe UI Black", "Arial Black", "Segoe UI", sans-serif; --display-gewicht: 900;
+  --radius: 28px;
+}
+body[data-stil="minimal"] {
+  --grund: #FFFFFF; --flaeche: #F4F4F4; --text: #000000; --text-2: #4A4A4A;
+  --akzent: #000000; --akzent-text: #FFFFFF; --karte: #F4F4F4; --linie: #000000;
+  --display: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; --display-gewicht: 300;
+  --radius: 0;
+}
+
+/* ---------- Grundlagen ---------- */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--grund);
+  color: var(--text);
+  font: 1.0625rem/1.6 "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+svg { display: block; max-width: 100%; }
+h1, h2, h3 { font-family: var(--display); font-weight: var(--display-gewicht); line-height: 1.05; margin: 0 0 .4em; text-wrap: balance; hyphens: auto; overflow-wrap: break-word; }
+h2 { font-size: clamp(1.9rem, 4vw, 3rem); }
+h3 { font-size: 1.3rem; line-height: 1.2; }
+p { margin: 0 0 1em; max-width: 65ch; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid #FFD23F; outline-offset: 3px; }
+.innen { max-width: 76rem; margin: 0 auto; padding: 0 1.5rem; }
+.klein { font-size: .9rem; color: var(--text-2); overflow-wrap: anywhere; }
+.klein a { display: inline-flex; align-items: center; min-height: 24px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- Demo-Hinweis und Kopfzeile ---------- */
+.demo { background: #FFE48A; color: #2B2440; text-align: center; font-size: .92rem; font-weight: 600; padding: .45rem 1rem; }
+.leiste {
+  position: sticky; top: 0; z-index: 20;
+  background: color-mix(in srgb, var(--grund) 88%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid color-mix(in srgb, var(--linie) 50%, transparent);
+}
+.leiste .innen { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-top: .8rem; padding-bottom: .8rem; flex-wrap: wrap; }
+.logo { display: flex; align-items: center; gap: .5rem; font: 700 1.45rem "Palatino Linotype", Palatino, Georgia, serif; text-decoration: none; }
+.logo svg { width: 32px; height: 32px; }
+.leiste nav ul { list-style: none; margin: 0; padding: 0; display: flex; gap: 1.2rem; flex-wrap: wrap; align-items: center; }
+.leiste nav a { display: inline-flex; align-items: center; min-height: 32px; text-decoration: none; padding: .2rem 0; border-bottom: 2px solid transparent; }
+.leiste nav a:hover, .leiste nav a[aria-current="page"] { border-bottom-color: currentColor; }
+.korb-link { display: inline-flex; align-items: center; gap: .4rem; }
+.zaehler { background: var(--akzent); color: var(--akzent-text); border-radius: 999px; min-width: 1.5rem; padding: 0 .4rem; font-size: .85rem; font-weight: 700; text-align: center; }
+
+/* ---------- Seitenkopf mit Landschaft ---------- */
+.kopfbild { position: relative; height: min(84vh, 760px); min-height: 460px; overflow: hidden; color: #fff; isolation: isolate; }
+.kopf-ebenen, .kopf-ebenen .ebene { position: absolute; inset: 0; }
+.kopf-ebenen .ebene { will-change: transform; transform: scale(1.08); }
+.kopf-ebenen svg { width: 100%; height: 100%; }
+.kopfbild::after { content: ""; position: absolute; inset: 0; z-index: 1; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.72) 100%); pointer-events: none; }
+.kopf-text { position: absolute; z-index: 2; left: 0; right: 0; bottom: clamp(1.5rem, 6vh, 4rem); }
+.kopf-text h1 { font-size: clamp(2.6rem, 8.4vw, 8rem); letter-spacing: -.02em; margin: 0 0 .15em; hyphens: auto; overflow-wrap: break-word; text-shadow: 0 4px 30px rgba(0,0,0,.35); }
+body[data-stil="maritim"] .kopf-text h1 { font-stretch: condensed; letter-spacing: -.01em; }
+body[data-stil="minimal"] .kopf-text h1 { letter-spacing: -.04em; }
+.kopf-text p { font-size: clamp(1.1rem, 2vw, 1.35rem); max-width: 46ch; text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+.pfad { font-size: .95rem; margin-bottom: .6rem; }
+.pfad a { text-decoration: none; border-bottom: 1px solid rgba(255,255,255,.6); }
+.wuerfel { position: absolute; z-index: 3; right: 1.5rem; top: 1.5rem; }
+.landschaft-name { position: absolute; z-index: 3; right: 1.5rem; bottom: 1rem; font-size: .85rem; color: rgba(255,255,255,.9); }
+
+/* ---------- Knöpfe ---------- */
+.knopf {
+  display: inline-block; cursor: pointer; text-decoration: none; border: 0;
+  font: 600 1rem "Segoe UI", system-ui, sans-serif;
+  background: var(--akzent); color: var(--akzent-text);
+  padding: .75rem 1.3rem; border-radius: 999px;
+  transition: transform .15s, box-shadow .15s;
+}
+.knopf:hover { transform: translateY(-2px); box-shadow: 0 8px 20px -8px var(--akzent); }
+.knopf.leise { background: transparent; color: var(--text); box-shadow: inset 0 0 0 2px currentColor; }
+.knopf.hell { background: #fff; color: #1A1A1A; }
+.knopf.gross { font-size: 1.15rem; padding: 1rem 2rem; }
+.knopf:disabled { opacity: .5; cursor: not-allowed; transform: none; box-shadow: none; }
+body[data-stil="minimal"] .knopf { border-radius: 0; }
+
+/* ---------- Abschnitte ---------- */
+.abschnitt { padding: clamp(3rem, 8vw, 6rem) 0; }
+.abschnitt.flaeche { background: var(--flaeche); }
+.einleitung { font-size: 1.2rem; color: var(--text-2); margin-bottom: 2.5rem; }
+
+/* ---------- Produktkarten ---------- */
+.gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; }
+.gitter.vier { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.karte {
+  background: var(--karte); border-radius: var(--radius); overflow: hidden;
+  display: flex; flex-direction: column;
+  transition: transform .25s ease, box-shadow .25s ease;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--linie) 60%, transparent);
+  transform-style: preserve-3d;
+}
+.karte:hover { box-shadow: 0 30px 50px -30px rgba(0,0,0,.45); }
+.karte-bild { display: block; border: 0; padding: 0; margin: 0; background: none; cursor: zoom-in; width: 100%; }
+.karte-bild svg { width: 100%; height: auto; transition: transform .4s ease; }
+.karte:hover .karte-bild > svg { transform: scale(1.04); }
+/* Echte Produktfotos: Format 4:3 wie die Grafiken, Bildnachweis klein unten rechts */
+.produktfoto { position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; background: var(--w3, #2A2420); }
+/* Hintergrund: die gezeichnete Welt in ihren Farben */
+.produktfoto > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Hintergrund: das echte Gemälde der Welt, weich gezeichnet und abgedunkelt, damit das Produkt vorn bleibt */
+.produktfoto .welt-bild { position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; filter: blur(3px) brightness(.78) saturate(1.1); }
+/* Das Foto hängt wie ein Bild in der Welt: leicht gekippt, Rahmen in der hellen Weltfarbe */
+.foto-rahmen { position: absolute; left: 8%; right: 8%; top: 7%; bottom: 12%; overflow: hidden; border-radius: 6px; transform: rotate(var(--kipp, -1deg)); box-shadow: 0 0 0 5px color-mix(in srgb, var(--w1) 75%, #fff), 0 18px 30px -10px rgba(0,0,0,.6); transition: transform .4s ease; }
+.foto-rahmen img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(.92) contrast(1.05); }
+/* Farbstimmung der Welt über dem Foto: weiches Licht plus leichter Farbschleier */
+.welt-ton { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(150deg, var(--w1) 0%, var(--w2) 55%, var(--w3) 100%); mix-blend-mode: soft-light; opacity: .85; }
+.welt-ton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(150deg, var(--w1), var(--w2)); mix-blend-mode: color; opacity: .16; }
+.karte:hover .foto-rahmen { transform: rotate(0deg) scale(1.03); }
+.produktfoto small { position: absolute; right: 0; bottom: 0; max-width: 100%; padding: .15rem .45rem; font-size: .66rem; line-height: 1.3; color: #fff; background: rgba(0,0,0,.55); border-top-left-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.karte-text { padding: 1.2rem 1.3rem 1.4rem; display: flex; flex-direction: column; flex: 1; }
+.karte-text p { color: var(--text-2); font-size: .98rem; }
+.karte-text .meta { color: var(--text); font-weight: 600; margin-top: -.4rem; }
+.preiszeile { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+.preis { font-family: var(--display); font-weight: var(--display-gewicht); font-size: 1.6rem; color: var(--akzent); }
+body[data-stil="maritim"] .preis { color: #FFB08F; }
+.preiszeile .knopf { font-size: .92rem; padding: .6rem 1rem; }
+body[data-stil="warm"] .karte { border: 1.5px dashed var(--linie); }
+body[data-stil="warm"] .karte:nth-child(odd) { rotate: -.4deg; }
+body[data-stil="warm"] .karte:nth-child(even) { rotate: .5deg; }
+body[data-stil="minimal"] .karte { box-shadow: none; border-top: 2px solid #000; }
+
+/* ---------- Kategorie-Kacheln ---------- */
+.kacheln { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2rem; }
+.kachel { position: relative; display: block; text-decoration: none; color: #fff; border-radius: 6px; overflow: hidden; aspect-ratio: 16 / 10; transition: transform .25s ease; }
+.kachel-bild, .kachel-bild svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kachel-bild svg { transition: transform .6s ease; }
+.kachel:hover .kachel-bild svg { transform: scale(1.06); }
+.kachel::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,.7)); }
+.kachel-text { position: absolute; z-index: 1; left: 1.6rem; right: 1.6rem; bottom: 1.4rem; }
+.kachel-text h3 { font-size: clamp(1.6rem, 3vw, 2.4rem); }
+.kachel-text p { margin-bottom: .6rem; }
+.kachel-anzahl { font-weight: 600; border-bottom: 2px solid #fff; }
+
+/* ---------- Detailansicht ---------- */
+.details { border: 0; padding: 0; max-width: min(960px, 94vw); width: 100%; border-radius: 18px; background: var(--karte); color: var(--text); }
+.details::backdrop { background: rgba(10, 8, 30, .6); backdrop-filter: blur(4px); }
+.details-innen { display: grid; grid-template-columns: 1.1fr 1fr; }
+.details-bild svg { width: 100%; height: 100%; object-fit: cover; }
+.details-bild { display: flex; flex-direction: column; }
+.details-bild .produktfoto { flex: 1; aspect-ratio: auto; min-height: 280px; }
+.foto-quelle { margin: 0; padding: .4rem .8rem; font-size: .78rem; background: var(--karte); }
+.foto-quelle a { color: var(--text-2); display: inline-block; min-height: 24px; padding: .2rem 0; overflow-wrap: anywhere; }
+.details-text { padding: 2rem; }
+.details-text ul { padding-left: 1.2rem; }
+.details-kat { color: var(--text-2); font-size: .9rem; margin-bottom: .3rem; }
+.details-knoepfe { display: flex; gap: .8rem; flex-wrap: wrap; margin-top: 1rem; }
+.feld { display: grid; gap: .3rem; font-weight: 600; margin: .4rem 0 1rem; }
+.feld input, .feld select, .feld textarea { width: 100%; max-width: 100%; min-width: 0; font: inherit; padding: .7rem .8rem; border: 2px solid var(--linie); border-radius: 8px; background: var(--grund); color: var(--text); }
+
+/* ---------- Workshops ---------- */
+.filter { display: flex; gap: .6rem; flex-wrap: wrap; margin-bottom: 2rem; }
+.filter button { font: 600 1rem "Segoe UI", system-ui, sans-serif; padding: .55rem 1.2rem; border: 2px solid var(--text); background: transparent; color: var(--text); cursor: pointer; }
+.filter button[aria-pressed="true"] { background: var(--text); color: var(--grund); }
+.monat { margin: 2.5rem 0 1rem; font-size: clamp(1.6rem, 3vw, 2.4rem); }
+.termin { display: grid; grid-template-columns: 6.5rem 1fr auto; gap: 1.5rem; align-items: center; padding: 1.3rem 0; border-top: 1px solid var(--linie); }
+.termin-datum { display: grid; text-align: center; }
+.termin-datum .tag { font-family: var(--display); font-size: 3.2rem; line-height: 1; font-weight: 300; }
+.termin-text h3 { margin-bottom: .2rem; }
+.termin-text p { margin: 0 0 .2rem; }
+.termin-preis { display: grid; justify-items: end; gap: .3rem; }
+.termin-preis .preis { color: var(--text); }
+.plaetze { font-size: .9rem; color: var(--text-2); }
+.art { display: inline-block; font-size: .85rem; font-weight: 600; padding: .1rem .6rem; margin-right: .4rem; border-radius: 999px; }
+.art-online { background: #D9F3FF; color: #0B4A66; }
+.art-ort { background: #FFE9C7; color: #6B3A0A; }
+.termin.voll { opacity: .6; }
+
+/* ---------- Warenkorb ---------- */
+.korb-liste { list-style: none; padding: 0; margin: 0 0 2rem; }
+.korb-liste li { display: grid; grid-template-columns: 1fr auto 7rem auto; gap: 1rem; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--linie); }
+.korb-name { font-weight: 600; }
+.korb-preis { text-align: right; font-weight: 600; }
+.menge { display: inline-flex; align-items: center; gap: .6rem; }
+.menge button, .entfernen { font: inherit; cursor: pointer; background: transparent; color: var(--text); border: 2px solid var(--linie); border-radius: 999px; }
+.menge button { width: 2.2rem; height: 2.2rem; font-weight: 700; }
+.entfernen { padding: .3rem .8rem; font-size: .9rem; }
+.summe { display: grid; grid-template-columns: 1fr auto; gap: .5rem 2rem; max-width: 30rem; margin: 0 0 2rem auto; }
+.summe dd { margin: 0; text-align: right; }
+.summe .gesamt { font-size: 1.4rem; font-weight: 700; border-top: 2px solid var(--text); padding-top: .5rem; }
+.leer { text-align: center; padding: 3rem 0; }
+.leer p { margin-left: auto; margin-right: auto; }
+
+/* ---------- Über uns ---------- */
+.zweispaltig { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(2rem, 6vw, 5rem); }
+.team { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+.person svg { width: 100%; height: auto; margin-bottom: 1rem; }
+.werte { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+.werte li { border-top: 2px solid #000; padding-top: 1rem; }
+.werte strong { display: block; font: 300 1.8rem/1.1 var(--display); margin-bottom: .4rem; }
+
+/* ---------- Fußzeile ---------- */
+.fuss { background: #0F2238; color: #F2E6CF; padding: 3rem 0 2rem; }
+.fuss .innen { display: flex; justify-content: space-between; gap: 2rem; flex-wrap: wrap; }
+.fuss nav { display: flex; gap: .4rem 1.4rem; flex-wrap: wrap; }
+.fuss nav a, .pfad a { display: inline-flex; align-items: center; min-height: 28px; }
+
+/* ---------- Meldung ---------- */
+.meldung {
+  position: fixed; left: 50%; bottom: 1.5rem; z-index: 50;
+  transform: translate(-50%, 160%); visibility: hidden;
+  background: #2B2440; color: #fff; padding: .9rem 1.4rem; border-radius: 14px; max-width: calc(100% - 2rem);
+  transition: transform .35s ease, visibility .35s;
+}
+.meldung.sichtbar { transform: translate(-50%, 0); visibility: visible; }
+
+/* ---------- Welten: Marken, Filter, Welten-Seite ---------- */
+.welt-marke {
+  display: inline-flex; align-items: center; min-height: 24px; align-self: flex-start;
+  font-size: .8rem; font-weight: 600; text-decoration: none; margin-bottom: .4rem;
+  padding: .15rem .6rem; border-radius: 999px;
+  background: color-mix(in srgb, var(--akzent) 12%, transparent); color: var(--text);
+}
+.welt-marke:hover { background: color-mix(in srgb, var(--akzent) 22%, transparent); }
+.welt-filter { gap: .5rem; }
+.welt-filter button { font-size: .9rem; padding: .45rem .9rem; min-height: 2.5rem; }
+.welt-auswahl { max-width: 22rem; margin-bottom: 1rem; }
+.welten-inhalt ol { list-style: none; padding: 0; margin: 0 0 3rem; display: flex; flex-wrap: wrap; gap: .5rem; }
+.welten-inhalt a { display: inline-flex; align-items: center; min-height: 2.5rem; padding: .3rem .9rem; border-radius: 999px; border: 2px solid var(--linie); text-decoration: none; font-weight: 600; font-size: .92rem; }
+.welt { padding: 3rem 0; border-top: 2px solid var(--linie); scroll-margin-top: 6rem; }
+.welt-kopf { display: grid; grid-template-columns: 1.2fr 1fr; gap: 2rem; align-items: center; margin-bottom: 2rem; }
+.welt-bild { aspect-ratio: 16 / 9; border-radius: var(--radius); overflow: hidden; background: #222; }
+.welt-bild svg, .welt-bild img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.welt-termine-titel { margin-top: 2rem; }
+.welt-termine { list-style: none; padding: 0; margin: 0; }
+.welt-termine li { display: grid; grid-template-columns: 14rem 1fr auto auto; gap: 1rem; align-items: center; padding: .7rem 0; border-bottom: 1px solid var(--linie); }
+
+/* ---------- Handy ---------- */
+@media (max-width: 520px) {
+  .demo-lang { display: none; }
+  .logo { font-size: 1.25rem; }
+}
+@media (max-width: 760px) {
+  .kacheln, .zweispaltig, .team, .werte, .details-innen { grid-template-columns: 1fr; }
+  .termin { grid-template-columns: 4rem minmax(0, 1fr); gap: 1rem; }
+  .termin-preis { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+  .zweispaltig, .kacheln, .team, .werte, .details-innen { grid-template-columns: minmax(0, 1fr); }
+  .korb-liste li { grid-template-columns: 1fr auto; }
+  .leiste nav ul { gap: .1rem .7rem; font-size: .92rem; }
+  .welt-kopf { grid-template-columns: 1fr; }
+  .welt-termine li { grid-template-columns: 1fr; gap: .3rem; }
+  .welt-termine li .knopf { justify-self: start; }
+  .gitter, .gitter.vier { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Weniger Bewegung ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* Bildnachweise im Impressum */
+.nachweise { padding-left: 1.2rem; font-size: .9rem; color: var(--text-2); }
+.nachweise li { margin: .25rem 0; overflow-wrap: anywhere; }
+.nachweise a { display: inline-block; min-height: 24px; }
+
+/* Steckbriefe der Gründer: hängen leicht schief, richten sich beim Darüberfahren gerade aus */
+.steckbrief { max-width: 340px; margin: 0 auto 1rem; transform: rotate(-1.5deg); transition: transform .4s ease; }
+.person:nth-child(2) .steckbrief { transform: rotate(1.8deg); }
+.person:nth-child(3) .steckbrief { transform: rotate(-.8deg); }
+.person:hover .steckbrief { transform: rotate(0) scale(1.02); }
+.steckbrief svg { width: 100%; height: auto; display: block; }
+@media (prefers-reduced-motion: reduce) { .steckbrief { transition: none; } }
+
+/* Produktkacheln in den Farben ihrer Welt */
+.karte[style*="--w1"] { background: color-mix(in srgb, var(--w1) 24%, var(--karte)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--w2) 35%, transparent); }
+.karte[style*="--w1"] .karte-text { border-top: 6px solid var(--w2); }
+.karte[style*="--w1"] .welt-marke { background: color-mix(in srgb, var(--w1) 45%, #fff); color: #1E1A16; border-color: color-mix(in srgb, var(--w2) 60%, transparent); }
+
+/* ---------- Kasse: Bestellablauf ---------- */
+.weiter-zur-kasse { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: flex-end; }
+.kasse-schritte { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.4rem; padding: 0; margin: 0 0 2rem; font-size: .95rem; color: var(--text-2); }
+.kasse-schritte li { display: flex; align-items: center; gap: .45rem; min-height: 28px; }
+.kasse-schritte a { color: inherit; display: inline-flex; align-items: center; gap: .45rem; min-height: 28px; }
+.kasse-schritte .nr { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; border: 2px solid currentColor; font-weight: 700; font-size: .85rem; }
+.kasse-schritte .fertig .nr { background: var(--akzent); border-color: var(--akzent); color: #fff; }
+.kasse-schritte [aria-current="step"] { color: var(--text); font-weight: 700; }
+.kasse-schritte [aria-current="step"] .nr { background: var(--text); border-color: var(--text); color: var(--karte); }
+.kasse-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem 1.2rem; max-width: 46rem; }
+.kasse-form .feld { grid-column: 1 / -1; display: flex; flex-direction: column; gap: .3rem; margin: 0; }
+.kasse-form .feld.halb { grid-column: span 1; }
+.kasse-form input:not([type="radio"]):not([type="checkbox"]), .kasse-form select { width: 100%; min-height: 44px; padding: .55rem .8rem; font: inherit; border: 2px solid var(--linie); border-radius: 10px; background: var(--karte); color: var(--text); }
+.kasse-form input:focus-visible, .kasse-form select:focus-visible { outline: 3px solid var(--akzent); outline-offset: 2px; }
+.kasse-form [aria-invalid="true"] { border-color: var(--fehler, #B3261E); }
+.fehler { color: var(--fehler, #B3261E); font-size: .9rem; min-height: 1.2em; margin: 0; }
+.erfolg { color: var(--erfolg, #1E6B3A); font-weight: 600; margin: .2rem 0 0; }
+.hinweis { grid-column: 1 / -1; padding: .8rem 1rem; border-left: 4px solid var(--akzent); background: color-mix(in srgb, var(--akzent) 10%, transparent); }
+.kasse-form fieldset { grid-column: 1 / -1; border: 0; padding: 0; margin: 0 0 1.2rem; display: grid; gap: .6rem; }
+.kasse-form legend { font-weight: 700; font-size: 1.15rem; margin-bottom: .5rem; }
+.wahl { display: flex; gap: .8rem; align-items: flex-start; padding: .9rem 1rem; border: 2px solid var(--linie); border-radius: 12px; cursor: pointer; }
+.wahl:has(input:checked) { border-color: var(--akzent); background: color-mix(in srgb, var(--akzent) 8%, transparent); }
+.wahl input { width: 24px; height: 24px; margin: .1rem 0 0; flex: none; accent-color: var(--akzent); }
+.wahl-text { flex: 1; }
+.wahl-preis { white-space: nowrap; }
+[data-kasse] { scroll-margin-top: 6.5rem; }
+.gutschein-zeile { display: flex; gap: .6rem; }
+.gutschein-zeile input { flex: 1; min-width: 0; }
+.kasse-form [data-summen], .kasse-knoepfe { grid-column: 1 / -1; }
+.kasse-knoepfe { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: space-between; margin-top: 1rem; }
+.haken { grid-column: 1 / -1; display: flex; gap: .7rem; align-items: flex-start; }
+.haken input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--akzent); }
+.kasse-uebersicht { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: 1.5rem; margin-bottom: 1.5rem; }
+.kasse-uebersicht section { padding: 1.2rem; border: 1px solid var(--linie); border-radius: 12px; }
+.kasse-uebersicht h3 { margin-top: 0; }
+.korb-liste.kompakt li { grid-template-columns: 1fr auto; padding: .5rem 0; }
+.link-knopf { background: none; border: 0; padding: 0; min-height: 24px; color: var(--text); text-decoration: underline; font: inherit; cursor: pointer; }
+.bestaetigung .bestellnr { font-size: 1.3rem; }
+.bestellliste { list-style: none; padding: 0; }
+.bestellliste li { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; padding: .6rem 0; border-bottom: 1px solid var(--linie); }
+@media (max-width: 520px) { .kasse-form .feld.halb { grid-column: 1 / -1; } .wahl { flex-wrap: wrap; } .wahl-preis { margin-left: 2.4rem; } }
+.kasse-uebersicht p, .bestaetigung p { overflow-wrap: anywhere; }
+.kasse-uebersicht a { display: inline-block; min-height: 24px; padding: .2rem 0; }
+.kasse-knoepfe .knopf { white-space: normal; text-align: center; max-width: 100%; }

@@ -1,0 +1,9 @@
+{
+  "name": "tuedelkaffe",
+  "version": "5.1.0",
+  "description": "Fiktiver Demo-Shop Tüdelkaffe (Weiterbildungsprojekt DSP Academy)",
+  "private": true,
+  "scripts": {
+    "start": "node server.js"
+  }
+}

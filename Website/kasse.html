@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kasse – Tüdelkaffe (Demo-Shop)</title>
+<meta name="description" content="Bestellablauf im Demo-Shop von Tüdelkaffe: Daten, Versand, Zahlung, Bestätigung.">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body data-stil="warm">
+<div class="demo" role="note">Fiktiver Demo-Shop – keine echten Bestellungen.<span class="demo-lang"> Alle Produkte, Preise und Daten sind erfunden.</span></div>
+<header class="leiste">
+  <div class="innen">
+    <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 16h28l-3 18H9z" fill="#C9A26B"/><path d="M6 16l5-6h18l5 6z" fill="#E0C089"/><path d="M15 9c0-3 3-4 3-6M21 9c0-3 3-4 3-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> <span class="logo-text">Tüdelkaffe</span></a>
+    <nav aria-label="Hauptmenü">
+      <ul>
+        <li><a href="index.html">Galerie</a></li><li><a href="welten.html">Welten</a></li><li><a href="shop.html">Shop</a></li><li><a href="workshops.html">Workshops</a></li><li><a href="ueber-uns.html">Über uns</a></li>
+        <li><a class="korb-link" href="warenkorb.html" aria-current="page">Warenkorb <span class="zaehler" data-korb-anzahl hidden>0</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="kopfbild" data-landschaft="herbstwald" aria-labelledby="titel">
+  <div class="kopf-ebenen" aria-hidden="true"></div>
+  
+  <div class="kopf-text"><div class="innen">
+    
+    <h1 id="titel">Kasse</h1>
+    <p>Noch drei Schritte, dann startet die Lieferdrohne. Alles nur zum Schein: Es wird nichts bestellt oder bezahlt.</p>
+  </div></div>
+</section>
+<section class="abschnitt" aria-label="Bestellablauf">
+  <div class="innen" data-kasse>
+    <noscript><p>Für die Kasse brauchst du JavaScript.</p></noscript>
+  </div>
+</section>
+</main>
+
+<footer class="fuss">
+  <div class="innen">
+    <div>
+      <p><strong>Tüdelkaffe</strong> – Kreativkisten mit Kaffee und Tee.</p>
+      <p class="klein" style="color:#CFC4AE">Ein erfundenes Unternehmen aus einem Weiterbildungsprojekt. © 2026 (fiktiv)</p>
+    </div>
+    <nav aria-label="Weitere Seiten">
+      <a href="index.html">Zurück in die Galerie</a>
+      <a href="impressum.html">Impressum</a>
+      <a href="datenschutz.html">Datenschutz</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="js/landschaften.js"></script>
+<script src="js/produkte.js"></script>
+<script src="js/kasse.js"></script>
+<script src="js/shop.js"></script>
+</body>
+</html>

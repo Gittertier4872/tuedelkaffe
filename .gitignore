@@ -1,0 +1,14 @@
+# Zugangsdaten und Geheimnisse gehören NIE ins Repository
+.env
+.env.*
+*.key
+
+# Alte Sicherungen als ZIP (liegen nur lokal)
+*.zip
+
+# Werkzeug- und Systemdateien
+node_modules/
+.vscode/
+.DS_Store
+Thumbs.db
+desktop.ini
