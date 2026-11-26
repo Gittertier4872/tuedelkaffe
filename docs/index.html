@@ -34,6 +34,50 @@
 <!-- Die 3D-Welt (Dekoration; der Inhalt steht im Textkasten) -->
 <div class="buehne" aria-hidden="true"><div class="welt"></div></div>
 
+<!-- Startseite: Kacheln zur Orientierung. Die Kamerafahrt startet erst mit einem Klick auf eine Fahrt-Kachel. -->
+<section class="start" aria-label="Übersicht">
+  <div class="start-raster">
+    <div class="startkachel kachel-haupt">
+      <p class="kachel-marke"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 16h28l-3 18H9z" fill="#C9A26B"/><path d="M6 16l5-6h18l5 6z" fill="#E0C089"/><path d="M15 9c0-3 3-4 3-6M21 9c0-3 3-4 3-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> Tüdelkaffe</p>
+      <h2>Willkommen bei Tüdelkaffe</h2>
+      <p class="kachel-unter">Kreativkisten mit Kaffee und Tee, Getränkeboxen, Workshops und Überraschungen. Steig ein: Die Kamera fährt dich durch 17 Welten.</p>
+      <button type="button" class="knopf gross ganz" data-start="0">Kamerafahrt starten</button>
+    </div>
+
+    <a class="startkachel kachel-link" href="shop.html">
+      <svg class="kachel-symbol" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h32l-3 22H11z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M17 18v-4a7 7 0 0 1 14 0v4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      <h2>Shop</h2><p>Alle Kisten, Boxen und Gutscheine</p>
+    </a>
+    <a class="startkachel kachel-link" href="welten.html">
+      <svg class="kachel-symbol" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 24h32M24 8c6 5 6 27 0 32M24 8c-6 5-6 27 0 32" fill="none" stroke="currentColor" stroke-width="3"/></svg>
+      <h2>17 Welten</h2><p>Alle Welten im Überblick</p>
+    </a>
+    <a class="startkachel kachel-link" href="workshops.html">
+      <svg class="kachel-symbol" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38l18-18M28 20l6-6 4 4-6 6z" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 12h12M14 6v12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      <h2>Workshops</h2><p>Termine in der Werkstatt</p>
+    </a>
+    <a class="startkachel kachel-link" href="ueber-uns.html">
+      <svg class="kachel-symbol" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 40c2-9 8-13 14-13s12 4 14 13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
+      <h2>Über uns</h2><p>Wer hinter Tüdelkaffe steckt</p>
+    </a>
+
+    <div class="startkachel kachel-einstieg">
+      <h2>Mittendrin einsteigen</h2>
+      <p>Die Fahrt hat drei Akte. Spring direkt hinein:</p>
+      <div class="einstieg-knoepfe">
+        <button type="button" class="einstieg" data-start="0"><span>Akt I</span>Ankommen</button>
+        <button type="button" class="einstieg" data-start="5"><span>Akt II</span>Abtauchen</button>
+        <button type="button" class="einstieg" data-start="12"><span>Akt III</span>Weite</button>
+      </div>
+    </div>
+    <a class="startkachel kachel-link kachel-korb" href="warenkorb.html">
+      <svg class="kachel-symbol" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10h6l5 22h20l4-15H14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="39" r="3" fill="currentColor"/><circle cx="34" cy="39" r="3" fill="currentColor"/></svg>
+      <h2>Warenkorb <span class="zaehler" data-korb-anzahl hidden>0</span></h2><p>Deine Auswahl</p>
+    </a>
+  </div>
+  <p class="start-fuss"><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a></p>
+</section>
+
 <!-- Textkasten zum aktuellen Raum -->
 <section class="hud" aria-live="polite">
   <div class="hud-kopf">
@@ -48,6 +92,7 @@
   <div class="hud-knoepfe">
     <a class="knopf gross hud-knopf" href="shop.html">Zum Shop</a>
     <button class="knopf leise hud-auto" type="button">Fahrt anhalten</button>
+    <button class="knopf leise hud-start" type="button">Übersicht</button>
     <button class="knopf leise hud-wuerfel" type="button" hidden>Neue Landschaft würfeln</button>
   </div>
   <p class="hud-quelle"></p>

@@ -245,6 +245,159 @@ body.im-abspann .hud, body.im-abspann .punkte { opacity: 0; pointer-events: none
 /* Leistung: Kopfzeile über der bewegten Galerie ohne Weichzeichner */
 .leiste { backdrop-filter: none; background: color-mix(in srgb, var(--grund) 96%, transparent); }
 
+/* =========================================================
+   Startseite: Kacheln zur Orientierung
+   Die Kamera schwebt still über der ersten Landschaft, davor liegen die Kacheln.
+   ========================================================= */
+.start {
+  position: fixed; inset: 0; z-index: 25; overflow-y: auto; overscroll-behavior: contain;
+  /* Flex mit auto-Rändern: mittig, aber bei wenig Platz oben nicht abgeschnitten (scrollbar) */
+  display: flex; flex-direction: column; gap: 1rem;
+  padding: 3.2rem max(1rem, env(safe-area-inset-right, 0px)) 1.5rem max(1rem, env(safe-area-inset-left, 0px));
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .6s, visibility 0s .6s;
+}
+body.startseite .start { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity .6s, visibility 0s; }
+body.startseite { overflow: hidden; }
+/* Während die Startseite zu sehen ist, ruhen Menüband, Textkasten und Fahrt-Anzeigen */
+body.startseite .leiste, body.startseite .hud, body.startseite .punkte, body.startseite .scroll-hinweis,
+body.startseite .fahrt-name, body.startseite .akt-titel, body.startseite .ecklinks, body.startseite .abspann { opacity: 0; visibility: hidden; pointer-events: none; }
+body.ruhig .start { display: none; }
+
+.start-raster {
+  width: min(70rem, 100%); margin: auto auto 0; flex: none;
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; align-items: stretch;
+}
+.start-fuss { margin-bottom: auto !important; align-self: center; }
+.startkachel {
+  position: relative; min-width: 0;
+  display: flex; flex-direction: column; gap: .35rem;
+  padding: 1.3rem 1.4rem; border-radius: 22px;
+  background: color-mix(in srgb, var(--grund) 84%, transparent);
+  border: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+  color: var(--text); text-decoration: none;
+  box-shadow: 0 22px 50px -24px rgba(0, 0, 0, .7);
+  transition: transform .25s, box-shadow .25s, background .25s, border-color .25s;
+}
+.startkachel h2 { margin: 0; font: var(--display-gewicht, 700) 1.35rem/1.15 var(--display, "Segoe UI", sans-serif); display: flex; align-items: center; gap: .5rem; }
+.startkachel p { margin: 0; color: var(--text-2); font-size: .95rem; }
+.kachel-link:hover, .kachel-link:focus-visible, .kachel-haupt:hover, .kachel-haupt:focus-within {
+  transform: translateY(-4px);
+  background: color-mix(in srgb, var(--flaeche) 92%, transparent);
+  border-color: color-mix(in srgb, var(--akzent) 70%, var(--text));
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--akzent) 55%, transparent), 0 28px 60px -22px rgba(0, 0, 0, .8);
+}
+.kachel-link:focus-visible { outline: none; }
+.kachel-symbol { width: 44px; height: 44px; margin-bottom: auto; padding-bottom: .6rem; box-sizing: content-box; color: color-mix(in srgb, var(--akzent) 55%, var(--text)); }
+
+/* Große Begrüßungskachel: zwei Spalten breit, zwei Reihen hoch */
+.kachel-haupt { grid-column: span 2; grid-row: span 2; justify-content: flex-end; gap: .8rem; padding: 2rem; background: color-mix(in srgb, var(--grund) 90%, transparent); }
+.kachel-haupt h2 { font-size: clamp(2rem, 4vw, 3.3rem); letter-spacing: -.02em; text-wrap: balance; }
+.kachel-haupt .kachel-unter { font-size: 1.05rem; max-width: 34rem; }
+.kachel-marke { display: flex; align-items: center; gap: .5rem; font: 700 1.1rem "Palatino Linotype", Palatino, Georgia, serif; color: var(--text) !important; margin-bottom: auto !important; }
+.kachel-marke svg { width: 34px; height: 34px; }
+.kachel-haupt .ganz { position: static; align-self: flex-start; margin-top: .4rem; }
+.kachel-haupt .ganz::before { content: "▶"; font-size: .8em; margin-right: .6rem; }
+.kachel-haupt .ganz::after { content: ""; position: absolute; inset: 0; border-radius: 22px; } /* ganze Kachel klickbar */
+.kachel-haupt .ganz:hover { transform: none; }
+
+/* Einstieg in einen Akt */
+.kachel-einstieg { grid-column: span 3; }
+.einstieg-knoepfe { display: flex; gap: .7rem; flex-wrap: wrap; margin-top: .5rem; }
+.einstieg {
+  flex: 1 1 9rem; text-align: left; cursor: pointer;
+  border: 0; border-radius: 16px; padding: .8rem 1.1rem; min-height: 3.2rem;
+  background: var(--akzent); color: var(--akzent-text);
+  font: 700 1.1rem/1.2 var(--display, "Segoe UI", sans-serif);
+  transition: transform .2s, box-shadow .2s;
+}
+.einstieg span { display: block; font: 600 .72rem/1.3 "Segoe UI", system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.einstieg:hover, .einstieg:focus-visible { transform: translateY(-2px); box-shadow: 0 10px 24px -10px var(--akzent); outline: 3px solid color-mix(in srgb, var(--text) 70%, transparent); outline-offset: 2px; }
+.kachel-korb .zaehler { font-size: .8rem; }
+
+.start-fuss { display: flex; justify-content: center; gap: 1.2rem; margin: 0; font-size: .85rem; }
+.start-fuss a { color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); padding: .3rem .2rem; }
+
+/* Kacheln erscheinen nacheinander (nur mit Bewegung) */
+@media (prefers-reduced-motion: no-preference) {
+  body.startseite .startkachel { animation: kachelRein .6s backwards cubic-bezier(.2, .8, .2, 1); }
+  body.startseite .startkachel:nth-child(2) { animation-delay: .06s; } body.startseite .startkachel:nth-child(3) { animation-delay: .12s; }
+  body.startseite .startkachel:nth-child(4) { animation-delay: .18s; } body.startseite .startkachel:nth-child(5) { animation-delay: .24s; }
+  body.startseite .startkachel:nth-child(6) { animation-delay: .3s; } body.startseite .startkachel:nth-child(7) { animation-delay: .36s; }
+}
+@keyframes kachelRein { from { opacity: 0; transform: translateY(18px) scale(.98); } }
+
+@media (max-width: 900px) {
+  .start-raster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kachel-haupt { grid-row: auto; padding: 1.5rem; }
+  .kachel-einstieg, .kachel-korb { grid-column: span 2; }
+}
+@media (max-width: 520px) {
+  .start { align-content: start; padding-top: 2.8rem; }
+  .start-raster { gap: .7rem; }
+  .startkachel { padding: 1rem; border-radius: 18px; }
+  .kachel-haupt { padding: 1.2rem; }
+  .kachel-haupt .kachel-unter { font-size: .95rem; }
+  .startkachel h2 { font-size: 1.15rem; }
+  .kachel-link p { font-size: .82rem; }
+  .kachel-symbol { width: 34px; height: 34px; padding-bottom: .3rem; }
+  .einstieg { flex-basis: 100%; }
+}
+
+/* =========================================================
+   Produktparade: Karten flattern vor die Kamera und schweben dort
+   ========================================================= */
+.flatter { position: fixed; inset: 0; z-index: 14; pointer-events: none; perspective: 1100px; }
+.flatter-karte {
+  position: absolute; left: 0; top: 0; width: min(300px, 74vw);
+  background: #FFFDF6; color: #2E2922; border-radius: 20px; padding: 10px 10px 12px;
+  box-shadow: 0 34px 80px -24px rgba(0, 0, 0, .7);
+  font: 1rem/1.3 "Segoe UI", system-ui, sans-serif;
+  pointer-events: auto; opacity: 0; transform-origin: 50% 50%; will-change: transform, opacity;
+}
+.fk-bild { border-radius: 12px; overflow: hidden; cursor: pointer; }
+.fk-bild svg { width: 100%; height: auto; display: block; }
+.fk-bild .produktfoto { border-radius: 12px; }
+.fk-bild .produktfoto > svg { height: 100%; }
+.fk-bild .produktfoto small { font-size: .55rem; }
+.fk-name { margin: .6rem .2rem 0; font-weight: 600; font-size: 1.02rem; }
+.fk-preis { margin: .1rem .2rem .6rem; font-weight: 700; color: #9A4325; }
+.fk-knoepfe { display: flex; gap: .4rem; align-items: center; }
+.fk-knoepfe .knopf { font-size: .86rem; padding: .55rem .85rem; min-height: 2.6rem; }
+.flatter-karte .fk-korb { background: #C23B22; color: #fff; }
+.flatter-karte .knopf.leise { color: #2E2922; box-shadow: inset 0 0 0 2px #2E2922; background: transparent; }
+.fk-weiter { margin-left: auto; flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; border: 2px solid #2E2922; background: transparent; color: #2E2922; font: 700 1.35rem/1 "Segoe UI", system-ui, sans-serif; cursor: pointer; }
+.flatter-karte button:focus-visible { outline: 3px solid #E0A000; outline-offset: 2px; }
+.flatter-karte .plus-eins { top: 20%; }
+.flatter-leiste {
+  position: fixed; left: 50%; top: calc(var(--oben-hoehe, 90px) + .5rem); transform: translateX(-50%);
+  display: flex; align-items: center; gap: .7rem; margin: 0; white-space: nowrap;
+  background: rgba(10, 10, 30, .72); color: #fff; border-radius: 999px; padding: .3rem .35rem .3rem 1rem;
+  font: 600 .9rem "Segoe UI", system-ui, sans-serif; pointer-events: auto;
+}
+.flatter-alle { background: #fff; color: #1A1A1A; border: 0; border-radius: 999px; padding: .4rem .95rem; min-height: 32px; font: inherit; cursor: pointer; }
+.flatter-alle:focus-visible { outline: 3px solid #FFE08A; outline-offset: 2px; }
+body.startseite .flatter { display: none; }
+body.parade .fahrt-name { opacity: 0; } /* die Parade-Leiste steht an derselben Stelle */
+@media (max-width: 520px) {
+  .fk-knoepfe { flex-wrap: wrap; }
+  .fk-knoepfe .fk-korb { flex: 1 1 100%; }
+  .fk-knoepfe .knopf.leise { flex: 1 1 auto; }
+}
+
+/* =========================================================
+   Handy: Kamerafahrt platzsparend
+   ========================================================= */
+@media (max-width: 760px) {
+  /* Während der Fahrt nur Logo und Warenkorb im Kopf; der Rest steht auf der Startseite (Knopf „Übersicht“) */
+  body.galerie:not(.startseite) .leiste nav li:not(:last-child) { display: none; }
+  .hud-knoepfe { gap: .4rem; }
+  .hud-knoepfe .knopf.leise { padding: .5rem .8rem; font-size: .88rem; min-height: 2.6rem; }
+  /* Während der Parade: Textkasten kompakt, damit die Produktkarte Platz hat */
+  body.parade .hud-text, body.parade .hud-quelle, body.parade .hud-knoepfe .hud-wuerfel { display: none; }
+  .flatter-leiste { font-size: .82rem; }
+}
+
 /* Automatische Sparstufen für langsame Rechner (setzt galerie.js) */
 body.sparsam .verzichtbar { display: none !important; }
 body.sparsam .lebt > svg { animation: none !important; }
