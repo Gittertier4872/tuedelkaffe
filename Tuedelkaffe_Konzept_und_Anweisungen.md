@@ -68,7 +68,7 @@ Alle Preise inkl. MwSt., zzgl. Versand (4,90 €, ab 50 € frei; fiktiv).
 Die drei fiktiven Gründer (Mira „Die Kistenpackerin“, Ayla „Die Bohnenflüsterin“, Jonas „Der Federkiel“) erscheinen als Steckbrief-Plakate im Stil alter Aushänge (ohne „Gesucht“-Schriftzug) auf der Seite Über uns und hängen in der Galerie-Welt „Nebelmeer“.
 
 ### Technik und Start
-Die Website läuft auf localhost: Doppelklick auf `start-localhost.bat` oder `npm start` (Node.js) bzw. `python -m http.server 8080 --directory Website`, dann http://localhost:8080. Der Projektordner ist ein Git-Repository; jeder Arbeitsstand wird mit einem Commit gesichert.
+Die Website läuft auf localhost: Doppelklick auf `start-localhost.bat` oder `npm start` (Node.js) bzw. `python -m http.server 8080 --directory docs`, dann http://localhost:8080. Der Projektordner ist ein Git-Repository; jeder Arbeitsstand wird mit einem Commit gesichert.
 
 ### Leistung (Bildrate)
 - Kulissen-Ebenen werden nur bildschirmgroß gezeichnet und per `scale()` vergrößert; höchstens drei Ebenen je Landschaft.
@@ -100,7 +100,7 @@ Du bist mein Webdesign-Partner für den fiktiven Online-Shop „Tüdelkaffe“. 
 **Arbeitsweise**
 - Erkläre auf Deutsch, verständlich und Schritt für Schritt, was du änderst und warum. Ich bin kein Programmierer.
 - Arbeite in kleinen Runden: pro Runde eine Änderung.
-- Dateien liegen im Unterordner `Website`: HTML-Seiten im Hauptordner, Design in `css/`, Logik in `js/`. Alte Stände kommen nach `archiv/`.
+- Dateien liegen im Unterordner `docs`: HTML-Seiten im Hauptordner, Design in `css/`, Logik in `js/`. Alte Stände kommen nach `archiv/`.
 - Keine externen Bibliotheken, keine Google Fonts. Bilder aus dem Internet nur gemeinfrei (z. B. Wikimedia Commons, NASA) und immer mit Bildnachweis.
 - Frag nach, wenn etwas unklar ist, eine Frage nach der anderen.
 - Erinnere mich daran, meinen Arbeitsstand regelmäßig mit Git zu sichern.

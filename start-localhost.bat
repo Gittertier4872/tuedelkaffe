@@ -9,8 +9,8 @@ echo  Zum Beenden dieses Fenster schliessen.
 echo.
 rem Browser erst nach 2 Sekunden oeffnen, wenn der Server laeuft
 start "" /b cmd /c "timeout /t 2 /nobreak >nul & start http://localhost:%PORT%"
-where py >nul 2>nul && (py -m http.server %PORT% --directory Website & goto :ende)
-where python >nul 2>nul && (python -m http.server %PORT% --directory Website & goto :ende)
+where py >nul 2>nul && (py -m http.server %PORT% --directory docs & goto :ende)
+where python >nul 2>nul && (python -m http.server %PORT% --directory docs & goto :ende)
 where node >nul 2>nul && (node server.js & goto :ende)
 echo  Weder Python noch Node.js gefunden. Bitte eins davon installieren.
 pause

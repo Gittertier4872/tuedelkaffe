@@ -13,7 +13,7 @@ http://localhost:8080 im Browser. Zum Beenden das schwarze Fenster schließen.
 
 ```bash
 npm start                                      # mit Node.js, oder:
-python -m http.server 8080 --directory Website # mit Python
+python -m http.server 8080 --directory docs # mit Python
 ```
 
 Dann im Browser http://localhost:8080 öffnen. Beenden mit `Strg + C`.
@@ -26,10 +26,10 @@ Der Warenkorb bleibt dann zuverlässig zwischen allen Unterseiten erhalten.
 
 | Ordner/Datei | Inhalt |
 |---|---|
-| `Website/index.html` | Galerie: Kamerafahrt durch 17 Welten |
-| `Website/*.html` | Shop, Kategorien, Welten, Workshops, Über uns, Warenkorb, Kasse, Impressum, Datenschutz |
-| `Website/js/` | `galerie.js` (Kamera), `raeume.js` (Welten), `elemente.js` (Grafiken), `landschaften.js`, `produkte.js` (Katalog), `shop.js` (Warenkorb, Seiten), `kasse.js` (Bestellablauf) |
-| `Website/css/` | `stil.css` (alle Seiten), `galerie.css` (3D-Galerie) |
+| `docs/index.html` | Galerie: Kamerafahrt durch 17 Welten |
+| `docs/*.html` | Shop, Kategorien, Welten, Workshops, Über uns, Warenkorb, Kasse, Impressum, Datenschutz |
+| `docs/js/` | `galerie.js` (Kamera), `raeume.js` (Welten), `elemente.js` (Grafiken), `landschaften.js`, `produkte.js` (Katalog), `shop.js` (Warenkorb, Seiten), `kasse.js` (Bestellablauf) |
+| `docs/css/` | `stil.css` (alle Seiten), `galerie.css` (3D-Galerie) |
 | `server.js` | Webserver für localhost, ohne Zusatzpakete |
 
 ## Bestellablauf (Demo)

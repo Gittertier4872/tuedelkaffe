@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const PORT = Number(process.env.PORT) || 8080;
-const ORDNER = path.join(__dirname, 'Website'); // nur dieser Ordner wird ausgeliefert
+const ORDNER = path.join(__dirname, 'docs'); // nur dieser Ordner wird ausgeliefert
 const TYPEN = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
   '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg',
@@ -15,7 +15,7 @@ const TYPEN = {
 };
 
 http.createServer((anfrage, antwort) => {
-  // Adresse in einen Dateipfad übersetzen, ohne aus dem Ordner „Website“ herauszukommen
+  // Adresse in einen Dateipfad übersetzen, ohne aus dem Ordner „docs“ herauszukommen
   let pfad = decodeURIComponent(new URL(anfrage.url, 'http://localhost').pathname);
   if (pfad.endsWith('/')) pfad += 'index.html';
   const datei = path.normalize(path.join(ORDNER, pfad));
