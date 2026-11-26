@@ -481,8 +481,92 @@
     ]
   };
 
+  /* Niedlicher Sci-Fi-Horror 1: die Brutstation im Laderaum eines verlassenen Frachters.
+     Rippenbögen wie in einem Walbauch, ein Bullauge zu den Sternen, ein rotes Warnlicht
+     und überall glühende Eier mit verschlafenen Gesichtern. Eins ist schon geschlüpft. */
+  const ALIEN_EI = (x, y, s, farbe, wach, id) => `<g transform="translate(${x} ${y}) scale(${s})">
+      <ellipse cx="0" cy="8" rx="64" ry="14" fill="#000" opacity=".35"/>
+      <path d="M-56 0 C -64 -70 -36 -130 0 -130 C 36 -130 64 -70 56 0 Z" fill="url(#${id})"/>
+      <path d="M-30 -112 l 12 16 l 10 -20 l 10 20 l 12 -18" stroke="#0E2E28" stroke-width="5" fill="none" stroke-linejoin="round" opacity=".55"/>
+      <path d="M-40 -60 C -42 -90 -28 -110 -14 -116" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" opacity=".35"/>
+      ${wach ? '<circle cx="-18" cy="-50" r="9" fill="#0E2E28"/><circle cx="18" cy="-50" r="9" fill="#0E2E28"/><circle cx="-15" cy="-53" r="3" fill="#fff"/><circle cx="21" cy="-53" r="3" fill="#fff"/>'
+        : '<path d="M-28 -50 q 10 8 20 0 M8 -50 q 10 8 20 0" stroke="#0E2E28" stroke-width="5" fill="none" stroke-linecap="round"/>'}
+      <ellipse cx="-34" cy="-34" rx="10" ry="6" fill="#FF8AB3" opacity=".6"/><ellipse cx="34" cy="-34" rx="10" ry="6" fill="#FF8AB3" opacity=".6"/>
+      <path d="M-8 -30 q 8 6 16 0" stroke="#0E2E28" stroke-width="4" fill="none" stroke-linecap="round"/></g>`;
+  L.brutstation = {
+    titel: 'Die Brutstation im Frachtraum',
+    ebenen: [
+      { tiefe: 0, inhalt: (p) => `<defs>${verlauf(p + 'h', [[0, '#041012'], [0.55, '#0B2C2E'], [1, '#164A44']])}${glanz(p + 'g', '#7BFFB0', 0.5)}${glanz(p + 'r', '#FF3B3B', 0.6)}</defs>
+        <rect width="${B}" height="${H}" fill="url(#${p}h)"/>
+        ${Array.from({ length: 9 }, (_, i) => `<path d="M${120 + i * 170} 0 V ${H}" stroke="#0F3634" stroke-width="18" opacity=".6"/>`).join('')}
+        <circle cx="800" cy="330" r="230" fill="url(#${p}g)"/>
+        <circle cx="800" cy="330" r="150" fill="#06121A" stroke="#3E6E66" stroke-width="26"/>
+        <circle cx="800" cy="330" r="150" fill="none" stroke="#9FD8C8" stroke-width="4" opacity=".5"/>
+        ${(() => { const r = zufall(71); let s = ''; for (let i = 0; i < 40; i++) { const a = r() * 6.28, d = r() * 135; s += `<circle cx="${n(800 + Math.cos(a) * d)}" cy="${n(330 + Math.sin(a) * d)}" r="${n(1 + r() * 2)}" fill="#E8FFF6" opacity="${n(0.4 + r() * 0.6)}"/>`; } return s; })()}
+        <circle cx="850" cy="300" r="44" fill="#FF8AD0"/><ellipse cx="850" cy="300" rx="74" ry="12" fill="none" stroke="#FFD0F0" stroke-width="4" transform="rotate(-18 850 300)"/>
+        <circle cx="836" cy="292" r="5" fill="#5A1F4A"/><circle cx="862" cy="292" r="5" fill="#5A1F4A"/><path d="M838 310 q 12 8 24 0" stroke="#5A1F4A" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        ${[0, 45, 90, 135, 180, 225, 270, 315].map((w) => `<circle cx="${n(800 + Math.cos(w * Math.PI / 180) * 163)}" cy="${n(330 + Math.sin(w * Math.PI / 180) * 163)}" r="8" fill="#2A4A44"/>`).join('')}
+        <circle cx="800" cy="40" r="120" fill="url(#${p}r)"/><rect x="770" y="20" width="60" height="30" rx="10" fill="#FF4A4A"/>` },
+      { tiefe: 0.3, inhalt: (p) => `<defs>${verlauf(p + 'rb', [[0, '#1E4A46'], [1, '#0A2224']], false)}</defs>
+        ${[0, 1, 2].map((k) => { const w = 760 - k * 120, h = 820 - k * 90; return `<path d="M${800 - w} ${H} C ${800 - w} ${H - h} ${800 - w * 0.55} ${H - h - 60} 800 ${H - h - 60} C ${800 + w * 0.55} ${H - h - 60} ${800 + w} ${H - h} ${800 + w} ${H}" stroke="url(#${p}rb)" stroke-width="${70 - k * 14}" fill="none"/>
+          <path d="M${800 - w + 18} ${H} C ${800 - w + 18} ${H - h + 10} ${800 - w * 0.55} ${H - h - 44} 800 ${H - h - 44}" stroke="#4FA08E" stroke-width="4" fill="none" opacity=".45"/>`; }).join('')}
+        ${[[300, 520], [1300, 500], [520, 300], [1080, 290]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#7BFFB0"/><circle cx="${x}" cy="${y}" r="16" fill="#7BFFB0" opacity=".25"/>`).join('')}` },
+      { tiefe: 0.55, inhalt: (p) => `<defs>${verlauf(p + 'b', [[0, '#123A36'], [1, '#04100F']])}</defs>
+        <path d="M0 640 L ${B} 640 L ${B} ${H} L 0 ${H} Z" fill="url(#${p}b)"/>
+        ${Array.from({ length: 16 }, (_, i) => `<path d="M${800 + (i - 7.5) * 60} 640 L ${800 + (i - 7.5) * 210} ${H}" stroke="#2F6E64" stroke-width="3" opacity=".5"/>`).join('')}
+        ${[680, 730, 800, 890].map((y) => `<path d="M0 ${y} H ${B}" stroke="#2F6E64" stroke-width="3" opacity=".4"/>`).join('')}
+        <path d="M60 640 V 300 Q 60 260 100 260 H 200 M1540 640 V 330 Q 1540 290 1500 290 H 1380" stroke="#2A5A54" stroke-width="30" fill="none"/>
+        <ellipse cx="800" cy="660" rx="760" ry="40" fill="#7BFFB0" opacity=".08"/>` },
+      { tiefe: 0.8, inhalt: (p) => `<defs><radialGradient id="${p}ei" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#E4FFB0"/><stop offset=".45" stop-color="#8BE36A"/><stop offset="1" stop-color="#2E7A4E"/></radialGradient>${glanz(p + 'eg', '#9CFF7A', 0.55)}</defs>
+        ${[[230, 790, 1.1, 0], [390, 820, 0.85, 1], [120, 840, 0.7, 0], [1350, 800, 1.15, 1], [1210, 835, 0.8, 0], [1480, 845, 0.7, 0]].map(([x, y, s, wach]) => `<circle cx="${x}" cy="${y - 70 * s}" r="${n(120 * s)}" fill="url(#${p}eg)"/>${ALIEN_EI(x, y, s, '', wach, p + 'ei')}`).join('')}
+        <g transform="translate(960 830)"><ellipse cx="0" cy="8" rx="70" ry="14" fill="#000" opacity=".35"/>
+          <path d="M-58 0 C -66 -50 -50 -84 -36 -92 L -20 -70 L -4 -96 L 12 -72 L 30 -98 L 40 -88 C 56 -70 66 -40 58 0 Z" fill="url(#${p}ei)"/>
+          <circle cx="0" cy="-118" r="40" fill="#C39BFF"/><circle cx="-14" cy="-124" r="14" fill="#fff"/><circle cx="14" cy="-124" r="14" fill="#fff"/><circle cx="0" cy="-146" r="10" fill="#fff"/>
+          <circle cx="-11" cy="-121" r="7" fill="#2A0E3E"/><circle cx="17" cy="-121" r="7" fill="#2A0E3E"/><circle cx="2" cy="-144" r="5" fill="#2A0E3E"/>
+          <path d="M-12 -100 q 12 9 24 0" stroke="#2A0E3E" stroke-width="4" fill="none" stroke-linecap="round"/>
+          <path d="M-36 -134 q -26 -30 -12 -50 M36 -134 q 26 -30 12 -50" stroke="#C39BFF" stroke-width="8" fill="none" stroke-linecap="round"/><circle cx="-48" cy="-184" r="9" fill="#FFE36E"/><circle cx="48" cy="-184" r="9" fill="#FFE36E"/></g>` },
+      { tiefe: 1, inhalt: (p) => `${[[90, 0, 140], [260, 0, 90], [1380, 0, 120], [1520, 0, 160]].map(([x, y, h]) => `<path d="M${x - 26} 0 Q ${x - 22} ${h * 0.7} ${x} ${h} Q ${x + 22} ${h * 0.7} ${x + 26} 0 Z" fill="#6FD88A" opacity=".75"/><circle cx="${x}" cy="${h + 18}" r="12" fill="#6FD88A" opacity=".75"/>`).join('')}
+        <ellipse cx="300" cy="880" rx="420" ry="40" fill="#BFFFE0" opacity=".12"/><ellipse cx="1300" cy="870" rx="460" ry="44" fill="#BFFFE0" opacity=".12"/>` }
+    ]
+  };
+
+  /* Niedlicher Sci-Fi-Horror 2: der Mond der Glubschaugen. Der Planet am Himmel ist ein Auge
+     und schaut dir zu, aus den Höhlen blinzelt es, ein Ufo ist abgestürzt (der Pilot winkt). */
+  L.glubschmond = {
+    titel: 'Der Mond der Glubschaugen',
+    ebenen: [
+      { tiefe: 0, inhalt: (p) => `<defs>${verlauf(p + 'h', [[0, '#07061A'], [0.55, '#241657'], [1, '#5A3A8A']])}${glanz(p + 'g', '#B8FF7A', 0.45)}
+          <radialGradient id="${p}iris" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1A3A0A"/><stop offset=".35" stop-color="#5ACF3A"/><stop offset=".8" stop-color="#C8FF6A"/><stop offset="1" stop-color="#7ABF3A"/></radialGradient></defs>
+        <rect width="${B}" height="${H}" fill="url(#${p}h)"/>
+        ${sterne(77, 120, 560, '#F2EAFF')}
+        <circle cx="1080" cy="250" r="260" fill="url(#${p}g)"/>
+        <circle cx="1080" cy="250" r="170" fill="#F4F0FF"/>
+        ${[[-150, -30], [-120, 80], [140, -60], [120, 90], [-40, 150], [30, -160]].map(([dx, dy]) => `<path d="M${1080 + dx * 0.55} ${250 + dy * 0.55} q ${dx * 0.2} ${dy * 0.15} ${dx * 0.42} ${dy * 0.4}" stroke="#E86A8A" stroke-width="4" fill="none" opacity=".55"/>`).join('')}
+        <circle cx="1060" cy="262" r="92" fill="url(#${p}iris)"/><circle cx="1056" cy="266" r="40" fill="#0A0614"/><circle cx="1036" cy="236" r="18" fill="#fff" opacity=".9"/>
+        <ellipse cx="1080" cy="250" rx="300" ry="46" fill="none" stroke="#C8B8FF" stroke-width="10" opacity=".45" transform="rotate(-12 1080 250)"/>
+        <circle cx="300" cy="170" r="40" fill="#D8C8F0"/><circle cx="290" cy="160" r="9" fill="#A890D0"/><circle cx="318" cy="186" r="6" fill="#A890D0"/>` },
+      { tiefe: 0.25, inhalt: (p) => `<path d="${huegel(81, 560, 150, 3.2)}" fill="#1E1440"/>
+        ${[[220, 520], [610, 470], [930, 540], [1350, 500]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="46" ry="30" fill="#0A0620"/><circle cx="${x - 13}" cy="${y}" r="7" fill="#FFE36E"/><circle cx="${x + 13}" cy="${y}" r="7" fill="#FFE36E"/><circle cx="${x - 12}" cy="${y + 1}" r="3" fill="#2A1A00"/><circle cx="${x + 14}" cy="${y + 1}" r="3" fill="#2A1A00"/>`).join('')}` },
+      { tiefe: 0.45, inhalt: (p) => `<defs>${verlauf(p + 'b', [[0, '#4A3A6E'], [1, '#1A1236']])}${glanz(p + 'pz', '#7BFFE0', 0.6)}</defs>
+        <path d="${huegel(83, 660, 40, 2)}" fill="url(#${p}b)"/>
+        ${[[300, 720, 90], [760, 780, 130], [1240, 740, 100], [520, 860, 70], [1460, 860, 80]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${n(r * 0.28)}" fill="#1A1236" opacity=".8"/><path d="M${x - r} ${y} q ${r} ${-r * 0.36} ${r * 2} 0" stroke="#7A6AA8" stroke-width="4" fill="none" opacity=".6"/>`).join('')}
+        ${[[160, 700], [200, 712], [1100, 690], [1135, 704], [680, 700]].map(([x, y], i) => `<circle cx="${x}" cy="${y - 20}" r="34" fill="url(#${p}pz)"/><rect x="${x - 4}" y="${y - 16}" width="8" height="22" fill="#D8F8FF"/><path d="M${x - 20} ${y - 16} q 20 -30 40 0 Z" fill="${['#7BFFE0', '#FF8AD0', '#C8FF6A'][i % 3]}"/>`).join('')}
+        <g transform="translate(900 650) rotate(14)">
+          <ellipse cx="0" cy="0" rx="150" ry="36" fill="#9AA6C8"/><ellipse cx="0" cy="-8" rx="150" ry="20" fill="#C8D2EE"/>
+          <path d="M-70 -14 C -60 -80 60 -80 70 -14 Z" fill="#9FE8FF" opacity=".7"/>
+          <circle cx="0" cy="-44" r="24" fill="#7BE36A"/><circle cx="-8" cy="-50" r="8" fill="#fff"/><circle cx="9" cy="-50" r="8" fill="#fff"/><circle cx="-7" cy="-49" r="4" fill="#1A2A0A"/><circle cx="10" cy="-49" r="4" fill="#1A2A0A"/>
+          <path d="M18 -40 q 36 -30 30 -60" stroke="#7BE36A" stroke-width="9" fill="none" stroke-linecap="round"/>
+          ${[-100, -50, 0, 50, 100].map((x, i) => `<circle cx="${x}" cy="14" r="8" fill="${['#FFE36E', '#FF6A6A', '#7BFFE0'][i % 3]}"/>`).join('')}</g>
+        <path d="M980 610 q -30 -60 10 -110 q 40 -50 0 -110" stroke="#C8C0DA" stroke-width="22" fill="none" opacity=".25" stroke-linecap="round"/>` },
+      { tiefe: 0.7, inhalt: (p) => `${[[120, 900, 380, -8], [330, 900, 250, 10], [1260, 900, 300, -12], [1450, 900, 420, 8]].map(([x, y, h, k]) => `<path d="M${x} ${y} C ${x - 10} ${y - h * 0.5} ${x + k * 4} ${y - h * 0.8} ${x + k * 3} ${y - h}" stroke="#3A2A6E" stroke-width="22" fill="none" stroke-linecap="round"/><circle cx="${x + k * 3}" cy="${y - h - 20}" r="36" fill="#F4F0FF"/><circle cx="${x + k * 3 + 4}" cy="${y - h - 16}" r="18" fill="#5ACF3A"/><circle cx="${x + k * 3 + 6}" cy="${y - h - 14}" r="8" fill="#0A0614"/>`).join('')}` },
+      { tiefe: 1, inhalt: (p) => `${(() => { const r = zufall(85); let s = ''; for (let i = 0; i < 26; i++) s += `<circle cx="${n(r() * B)}" cy="${n(200 + r() * 650)}" r="${n(3 + r() * 6)}" fill="#C8FF6A" opacity="${n(0.25 + r() * 0.4)}"/>`; return s; })()}` }
+    ]
+  };
+
   // Himmelsfarben jeder Landschaft (für den Hintergrund hinter den Ebenen)
   const HIMMEL = {
+    brutstation: [[0, '#041012'], [0.55, '#0B2C2E'], [1, '#164A44']],
+    glubschmond: [[0, '#07061A'], [0.55, '#241657'], [1, '#5A3A8A']],
     kueste: [[0, '#1B2A4A'], [0.45, '#5B4A7A'], [0.75, '#E8795A'], [1, '#F7C77D']],
     herbstwald: [[0, '#FCE7BE'], [1, '#EFA56A']],
     kosmisch: [[0, '#1E0B36'], [0.5, '#5A1F73'], [0.85, '#C25AA0'], [1, '#F6A8C8']],

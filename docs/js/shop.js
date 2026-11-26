@@ -283,7 +283,7 @@
             <h2 id="welt-titel-${r.id}">${T.WELTEN[r.id] || r.titel}</h2>
             <p>${r.text}</p>
             <p class="klein">${quelle}</p>
-            <p><a class="knopf" href="index.html#raum-${i + 1}">In der Galerie besuchen</a></p>
+            <p><a class="knopf" href="index.html#welt-${r.id}">In der Galerie besuchen</a></p>
           </div>
         </div>
         ${produkte.length ? `<div class="gitter vier">${produkte.map(karteHTML).join('')}</div>` : ''}

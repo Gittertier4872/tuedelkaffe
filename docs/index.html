@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tüdelkaffe – eine Kamerafahrt durch 17 Welten (Demo-Shop)</title>
-<meta name="description" content="Fiktiver Demo-Shop: Kreativkisten, Getränkeboxen, Geschenke, Überraschungen und Workshops. Eine Kamerafahrt durch 17 Welten, inspiriert von Gemälden und Hard-Science-Fiction.">
-<link rel="stylesheet" href="css/stil.css">
-<link rel="stylesheet" href="css/galerie.css">
+<title>Tüdelkaffe – eine Kamerafahrt durch 19 Welten (Demo-Shop)</title>
+<meta name="description" content="Fiktiver Demo-Shop: Kreativkisten, Getränkeboxen, Geschenke, Überraschungen und Workshops. Eine Kamerafahrt durch 19 Welten, inspiriert von Gemälden und Hard-Science-Fiction.">
+<link rel="stylesheet" href="css/stil.css?v=2026-11-26i">
+<link rel="stylesheet" href="css/galerie.css?v=2026-11-26i">
 </head>
 <body class="galerie" data-stil="maritim">
 
@@ -29,7 +29,7 @@
   </header>
 </div>
 
-<h1 class="sr">Tüdelkaffe – eine Kamerafahrt durch 17 Welten</h1>
+<h1 class="sr">Tüdelkaffe – eine Kamerafahrt durch 19 Welten</h1>
 
 <!-- Die 3D-Welt (Dekoration; der Inhalt steht im Textkasten) -->
 <div class="buehne" aria-hidden="true"><div class="welt"></div></div>
@@ -40,7 +40,7 @@
     <div class="startkachel kachel-haupt">
       <p class="kachel-marke"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 16h28l-3 18H9z" fill="#C9A26B"/><path d="M6 16l5-6h18l5 6z" fill="#E0C089"/><path d="M15 9c0-3 3-4 3-6M21 9c0-3 3-4 3-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> Tüdelkaffe</p>
       <h2>Willkommen bei Tüdelkaffe</h2>
-      <p class="kachel-unter">Kreativkisten mit Kaffee und Tee, Getränkeboxen, Workshops und Überraschungen. Steig ein: Die Kamera fährt dich durch 17 Welten.</p>
+      <p class="kachel-unter">Kreativkisten mit Kaffee und Tee, Getränkeboxen, Workshops und Überraschungen. Steig ein: Die Kamera fährt dich durch 19 Welten, jedes Mal in neuer Reihenfolge.</p>
       <button type="button" class="knopf gross ganz" data-start="0">Kamerafahrt starten</button>
     </div>
 
@@ -50,7 +50,7 @@
     </a>
     <a class="startkachel kachel-link" href="welten.html">
       <svg class="kachel-symbol" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 24h32M24 8c6 5 6 27 0 32M24 8c-6 5-6 27 0 32" fill="none" stroke="currentColor" stroke-width="3"/></svg>
-      <h2>17 Welten</h2><p>Alle Welten im Überblick</p>
+      <h2>19 Welten</h2><p>Alle Welten im Überblick</p>
     </a>
     <a class="startkachel kachel-link" href="workshops.html">
       <svg class="kachel-symbol" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38l18-18M28 20l6-6 4 4-6 6z" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 12h12M14 6v12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
@@ -63,12 +63,8 @@
 
     <div class="startkachel kachel-einstieg">
       <h2>Mittendrin einsteigen</h2>
-      <p>Die Fahrt hat drei Akte. Spring direkt hinein:</p>
-      <div class="einstieg-knoepfe">
-        <button type="button" class="einstieg" data-start="0"><span>Akt I</span>Ankommen</button>
-        <button type="button" class="einstieg" data-start="5"><span>Akt II</span>Abtauchen</button>
-        <button type="button" class="einstieg" data-start="12"><span>Akt III</span>Weite</button>
-      </div>
+      <p>Die Welten kommen bei jedem Besuch in neuer Reihenfolge. Spring direkt hinein:</p>
+      <div class="einstieg-knoepfe"><!-- füllt galerie.js mit drei Welten der heutigen Fahrt --></div>
     </div>
     <a class="startkachel kachel-link kachel-korb" href="warenkorb.html">
       <svg class="kachel-symbol" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10h6l5 22h20l4-15H14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="39" r="3" fill="currentColor"/><circle cx="34" cy="39" r="3" fill="currentColor"/></svg>
@@ -81,7 +77,7 @@
 <!-- Textkasten zum aktuellen Raum -->
 <section class="hud" aria-live="polite">
   <div class="hud-kopf">
-    <p class="hud-nr">Raum 1 von 17</p>
+    <p class="hud-nr">Raum 1 von 19</p>
     <div class="hud-pfeile">
       <button type="button" class="hud-zurueck" aria-label="Vorheriger Raum">‹</button>
       <button type="button" class="hud-weiter" aria-label="Nächster Raum">›</button>
@@ -104,7 +100,7 @@
 <p class="akt-titel" aria-hidden="true"></p>
 <section class="abspann" aria-labelledby="abspann-titel">
   <h2 id="abspann-titel">Danke fürs Mitfahren</h2>
-  <p>17 Welten, eine Fahrt. Such dir aus, wo du weitermachst.</p>
+  <p>19 Welten, eine Fahrt. Such dir aus, wo du weitermachst.</p>
   <p class="abspann-knoepfe"><button class="knopf abspann-zufall" type="button">Neue Fahrt, zufällige Richtung</button> <button class="knopf leise abspann-vonvorn" type="button">Fahrt von vorn</button></p>
   <p class="abspann-knoepfe"><a class="knopf leise" href="shop.html">Zum Shop</a> <a class="knopf leise" href="welten.html">Alle Welten im Überblick</a></p>
   <p class="abspann-weiter" aria-live="polite" hidden><span></span><button class="link-knopf abspann-bleiben" type="button">Hier bleiben</button></p>
@@ -126,11 +122,11 @@
 
 <div class="vorhang" aria-hidden="true"></div>
 
-<script src="js/landschaften.js"></script>
-<script src="js/elemente.js"></script>
-<script src="js/produkte.js"></script>
-<script src="js/raeume.js"></script>
-<script src="js/shop.js"></script>
-<script src="js/galerie.js"></script>
+<script src="js/landschaften.js?v=2026-11-26i"></script>
+<script src="js/elemente.js?v=2026-11-26i"></script>
+<script src="js/produkte.js?v=2026-11-26i"></script>
+<script src="js/raeume.js?v=2026-11-26i"></script>
+<script src="js/shop.js?v=2026-11-26i"></script>
+<script src="js/galerie.js?v=2026-11-26i"></script>
 </body>
 </html>

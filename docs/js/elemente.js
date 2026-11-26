@@ -101,6 +101,38 @@
     blase: (o, q) => ({ b: 70, h: 70, svg: `<circle cx="35" cy="35" r="30" fill="none" stroke="#F6D6F2" stroke-width="3" opacity=".8"/><circle cx="24" cy="24" r="7" fill="#fff" opacity=".7"/>` }),
     tasse: (o, q) => ({ b: 160, h: 130, svg: `<path d="M20 30 h100 q0 80 -50 80 q-50 0 -50 -80 z" fill="#FFF3E6"/><path d="M118 44 q 34 6 6 44" stroke="#FFF3E6" stroke-width="10" fill="none"/><ellipse cx="70" cy="30" rx="50" ry="9" fill="#B07A4A"/><ellipse cx="70" cy="112" rx="64" ry="10" fill="#FFF3E6"/>` }),
 
+    /* ---------- Niedlicher Sci-Fi-Horror (Brutstation, Mond der Glubschaugen) ---------- */
+    // Alien-Ei mit verschlafenem Gesicht; o.wach = offene Augen; o.farbe = Glühfarbe
+    ei: (o, q) => { const f = o.farbe || '#8BE36A'; return { b: 200, h: 240, svg: `<defs><radialGradient id="${q}e" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="${hell(f, .6)}"/><stop offset=".5" stop-color="${f}"/><stop offset="1" stop-color="${dunkel(f, .45)}"/></radialGradient>${glanz(q + 'g', f, .55)}</defs>
+      <circle cx="100" cy="130" r="100" fill="url(#${q}g)"/><ellipse cx="100" cy="228" rx="70" ry="12" fill="#000" opacity=".3"/>
+      <path d="M40 226 C 30 150 60 40 100 40 C 140 40 170 150 160 226 Z" fill="url(#${q}e)"/>
+      <path d="M70 62 l 12 16 l 10 -20 l 10 20 l 12 -18" stroke="${dunkel(f, .6)}" stroke-width="5" fill="none" stroke-linejoin="round" opacity=".5"/>
+      <path d="M58 150 C 56 110 70 76 86 64" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".35"/>
+      ${o.wach ? `<circle cx="82" cy="150" r="10" fill="#14302A"/><circle cx="118" cy="150" r="10" fill="#14302A"/><circle cx="85" cy="146" r="3.5" fill="#fff"/><circle cx="121" cy="146" r="3.5" fill="#fff"/>` : `<path d="M70 150 q 11 9 22 0 M108 150 q 11 9 22 0" stroke="#14302A" stroke-width="5" fill="none" stroke-linecap="round"/>`}
+      <ellipse cx="66" cy="170" rx="11" ry="7" fill="#FF8AB3" opacity=".6"/><ellipse cx="134" cy="170" rx="11" ry="7" fill="#FF8AB3" opacity=".6"/>
+      <path d="M92 176 q 8 6 16 0" stroke="#14302A" stroke-width="4" fill="none" stroke-linecap="round"/>` }; },
+    // kleines Glibber-Wesen mit drei Augen und winkenden Ärmchen
+    glibber: (o, q) => { const f = o.farbe || '#C39BFF'; return { b: 200, h: 190, svg: `<defs>${glanz(q + 'g', hell(f, .3), .5)}</defs>
+      <circle cx="100" cy="100" r="96" fill="url(#${q}g)"/>
+      <path d="M20 170 C 10 110 40 40 100 40 C 160 40 190 110 180 170 C 160 182 150 166 140 176 C 126 188 114 168 100 180 C 86 168 74 188 60 176 C 50 166 40 182 20 170 Z" fill="${f}"/>
+      <path d="M44 120 C 44 86 64 62 90 56" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round" opacity=".35"/>
+      <path d="M24 120 q -24 -10 -18 -40 M176 120 q 24 -14 16 -44" stroke="${f}" stroke-width="14" fill="none" stroke-linecap="round"/>
+      ${[[74, 104, 15], [126, 104, 15], [100, 74, 11]].map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff"/><circle cx="${x + 2}" cy="${y + 3}" r="${r * .5}" fill="#1A0A2A"/><circle cx="${x + 4}" cy="${y - 2}" r="${r * .2}" fill="#fff"/>`).join('')}
+      <path d="M84 134 q 16 14 32 0" stroke="#1A0A2A" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M96 140 v 8 M104 140 v 8" stroke="#fff" stroke-width="4"/>` }; },
+    // rotes Warnlicht unter der Decke (flackert per CSS)
+    warnlicht: (o, q) => ({ b: 220, h: 220, svg: `<defs>${glanz(q + 'g', '#FF3B3B', .7)}</defs><circle cx="110" cy="120" r="108" fill="url(#${q}g)"/><rect x="80" y="20" width="60" height="16" fill="#3A4A48"/><path d="M78 36 H142 V70 Q 142 104 110 104 Q 78 104 78 70 Z" fill="#FF4A4A"/><path d="M90 46 V 84" stroke="#FFD0D0" stroke-width="6" stroke-linecap="round" opacity=".7"/>` }),
+    // Augenstiel-Pflanze: wiegt sich, das Auge blinzelt
+    augenstiel: (o, q) => { const f = o.farbe || '#3A2A6E', a = o.auge || '#5ACF3A'; return { b: 200, h: 620, svg: `<path d="M100 620 C 80 470 140 360 100 220 C 86 170 100 130 110 110" stroke="${f}" stroke-width="26" fill="none" stroke-linecap="round"/>
+      <path d="M100 470 q -50 -20 -70 -70 M104 360 q 50 -10 64 -60" stroke="${f}" stroke-width="14" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="398" rx="22" ry="12" fill="${hell(f, .25)}"/><ellipse cx="168" cy="300" rx="22" ry="12" fill="${hell(f, .25)}"/>
+      <circle cx="110" cy="70" r="66" fill="#F4F0FF"/><circle cx="116" cy="78" r="34" fill="${a}"/><circle cx="118" cy="80" r="16" fill="#0A0614"/><circle cx="104" cy="64" r="10" fill="#fff"/>
+      <path d="M50 46 Q 110 -8 170 46" stroke="${f}" stroke-width="10" fill="none" stroke-linecap="round"/>` }; },
+    // kleines Ufo mit Lichtkegel und Pilot
+    ufo: (o, q) => ({ b: 340, h: 300, svg: `<defs><linearGradient id="${q}l" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C8FFE0" stop-opacity=".55"/><stop offset="1" stop-color="#C8FFE0" stop-opacity="0"/></linearGradient></defs>
+      <path d="M120 110 L 40 300 H 300 L 220 110 Z" fill="url(#${q}l)"/>
+      <path d="M100 70 C 110 10 230 10 240 70 Z" fill="#9FE8FF" opacity=".75"/><circle cx="170" cy="52" r="22" fill="#7BE36A"/><circle cx="162" cy="48" r="7" fill="#fff"/><circle cx="178" cy="48" r="7" fill="#fff"/><circle cx="163" cy="49" r="3.5" fill="#1A2A0A"/><circle cx="179" cy="49" r="3.5" fill="#1A2A0A"/>
+      <ellipse cx="170" cy="86" rx="160" ry="34" fill="#9AA6C8"/><ellipse cx="170" cy="76" rx="160" ry="20" fill="#C8D2EE"/>
+      ${[50, 110, 170, 230, 290].map((x, i) => `<circle cx="${x}" cy="${i % 2 ? 100 : 96}" r="9" fill="${['#FFE36E', '#FF6A6A', '#7BFFE0'][i % 3]}"/>`).join('')}` }),
+
     /* ---------- Solaris ---------- */
     mimoid: (o, q) => { const f = o.farbe || '#2A2628'; const r = zufall(o.seed || 17); // fremde, gewachsene Formation, glänzend und asymmetrisch
       let pfad = 'M20 900'; let x = 20; for (let k = 0; k < 9; k++) { x += 50 + r() * 30; const y = 900 - (300 + r() * 560) * Math.sin(Math.PI * (k + 1) / 10); pfad += ` C ${n(x - 40)} ${n(y + 120)} ${n(x - 20)} ${n(y - 40)} ${n(x)} ${n(y)}`; } pfad += ` L ${n(x + 40)} 900 Z`;
@@ -115,7 +147,32 @@
     /* ---------- Mars ---------- */
     kuppel: (o, q) => ({ b: 440, h: 280, svg: `<defs>${glanz(q + 'g', '#BFF5C8', .6)}</defs><rect x="0" y="250" width="440" height="30" fill="#8A5A3C"/><path d="M20 260 Q 220 -60 420 260 Z" fill="#9FD7E8" opacity=".35"/><circle cx="220" cy="200" r="150" fill="url(#${q}g)"/>${[100, 160, 220, 280, 340].map((x, i) => `<path d="M${x} 250 q 0 -${60 + (i % 2) * 30} 20 -${80 + (i % 2) * 30}" stroke="#3E8F4A" stroke-width="14" fill="none" stroke-linecap="round"/>`).join('')}<path d="M20 260 Q 220 -60 420 260" stroke="#E8F6FF" stroke-width="5" fill="none"/>${[[-.6], [-.2], [.2], [.6]].map(([t]) => `<path d="M${220 + t * 200} 255 Q ${220 + t * 120} 60 220 22" stroke="#E8F6FF" stroke-width="3" fill="none" opacity=".6"/>`).join('')}` }),
     rover: (o, q) => ({ b: 280, h: 180, svg: `<rect x="40" y="70" width="200" height="50" rx="8" fill="#D9D2C6"/><rect x="60" y="20" width="14" height="50" fill="#8A8A8A"/><rect x="48" y="6" width="40" height="20" rx="4" fill="#BDBDBD"/>${[60, 140, 220].map((x) => `<circle cx="${x}" cy="150" r="26" fill="#3A3A3A"/><circle cx="${x}" cy="150" r="10" fill="#8A8A8A"/>`).join('')}<path d="M40 120 L 240 120" stroke="#6A6A6A" stroke-width="8"/>` }),
-    staubteufel: (o, q) => ({ b: 240, h: 640, svg: `<defs><filter id="${q}w" x="-30%" y="-10%" width="160%" height="120%"><feGaussianBlur stdDeviation="10"/></filter></defs><path d="M100 640 C 90 500 60 300 20 0 L 220 0 C 170 300 140 500 140 640 Z" fill="#D9A27A" opacity=".45" filter="url(#${q}w)"/>${[80, 200, 330, 470, 580].map((y, i) => `<ellipse cx="${120 - i * 4}" cy="${y}" rx="${80 - i * 12}" ry="10" fill="none" stroke="#F2C9A4" stroke-width="4" opacity=".5"/>`).join('')}` }),
+    // Staubteufel als Wirbelsturm: Trichter, der sich nach unten verjüngt und leicht schlängelt,
+    // mit Spiralbändern (drehen sich per CSS, Klasse .wirbelband), Staubwolke am Boden und Brocken, die mitfliegen
+    staubteufel: (o, q) => {
+      const r = zufall(o.seed || 41), Y0 = 150, H = 840, s0 = r() * 6.3;
+      const mitte = (y) => 200 + 55 * Math.sin((y - Y0) / 170 + s0) * (0.35 + 0.65 * (1 - (y - Y0) / (H - Y0)));
+      const breite = (y) => 26 + 145 * Math.pow(1 - (y - Y0) / (H - Y0), 1.5);
+      let rand = '', rand2 = '';
+      for (let y = Y0; y <= H; y += 30) { rand += `${y === Y0 ? 'M' : 'L'}${n(mitte(y) - breite(y))} ${y} `; rand2 = `L${n(mitte(y) + breite(y))} ${y} ` + rand2; }
+      // Bänder um den Schlauch: hinten dunkel (obere Ellipsenhälfte), vorn hell und drehend (untere Hälfte)
+      let hinten = '', vorn = '';
+      for (let k = 0; k < 13; k++) {
+        const y = Y0 + 20 + k * 54, w = breite(y) * 1.02, m = mitte(y), h = 7 + w * 0.16;
+        hinten += `<path d="M${n(m - w)} ${n(y)} A ${n(w)} ${n(h)} 0 0 1 ${n(m + w)} ${n(y)}" stroke="#6A3A20" stroke-width="${n(3 + w * 0.03)}" fill="none" opacity=".35"/>`;
+        vorn += `<path class="wirbelband" d="M${n(m - w)} ${n(y)} A ${n(w)} ${n(h)} 0 0 0 ${n(m + w)} ${n(y)}" stroke="${k % 2 ? '#FFF0DC' : '#F2C99C'}" stroke-width="${n(4 + w * 0.06)}" fill="none" stroke-linecap="round" stroke-dasharray="${n(w * 0.7)} ${n(w * 0.45)}" opacity=".9" style="animation-delay:-${n(k * 0.11)}s"/>`;
+      }
+      let brocken = ''; for (let k = 0; k < 14; k++) { const y = Y0 + 40 + r() * (H - Y0 - 40); brocken += `<circle class="wirbelbrocken" cx="${n(mitte(y) + (r() - 0.5) * breite(y) * 2.2)}" cy="${n(y)}" r="${n(3 + r() * 7)}" fill="${r() < .5 ? '#5A3420' : '#8A5432'}" style="animation-delay:-${n(r() * 1.4)}s"/>`; }
+      let wolke = ''; for (let k = 0; k < 7; k++) { const x = mitte(Y0) + (k - 3) * 44, y = Y0 - 30 + (k % 2) * 26 - Math.abs(k - 3) * -6; wolke += `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(62 + r() * 28)}" ry="${n(44 + r() * 18)}" fill="${k % 2 ? '#E8C29A' : '#D9A878'}"/>`; }
+      return { b: 400, h: 940, svg: `<defs>${senk(q + 't', '#F0CFA8', '#A8683E')}<filter id="${q}w" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="7"/></filter>${glanz(q + 'st', '#E0B088', .85)}</defs>
+        <path d="${rand}${rand2}Z" fill="url(#${q}t)" opacity=".78"/>
+        ${hinten}
+        <path d="${rand}${rand2}Z" fill="none" stroke="#5A3420" stroke-width="4" opacity=".45"/>
+        <g opacity=".9" filter="url(#${q}w)">${wolke}</g>
+        ${vorn}${brocken}
+        <ellipse cx="${n(mitte(H))}" cy="${H + 30}" rx="175" ry="58" fill="url(#${q}st)" filter="url(#${q}w)"/>
+        <ellipse class="wirbelband" cx="${n(mitte(H))}" cy="${H + 22}" rx="120" ry="22" fill="none" stroke="#F6DDBE" stroke-width="6" stroke-dasharray="70 40" opacity=".8"/>` };
+    },
     solar: (o, q) => ({ b: 320, h: 160, svg: `<path d="M20 60 L 300 30 L 300 100 L 20 130 Z" fill="#1F2E5A"/>${[80, 140, 200, 260].map((x) => `<path d="M${x} ${66 - (x - 20) * .107} L ${x} ${126 - (x - 20) * .107}" stroke="#7FA6FF" stroke-width="2"/>`).join('')}<path d="M160 115 V 160" stroke="#8A8A8A" stroke-width="10"/>` }),
     mond: (o, q) => ({ b: 120, h: 120, svg: `<ellipse cx="60" cy="60" rx="56" ry="44" fill="${o.farbe || '#8A7A6A'}"/><circle cx="40" cy="50" r="10" fill="${dunkel(o.farbe || '#8A7A6A', .25)}"/><circle cx="76" cy="70" r="8" fill="${dunkel(o.farbe || '#8A7A6A', .25)}"/>` }),
 

@@ -26,7 +26,7 @@ Der Warenkorb bleibt dann zuverlässig zwischen allen Unterseiten erhalten.
 
 | Ordner/Datei | Inhalt |
 |---|---|
-| `docs/index.html` | Galerie: Kamerafahrt durch 17 Welten |
+| `docs/index.html` | Galerie: Kamerafahrt durch 19 Welten (zufällige Reihenfolge) |
 | `docs/*.html` | Shop, Kategorien, Welten, Workshops, Über uns, Warenkorb, Kasse, Impressum, Datenschutz |
 | `docs/js/` | `galerie.js` (Kamera), `raeume.js` (Welten), `elemente.js` (Grafiken), `landschaften.js`, `produkte.js` (Katalog), `shop.js` (Warenkorb, Seiten), `kasse.js` (Bestellablauf) |
 | `docs/css/` | `stil.css` (alle Seiten), `galerie.css` (3D-Galerie) |

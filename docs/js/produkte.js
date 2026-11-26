@@ -11,7 +11,8 @@
     kueste: 'Küste mit Leuchtturm', herbstwald: 'Herbstwald', seerosen: 'Seerosenteich (nach Monet)', sternennacht: 'Sternennacht (nach van Gogh)',
     ueberraschung: 'Überraschungs-Raum', welle: 'Große Welle (nach Hokusai)', lagune: 'Lagune', vulkan: 'Tiefseevulkan', kosmisch: 'Violettes Meer',
     bibliothek: 'Bibliothek der tausend Augen', schlaefer: 'Schiefe Stadt des Schläfers', solaris: 'Denkender Ozean (nach Lem)', winter: 'Winterwald',
-    nebelmeer: 'Nebelmeer (nach Friedrich)', mars: 'Roter Mars', rama: 'Zylinderwelt (nach Clarke)', scifi: 'Andockbucht'
+    nebelmeer: 'Nebelmeer (nach Friedrich)', mars: 'Roter Mars', rama: 'Zylinderwelt (nach Clarke)', scifi: 'Andockbucht',
+    brutstation: 'Die Brutstation', glubschmond: 'Mond der Glubschaugen'
   };
   const WELT_REIHE = Object.keys(WELTEN);
 
@@ -52,8 +53,10 @@
     k('k-patina', 'welle', 'Tüdelkiste Stickrahmen „Patina-Welle“', 29.90, 'Sticke eine Welle in Patina-Blau und Grün, fertig zum Aufhängen im Rahmen.', ['Stickrahmen aus Buche', 'Garne in Patina-Blau, Grün und Grau', 'Leinen mit Vorzeichnung', 'Grüner Tee „Brandung“'], { symbol: 'welle', a: '#E2EEEC', b: '#4E8A86' }),
     k('k-feder', 'bibliothek', 'Tüdelkiste „Feder & Tinte“ für Einsteiger', 26.90, 'Schreib mit Rohrfeder und Tusche, von geraden Strichen bis zu schwungvollen Bögen.', ['Rohrfeder und Federhalter mit Spitzfeder', 'Schwarze Tusche', 'Übungsheft mit Linien', 'Tee „Verbotenes Kapitel“, 30 g'], { symbol: 'buch', a: '#EFE6DA', b: '#5A3A2A' }),
     k('k-kerzenset', 'schlaefer', 'Kerzen-Set „Sieben Lichter“', 34.90, 'Gieß sieben schlanke Kerzen aus Bienenwachs in Abendfarben.', ['Bienenwachs-Pastillen, 500 g', 'Dochte und Gießform', 'Farbpigmente in Grün und Gold', 'Tee „Schlummer“, 30 g'], { symbol: 'kerze', a: '#E6F0E6', b: '#3E7A6A' }),
-    k('k-malvorlagen', 'sternennacht', 'Ölpastell-Set mit Ausmalbögen „17 Welten“', 14.90, '24 Ölpastellkreiden und 17 Ausmalbögen zu allen Welten der Galerie.', ['24 Ölpastellkreiden', '17 Ausmalbögen (A4)', 'Farbtipps zu jeder Welt'], { symbol: 'stern', a: '#E4EAF6', b: '#2E4A8A' }),
+    k('k-malvorlagen', 'sternennacht', 'Ölpastell-Set mit Ausmalbögen „19 Welten“', 14.90, '24 Ölpastellkreiden und 19 Ausmalbögen zu allen Welten der Galerie.', ['24 Ölpastellkreiden', '19 Ausmalbögen (A4)', 'Farbtipps zu jeder Welt'], { symbol: 'stern', a: '#E4EAF6', b: '#2E4A8A' }),
     k('k-kuppelgarten', 'mars', 'Tüdelkiste Kuppelgarten', 37.90, 'Bau ein Mini-Terrarium in einer offenen Glaskugel.', ['Glaskugel, Ø 18 cm', 'Moos, Sukkulente, roter Sand', 'Anleitung zum Bepflanzen', 'Kaffee „Rote Ebene“, 125 g'], { symbol: 'blatt', a: '#F4E0D2', b: '#B4744A' }),
+
+    k('k-glibber', 'brutstation', 'Tüdelkiste Glibber-Alien aus Filz', 29.90, 'Filze dir ein kleines Alien mit drei Augen, das gerade aus seinem Ei schlüpft.', ['Filzwolle in Neongrün und Lila', 'Filznadeln und Schaumstoffkissen', 'Wackelaugen, 3 pro Alien', 'Kakao „Brutkammer“, 125 g'], { symbol: 'auge', a: '#DFF7E8', b: '#2E9A6A' }),
 
     /* ----- Getränkeboxen für Events ----- */
     e('e-strandfest', 'kueste', 'Box „Strandfest“', 54.90, 15, 'Eistee und Kaffee im Picknickkorb für einen Nachmittag am Meer.', ['Eistee und Kaffee für 15 Personen', 'Zitronen und Minze', 'Picknickkorb mit Geschirr (Leihgabe)', '15 Becher'], { symbol: 'sonne', a: '#E2F4FB', b: '#3D7DB5' }),
@@ -69,6 +72,8 @@
     e('e-gipfel', 'nebelmeer', 'Teezeremonie-Box „Gipfeltreffen“', 54.90, 12, 'Fünf Teesorten aus der Seladon-Kanne, zum ruhigen Verkosten im Team.', ['5 Teesorten für 12', 'Seladon-Teekanne (Leihgabe) und Sanduhr', 'Verkostungskarten', 'Kandis und Honig'], { symbol: 'blatt', a: '#E4EAF0', b: '#5E6E80', anzahl: 5 }),
     e('e-basislager', 'mars', 'Kaffeebar-Box „Basislager“', 49.90, 10, 'Kaffee wie im Zeltlager, für Besprechungen draußen und in der Kuppel.', ['Kaffee für 10', '2 Thermoskannen (Leihgabe)', 'Milch, Hafermilch, Zucker', '10 Emaillebecher'], { symbol: 'bohne', a: '#F4E0D2', b: '#B4744A' }),
     e('e-launch', 'scifi', 'Raumstation-Box „Launch-Party“', 79.90, 25, 'Espresso aus der Hebelmaschine und Limonade mit leuchtenden Untersetzern.', ['Espresso-Bohnen und Zitronenlimo für 25', 'Espressomaschine mit Hebel (Leihgabe)', '25 LED-Untersetzer', 'Countdown-Karten', '25 Becher mit Deckel'], { symbol: 'planet', a: '#DDF7FF', b: '#2A6FDB', anzahl: 5 }),
+
+    e('e-glubsch', 'glubschmond', 'Box „Glubschaugen-Party“', 54.90, 12, 'Grüner Apfel-Kiwi-Punsch mit Augen aus Litschi und Heidelbeere, dazu Glibber-Kekse.', ['Apfel-Kiwi-Punsch für 12, alkoholfrei', 'Litschi-Augen zum Selbermachen', 'Glibber-Kekse mit Zuckeraugen', '12 Becher mit Augen-Aufkleber'], { symbol: 'auge', a: '#E8F5D6', b: '#6A3FC4' }),
 
     /* ----- Zubehör & Geschenke ----- */
     g('g-bohne', 'kueste', 'Kaffee „Tüdelbohne“, 250 g', 9.90, 'Unsere Hausmischung, mild mit Nussaroma.', ['Ganze Bohne oder gemahlen', 'Röstung: mittel', '250 g'], { form: 'tuete', symbol: 'bohne', a: '#FBE8DC', b: '#B86B3E' }),
@@ -86,6 +91,8 @@
     g('g-sieb', 'nebelmeer', 'Teesieb „Nebelsilber“', 14.90, 'Versilbertes Teesieb mit Griff im alten Stil, für Tasse und Kanne.', ['Versilbert, Ø 7 cm', 'Mit Griff', 'Bitte von Hand spülen'], { form: 'sieb', symbol: 'blatt', a: '#E4F6E8', b: '#4FAF6A' }),
     g('g-marskaffee', 'mars', 'Kaffee „Rote Ebene“, 250 g', 11.90, 'Dunkle Röstung mit Kakao-Note, für lange Schichten.', ['Ganze Bohne oder gemahlen', 'Röstung: dunkel', '250 g'], { form: 'tuete', symbol: 'bohne', a: '#F4E0D2', b: '#9C5A36' }),
     g('g-thermo', 'scifi', 'Thermobecher „Andockbucht“', 24.90, 'Hält Kaffee vier Stunden heiß, in Signalrot wie ein Raumanzug.', ['Edelstahl, doppelwandig, 400 ml', 'Deckel mit Trinköffnung', 'Rot lackiert'], { form: 'thermo', symbol: 'planet', a: '#E3E8FF', b: '#FF4FC3' }),
+    g('g-brutkakao', 'brutstation', 'Kakao „Brutkammer“, 250 g', 9.90, 'Weiße Schokolade mit Matcha, leuchtend grün wie ein Alien-Ei. Gruselig lecker.', ['Trinkschokolade mit Matcha', '250 g in der Dose', 'Für 10 Tassen'], { form: 'dose', symbol: 'tropfen', a: '#E2F5E6', b: '#3FAF6A' }),
+    g('g-ufobecher', 'glubschmond', 'Becher „Entführt“', 21.90, 'Gießt du heißes Wasser ein, erscheint auf dem Becher ein Ufo mit Lichtstrahl.', ['Steingut mit Thermofarbe, 350 ml', 'Motiv erscheint bei Wärme', 'Bitte von Hand spülen'], { form: 'becher', symbol: 'planet', a: '#E4E0F8', b: '#4A3A9A' }),
     g('g-gutschein', 'scifi', 'Geschenkgutschein', 25.00, 'Gilt für alle Kisten, Boxen und Workshops. Kommt im Briefumschlag wie aus alten Zeiten.', ['Betrag wählbar: 25, 50 oder 75 €', 'Als Karte im gestempelten Umschlag', '3 Jahre gültig (fiktiv)'], { form: 'gutschein', symbol: 'herz', a: '#FFE3EC', b: '#E8577E' }, { varianten: [25, 50, 75] }),
 
     /* ----- Überraschungskisten ----- */
@@ -339,6 +346,12 @@
         ${[[60, 0], [100, -8], [300, 6], [340, -10]].map(([x, k]) => `<g transform="rotate(${k} ${x} 206)"><rect x="${x - 12}" y="130" width="24" height="76" fill="#1E4A44"/><rect x="${x - 4}" y="148" width="8" height="10" fill="#C8FF8A"/></g>`).join('')}<text x="320" y="40" font-family="Georgia, serif" font-size="30" fill="#C8FFE8">z</text>`,
       blumenwiese: `<path d="M0 196 Q120 160 240 186 T400 176 V206 H0 Z" fill="#86C97E" opacity=".7"/>${[[40, 190], [70, 196], [330, 192], [360, 198], [300, 200], [110, 200]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="4" fill="${['#FF8AB3', '#FFE48A', '#fff', '#C39BFF'][i % 4]}"/>`).join('')}
         <g transform="translate(320 60)"><path d="M0 22 C-22 8 -18 -20 0 -20 C18 -20 22 8 0 22 Z" fill="#FFB347"/><path d="M0 22 C-8 8 -6 -20 0 -20 C6 -20 8 8 0 22 Z" fill="#C39BFF"/><rect x="-5" y="28" width="10" height="7" fill="#8A5A34"/></g>`,
+      brutstation: `<circle cx="200" cy="80" r="46" fill="#06121A" stroke="#3E6E66" stroke-width="8"/><circle cx="214" cy="72" r="12" fill="#FF8AD0"/>
+        ${[[40, 196, 1], [92, 200, .8], [312, 196, 1], [362, 202, .8]].map(([x, y, s]) => `<path d="M${x - 20 * s} ${y} C ${x - 24 * s} ${y - 30 * s} ${x - 12 * s} ${y - 54 * s} ${x} ${y - 54 * s} C ${x + 12 * s} ${y - 54 * s} ${x + 24 * s} ${y - 30 * s} ${x + 20 * s} ${y} Z" fill="#8BE36A" opacity=".85"/><path d="M${x - 8 * s} ${y - 22 * s} q 4 3 7 0 M${x + 2 * s} ${y - 22 * s} q 4 3 7 0" stroke="#14302A" stroke-width="2" fill="none"/>`).join('')}
+        <rect x="186" y="8" width="28" height="12" rx="4" fill="#FF4A4A"/>`,
+      glubschmond: `<circle cx="300" cy="66" r="40" fill="#F4F0FF"/><circle cx="296" cy="70" r="20" fill="#5ACF3A"/><circle cx="295" cy="71" r="9" fill="#0A0614"/>
+        <path d="M0 200 Q 120 176 220 192 T 400 186 V206 H0 Z" fill="#4A3A6E" opacity=".75"/>
+        ${[[40, 120], [80, 150], [350, 140]].map(([x, y]) => `<path d="M${x} 206 V ${y + 12}" stroke="#3A2A6E" stroke-width="6"/><circle cx="${x}" cy="${y}" r="12" fill="#F4F0FF"/><circle cx="${x + 2}" cy="${y + 1}" r="5" fill="#0A0614"/>`).join('')}`,
       wueste: `${[[40, 30], [90, 70], [150, 40], [230, 60], [270, 20], [350, 90], [380, 40], [20, 110]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.8" fill="#FFF6E6"/>`).join('')}
         <path d="M330 30 A26 26 0 1 0 330 82 A20 20 0 1 1 330 30 Z" fill="#FFF3D6"/><path d="M0 196 Q100 164 220 186 T400 180 V206 H0 Z" fill="#5B3A5E" opacity=".65"/>`
     };
@@ -639,7 +652,7 @@
     schlaefer: ['#C8E0C8', '#4E6C62', '#121C1C'], solaris: ['#E8D8A8', '#7A725E', '#22221E'], winter: ['#F4FAFF', '#7E9AB0', '#2E4456'],
     nebelmeer: ['#F0E4D8', '#8E9EB0', '#343C4A'], mars: ['#F2B880', '#B4552A', '#3A1A10'], scifi: ['#5CF2FF', '#3A3F8F', '#0E0B30'],
     rama: ['#9FD3FF', '#3A4A5E', '#05080D'], blumenwiese: ['#FFE48A', '#86C97E', '#3E6A3A'], weinberge: ['#F6C87A', '#8A4A6A', '#3A2A3A'],
-    wueste: ['#FFF3D6', '#5E4B8F', '#1A1640']
+    wueste: ['#FFF3D6', '#5E4B8F', '#1A1640'], brutstation: ['#9CFF7A', '#1E5A52', '#081A1A'], glubschmond: ['#C8FF6A', '#3A2A6E', '#0E0A24']
   };
   // Das echte Gemälde bzw. Foto jeder Welt (wie in der Galerie) als Hintergrund der Produktkachel
   const WELT_BILD = {
@@ -663,7 +676,7 @@
     const b = { ...p.bild }, q = 'pb' + (++bildNr) + '-';
     const f = b.b;
     // Nacht-Kulissen bekommen einen dunkleren Himmel
-    const nacht = { kosmisch: ['#7A4A9E', '#2A1240'], winter: ['#3F6B86', '#0B2236'], scifi: ['#3A3F8F', '#0E0B30'], wueste: ['#5E4B8F', '#1A1640'], sternennacht: ['#3A5A9A', '#0E1F4F'], solaris: ['#5A4A4A', '#0B0F14'], rama: ['#3A4A5E', '#05080D'], vulkan: ['#2E7A9A', '#061A2E'], bibliothek: ['#6A4A8A', '#1A1030'], schlaefer: ['#3E7A6A', '#06201F'] }[p.thema];
+    const nacht = { kosmisch: ['#7A4A9E', '#2A1240'], winter: ['#3F6B86', '#0B2236'], scifi: ['#3A3F8F', '#0E0B30'], wueste: ['#5E4B8F', '#1A1640'], sternennacht: ['#3A5A9A', '#0E1F4F'], solaris: ['#5A4A4A', '#0B0F14'], rama: ['#3A4A5E', '#05080D'], vulkan: ['#2E7A9A', '#061A2E'], bibliothek: ['#6A4A8A', '#1A1030'], schlaefer: ['#3E7A6A', '#06201F'], brutstation: ['#1E5A52', '#041012'], glubschmond: ['#3A2A6E', '#07061A'] }[p.thema];
     if (nacht) { b.a = nacht[0]; b.bNacht = nacht[1]; }
     if (nurWelt && WELT_FARBEN[p.thema]) { b.a = WELT_FARBEN[p.thema][1]; b.bNacht = WELT_FARBEN[p.thema][2]; } // Hintergrund ganz in Weltfarben
     const defs = `<defs>

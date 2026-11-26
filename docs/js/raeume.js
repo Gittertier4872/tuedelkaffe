@@ -1,5 +1,5 @@
 /* =========================================================
-   Tüdelkaffe – die 14 Räume der Startseite
+   Tüdelkaffe – die 19 Räume der Startseite (Reihenfolge: bei jedem Aufruf zufällig, siehe galerie.js)
    ---------------------------------------------------------
    Jeder Raum hat:
    - kulisse: gezeichnete Landschaft (art: 'svg') oder ein Bild (art: 'bild')
@@ -19,7 +19,7 @@
 
   window.RAEUME = [
     { id: 'kueste', malstil: 'sepia(.35) saturate(.8) hue-rotate(-6deg) contrast(.92) brightness(.9)', stil: 'maritim', titel: 'Willkommen bei Tüdelkaffe', link: 'shop.html', knopf: 'Zum Shop', rau: true, blick: 'hand',
-      text: 'Sturm an der Küste, der Leuchtturm hält stand. Drinnen warten Tee und Kreativkisten. Die Kamera fährt dich durch 17 Welten, mit „Fahrt anhalten“ hältst du sie an.',
+      text: 'Sturm an der Küste, der Leuchtturm hält stand. Drinnen warten Tee und Kreativkisten. Die Kamera fährt dich durch 19 Welten, mit „Fahrt anhalten“ hältst du sie an.',
       kulisse: { art: 'bild', datei: 'Aivazovsky, Ivan - The Ninth Wave.jpg', fallback: 'kueste', pos: '50% 55%' },
       himmel: [[0, '#3A3A36'], [0.5, '#C8A060'], [1, '#2E4A44']],
       elemente: [
@@ -222,7 +222,7 @@
         { e: 'kuppel', n: 5, zone: 'boden', x: [600, 1500], gr: [1, 1.6] },
         { e: 'rover', n: 2, zone: 'boden', x: [400, 900], gr: [1, 1.2] },
         { e: 'solar', n: 6, zone: 'boden', x: [450, 1200], gr: [.9, 1.2] },
-        { e: 'staubteufel', n: 4, zone: 'boden', x: [900, 1700], gr: [1.2, 2] },
+        { e: 'staubteufel', n: 6, zone: 'boden', x: [650, 1700], gr: [.75, 1.25], vielfalt: [{ seed: 41 }, { seed: 7 }, { seed: 23 }] },
         { e: 'mond', n: 1, zone: 'luft', x: [700, 700], y: [-1000, -1000], gr: [1.2, 1.2], o: { farbe: '#8A7A6A' } },
         { e: 'gischt', n: 8, zone: 'partikel', gr: [1, 2], o: { seed: 5 } }
       ],
@@ -245,6 +245,38 @@
       ],
       produkte: ['u-rama', 'u-gross'],
       quelle: { text: 'Gezeichnet, inspiriert von Arthur C. Clarkes Roman „Rendezvous mit Rama“ (1973)' } },
+
+    // Niedlicher Sci-Fi-Horror 1
+    { id: 'brutstation', stil: 'maritim', titel: 'Die Brutstation', link: 'kreativkisten.html', knopf: 'Zu den Kreativkisten', blick: 'hand', rau: true,
+      text: 'Ein verlassener Frachter, der Laderaum summt. Überall glühen Eier mit verschlafenen Gesichtern, das Warnlicht blinkt, und eins ist schon geschlüpft. Keine Angst, es will nur kuscheln. Hier filzt du dein eigenes Glibber-Alien.',
+      kulisse: { art: 'svg', land: 'brutstation' },
+      elemente: [
+        { e: 'ei', n: 14, zone: 'boden', x: [300, 1300], gr: [.7, 1.4], vielfalt: [{ farbe: '#8BE36A' }, { farbe: '#6FD8B0', wach: true }, { farbe: '#B8F06A' }, { farbe: '#8BE36A', wach: true }] },
+        { e: 'glibber', n: 6, zone: 'luft', x: [250, 1200], y: [-600, 0], gr: [.7, 1.2], vielfalt: [{ farbe: '#C39BFF' }, { farbe: '#7BE3A0' }, { farbe: '#FF9ACB' }] },
+        { e: 'warnlicht', n: 4, zone: 'luft', x: [300, 1100], y: [-900, -760], gr: [.8, 1.1] },
+        { e: 'lichtband', n: 2, zone: 'decke', x: [-400, 400], gr: [1, 1], laengs: true },
+        { e: 'augenpaar', n: 12, zone: 'luft', x: [700, 1500], y: [-900, 100], gr: [.6, 1.1], vielfalt: [{ farbe: '#9CFF7A' }, { farbe: '#FFE36E' }] },
+        { e: 'nebel', n: 6, zone: 'luft', x: [200, 1400], y: [200, 380], gr: [1.2, 2], o: { farbe: '#7BFFB0', deck: .18 } },
+        { e: 'blase', n: 24, zone: 'partikel', gr: [.5, 1.2] }
+      ],
+      produkte: ['k-glibber', 'g-brutkakao'],
+      quelle: { text: 'Gezeichnet: niedlicher Sci-Fi-Horror, frei nach den Gruselfilmen über verlassene Raumfrachter' } },
+
+    // Niedlicher Sci-Fi-Horror 2
+    { id: 'glubschmond', stil: 'bunt', titel: 'Der Mond der Glubschaugen', link: 'getraenkeboxen.html', knopf: 'Zur Party-Box', blick: 'bogen',
+      text: 'Auf diesem Mond schaut alles zurück: der Planet am Himmel, die Pflanzen, die Höhlen. Ein Ufo ist abgestürzt, der Pilot winkt freundlich. Für die nächste Gruselparty: Punsch mit Glubschaugen.',
+      kulisse: { art: 'svg', land: 'glubschmond' },
+      elemente: [
+        { e: 'augenstiel', n: 12, zone: 'boden', x: [320, 1500], gr: [.7, 1.4], vielfalt: [{ farbe: '#3A2A6E', auge: '#5ACF3A' }, { farbe: '#4A2A5E', auge: '#FF8AD0' }, { farbe: '#2E3A6E', auge: '#FFE36E' }] },
+        { e: 'pilz', n: 10, zone: 'boden', x: [300, 1100], gr: [.6, 1.1] },
+        { e: 'tentakel', n: 5, zone: 'boden', x: [700, 1500], gr: [.8, 1.3], o: { farbe: '#5ACF3A' } },
+        { e: 'glibber', n: 4, zone: 'luft', x: [300, 1100], y: [-500, -100], gr: [.6, 1], vielfalt: [{ farbe: '#7BE36A' }, { farbe: '#C39BFF' }] },
+        { e: 'ufo', n: 2, zone: 'luft', x: [600, 1400], y: [-1000, -700], gr: [.8, 1.1] },
+        { e: 'auge', n: 8, zone: 'luft', x: [400, 1500], y: [-900, -300], gr: [.6, 1.1], o: { farbe: '#1A3A0A' } },
+        { e: 'funke', n: 24, zone: 'partikel', gr: [.6, 1.2], o: { farbe: '#C8FF6A' } }
+      ],
+      produkte: ['e-glubsch', 'g-ufobecher'],
+      quelle: { text: 'Gezeichnet: niedlicher Sci-Fi-Horror mit Glubschaugen und abgestürztem Ufo' } },
 
     { id: 'scifi', stil: 'maritim', titel: 'Dein Warenkorb', link: 'warenkorb.html', knopf: 'Zum Warenkorb',
       text: 'Drohnen schwirren um dich herum, die Lieferdrohne ist startklar. Hier siehst du, was du ausgewählt hast.',

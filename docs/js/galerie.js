@@ -230,7 +230,8 @@
     stern: ['funkeln', 3.6], auge: ['blinzeln', 6.5], fisch: ['paddeln', 1.4], anglerfisch: ['paddeln', 1.8], krabbe: ['trippeln', 2.2],
     staubteufel: ['wirbeln', 2.5], drohne: ['surren', 1.2], mimoid: ['atmen', 9], symmetriade: ['atmen', 11], zzz: ['steigen', 4],
     vogel: ['flattern', .6], libelle: ['flattern', .18], wolke: ['treiben', 14], nebel: ['treiben', 18], laubwerk: ['wiegen-sanft', 6],
-    leuchtturm: ['leuchten', 4], steckbrief: ['pendeln', 5], schlot: ['flackern', 2.4], buch: ['flattern', 1.6], ballon: ['schaukeln', 6], kissen: ['atmen', 5]
+    leuchtturm: ['leuchten', 4], steckbrief: ['pendeln', 5], schlot: ['flackern', 2.4], buch: ['flattern', 1.6], ballon: ['schaukeln', 6], kissen: ['atmen', 5],
+    ei: ['atmen', 3.6], glibber: ['pumpen', 2], warnlicht: ['flackern', .9], augenstiel: ['wiegen', 4.4], ufo: ['surren', 1.4]
   };
 
   /* ---------- Darsteller: bewegen sich frei im Raum, auch auf die Kamera zu ----------
@@ -257,7 +258,9 @@
     solaris: [{ e: 'symmetriade', gr: .6, bahn: 'steigen', x: 600, d: 2000, takt: 20000, dauer: 15000 }, { e: 'nebel', gr: 1.4, bahn: 'quer', y: 120, d: 900, takt: 17000, dauer: 12000 }],
     winter: [{ e: 'vogel', o: { farbe: '#1A1A1A' }, gr: 2, bahn: 'vorbei', y: -340, takt: 9000, dauer: 3500 }, { e: 'schnuppe', gr: 1.2, bahn: 'schnuppe', takt: 11000, dauer: 1300 }],
     nebelmeer: [{ e: 'vogel', o: { farbe: '#3A3A40' }, gr: 2.2, bahn: 'vorbei', y: -260, takt: 8000, dauer: 3600 }, { e: 'vogel', gr: 1.1, bahn: 'quer', y: -560, d: 1700, takt: 12000, dauer: 7500 }],
-    mars: [{ e: 'drohne', gr: 1, bahn: 'anflug', y: -220, takt: 9000, dauer: 5000 }, { e: 'staubteufel', gr: 1.2, bahn: 'quer', y: 200, d: 1600, takt: 15000, dauer: 12000 }],
+    mars: [{ e: 'drohne', gr: 1, bahn: 'anflug', y: -220, takt: 9000, dauer: 5000 }, { e: 'staubteufel', gr: 1, bahn: 'quer', y: -60, d: 1700, takt: 10000, dauer: 9000 }, { e: 'staubteufel', o: { seed: 7 }, gr: .8, bahn: 'quer', y: -20, d: 2300, takt: 13000, dauer: 11000 }],
+    brutstation: [{ e: 'glibber', o: { farbe: '#C39BFF' }, gr: 1.3, bahn: 'anflug', y: -120, takt: 9000, dauer: 5000 }, { e: 'glibber', o: { farbe: '#7BE3A0' }, gr: 1, bahn: 'quer', y: 220, d: 1100, takt: 12000, dauer: 7000 }],
+    glubschmond: [{ e: 'ufo', gr: 1, bahn: 'quer', y: -620, d: 1600, takt: 10000, dauer: 6000 }, { e: 'glibber', o: { farbe: '#7BE36A' }, gr: 1.2, bahn: 'anflug', y: -60, takt: 9000, dauer: 5000 }, { e: 'tentakel', o: { farbe: '#5ACF3A' }, gr: .8, bahn: 'greifen', x: 300, takt: 11000, dauer: 4400 }],
     rama: [{ e: 'biot', gr: 1.8, bahn: 'naehern', takt: 11000, dauer: 8000 }, { e: 'biot', gr: 1.6, bahn: 'decke', takt: 9000, dauer: 7000 }, { e: 'oktaeder', o: { farbe: '#FF8AE0' }, gr: 1, bahn: 'vorbei', y: -160, takt: 6000, dauer: 3400 }, { e: 'drohne', gr: 1, bahn: 'anflug', y: -260, takt: 8500, dauer: 5000 }, { e: 'blitz', gr: 2.4, bahn: 'schnuppe', takt: 5000, dauer: 700 }],
     scifi: [{ e: 'raumschiff', gr: 1.2, bahn: 'quer', y: -620, d: 1700, rechts: true, takt: 9000, dauer: 3200 }, { e: 'drohne', gr: 1, bahn: 'vorbei', y: -200, takt: 7000, dauer: 3600 }, { e: 'schnuppe', gr: 1.2, bahn: 'schnuppe', takt: 10000, dauer: 1200 }]
   };
@@ -421,15 +424,14 @@
 
     // Schwebende Produktkarten: anklickbar, damit man während der Fahrt bestellen kann.
     // Beim Darüberfahren erscheinen drei Knöpfe: × ausblenden, +1 in den Warenkorb, → Produkt ansehen.
-    const PLAETZE = [{ x: 560, y: 110, z: 1300 }, { x: 900, y: -80, z: 1800 }, { x: 300, y: -380, z: 2200 }];
-    produkteVon(r).slice(0, klein() ? 1 : 3).forEach((p, k) => {
+    // Produktkarten in der Szene (rechts vom Textkasten). Sie fliegen beim Betreten vor die Kamera
+    // und kommen danach mit Flügeln und „Klick mich!“ hierher zurück.
+    const PLAETZE = [{ x: 560, y: 110, z: 1300 }, { x: 900, y: -80, z: 1800 }, { x: 300, y: -380, z: 2200 }, { x: 1150, y: -330, z: 1550 }];
+    const breit = klemme((innerWidth - 300) / 1100, 0.42, 1); // schmale Fenster und Handys: näher an die Bildmitte
+    produkteVon(r).slice(0, 4).forEach((p, k) => {
       const pl = PLAETZE[k];
-      teil(raum, `${T.produktBild(p)}<span>${p.name}<b>${p.varianten ? 'ab ' : ''}${T.euro(p.preis)}</b></span>
-        <div class="k3-aktionen" role="group" aria-label="${p.name}">
-          <button type="button" data-k3="weg" aria-label="Karte ausblenden" title="Ausblenden">×</button>
-          <button type="button" data-k3="korb" aria-label="${p.name} in den Warenkorb" title="In den Warenkorb">+1</button>
-          <button type="button" data-k3="zeigen" aria-label="${p.name} ansehen" title="Produkt ansehen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        </div>`, { klasse: 'karte3d', x: pl.x, y: pl.y, zRel: pl.z, w: 330, h: 316, anker: 'mitte', schweben: true, phase: k * 2, produkt: p.id });
+      teil(raum, `${FLUEGEL}<div class="klickmich">Klick mich!</div>${T.produktBild(p)}<span>${p.name}<b>${p.varianten ? 'ab ' : ''}${T.euro(p.preis)}</b></span>`,
+        { klasse: 'karte3d', x: pl.x * breit, y: pl.y, zRel: pl.z, w: 330, h: 316, anker: 'mitte', schweben: true, phase: k * 2, produkt: p.id });
     });
 
     // Darsteller (frei bewegliche Tiere und Dinge)
@@ -508,7 +510,11 @@
     const sp = 0.05 + 0.95 * weich(p);
     const neu = Math.abs(sp - raum.spread) > 0.0004;
     raum.teile.forEach((t) => {
-      if (t.weg || t.ausgeflogen) { if (!t.el.hidden) t.el.hidden = true; return; } // ausgeflogen: gerade vor der Kamera
+      if (t.weg) { if (!t.el.hidden) t.el.hidden = true; return; }
+      if (t.produkt) { // ausgeflogen: gerade vor der Kamera (unsichtbar, aber an ihrem Platz, damit die Karte dorthin zurückfindet)
+        const aus = !!t.ausgeflogen;
+        if (t.elAus !== aus) { t.el.classList.toggle('ausgeflogen', aus); t.elAus = aus; }
+      }
       const z = zEff(t.zRel, sp);
       const d = S + z - e;
       const deck = t.kulisse ? klemme((d - 150) / 450, 0, 1) : klemme((d - 90) / 260, 0, 1);
@@ -521,7 +527,7 @@
         return;
       }
       if (!neu && !t.schweben) return;
-      const schweben = t.schweben ? Math.sin(zeit / 1400 + t.phase) * 14 : 0;
+      const schweben = t.schweben ? Math.sin(zeit / (t.gefluegelt ? 700 : 1400) + t.phase) * (t.gefluegelt ? 34 : 14) : 0; // mit Flügeln flattert sie lebhafter
       let yTop = t.anker === 'unten' ? t.y - t.h : t.anker === 'oben' ? t.y : t.y - t.h / 2;
       if (t.drehen === 'laengs') { // Lichtband liegt flach unter der Decke, entlang der Fahrtrichtung
         t.el.style.transformOrigin = '0 0';
@@ -539,20 +545,15 @@
   welt.addEventListener('pointerout', (ev) => { const k = ev.target.closest('.karte3d'); if (k && !k.contains(ev.relatedTarget)) kartenHalt = false; });
   welt.addEventListener('focusin', (ev) => { if (ev.target.closest('.karte3d')) kartenHalt = true; });
   welt.addEventListener('focusout', () => { kartenHalt = false; });
+  // Klick auf eine Karte in der Szene („Klick mich!“): Das Produkt kommt wieder nach vorn
   welt.addEventListener('click', (ev) => {
     const karte = ev.target.closest('.karte3d');
     if (!karte) return;
-    const knopf = ev.target.closest('[data-k3]'), t = karte._teil, p = T.PRODUKTE.find((x) => x.id === t.produkt);
-    if (!knopf) { karte.classList.toggle('offen'); return; } // Tippen aufs Handy-Display: Knöpfe zeigen
-    const art = knopf.dataset.k3;
-    if (art === 'weg') { karte.classList.add('verschwindet'); kartenHalt = false; setTimeout(() => { t.weg = true; }, 350); }
-    if (art === 'korb') {
-      if (p.varianten) { autoAus(); T.details(p.id); return; } // Gutschein: erst Betrag wählen
-      T.korb.hinzufuegen({ id: p.id, name: p.name, preis: p.preis, digital: false });
-      const plus = document.createElement('span'); plus.className = 'plus-eins'; plus.textContent = '+1'; plus.setAttribute('aria-hidden', 'true');
-      karte.appendChild(plus); setTimeout(() => plus.remove(), 1000);
-    }
-    if (art === 'zeigen') { autoAus(); T.details(p.id); } // Detailansicht öffnet sich über der Galerie
+    const t3 = karte._teil, pos = raeume.findIndex((x) => x.el && x.el.contains(karte));
+    const p = T.PRODUKTE.find((x) => x.id === t3.produkt);
+    if (pos < 0 || !p || t3.ausgeflogen) return;
+    kartenHalt = false;
+    paradeHinzu(pos, p);
   });
 
   /* ---------- Mausrad: Kamera hoch und runter (Kranfahrt) ----------
@@ -641,16 +642,26 @@
      und zufällig gespiegelt (links statt rechts, andere Drehrichtung). */
   function mischen(liste) { for (let i = liste.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [liste[i], liste[k]] = [liste[k], liste[i]]; } return liste; }
   let startTitel = null;
+  /* Reihenfolge der Welten mischen (bei jedem Aufruf der Seite und für jede neue Zufallsfahrt).
+     zuerst: diese Welt kommt an den Anfang; nichtZuerst: mit dieser Welt nicht anfangen.
+     Auch die Übergangsfahrten werden zufällig gewählt und gespiegelt. */
+  function reihenfolgeMischen({ zuerst, nichtZuerst } = {}) {
+    const neu = mischen(raeume.slice());
+    const k = zuerst ? neu.findIndex((x) => x.r.id === zuerst) : -1;
+    if (k > 0) neu.unshift(neu.splice(k, 1)[0]);
+    if (nichtZuerst && neu[0] === nichtZuerst) neu.push(neu.shift());
+    raeume.splice(0, N, ...neu);
+    RAEUME.splice(0, N, ...neu.map((x) => x.r));
+    raeume.forEach((raum, p) => { raum.S = p * L; raum.spread = -1; raum.spiegel = Math.random() < 0.5 ? -1 : 1; });
+    fahrtPlan = mischen(FAHRTEN.slice()).concat(mischen(FAHRTEN.slice())).slice(0, N - 1).map((f) => ({ f, seite: Math.random() < 0.5 ? -1 : 1 }));
+    punkteZeichnen();
+    einstiegZeichnen();
+  }
   function fahrtStarten(zufaellig) {
     countdownStopp(); paradeAbbrechen(); paradeGemacht.clear();
+    raeume.forEach((raum) => raum.teile.forEach((t3) => { if (t3.gefluegelt) { t3.gefluegelt = false; t3.el.classList.remove('gefluegelt'); } }));
     if (zufaellig) {
-      const zuletzt2 = raeume[N - 1]; // die Welt, in der die letzte Fahrt endete
-      const neu = mischen(raeume.slice());
-      if (neu[0] === zuletzt2) neu.push(neu.shift()); // nicht in derselben Welt weiterfahren
-      raeume.splice(0, N, ...neu);
-      RAEUME.splice(0, N, ...neu.map((x) => x.r));
-      raeume.forEach((raum, p) => { raum.S = p * L; raum.spread = -1; raum.spiegel = Math.random() < 0.5 ? -1 : 1; });
-      fahrtPlan = mischen(FAHRTEN.slice()).concat(mischen(FAHRTEN.slice())).slice(0, N - 1).map((f) => ({ f, seite: Math.random() < 0.5 ? -1 : 1 }));
+      reihenfolgeMischen({ nichtZuerst: raeume[N - 1] }); // nicht in derselben Welt weiterfahren, in der die letzte Fahrt endete
       startTitel = { label: 'Neue Fahrt', name: 'In zufälliger Richtung' };
     } else {
       startTitel = { label: 'Noch einmal', name: 'Von vorn' };
@@ -678,7 +689,7 @@
   /* Wischen auf dem Handy: hoch/runter fährt die Kamera (hält die automatische Fahrt an),
      seitlich wechselt die Welt. Tippen auf Knöpfe, Kacheln und Produkte hält die Fahrt NICHT an
      (früher hielt schon der Fingerdruck auf „Fahrt anhalten“ an, und der Klick startete sie gleich wieder). */
-  const BEDIENUNG = '.hud, .flatter, .start, .oben, .abspann, dialog, .punkte';
+  const BEDIENUNG = '.hud, .flatter, .start, .oben, .abspann, dialog, .punkte, .karte3d';
   let wisch = null;
   addEventListener('touchstart', (ev) => {
     if (!gestartet || aufStartseite() || ev.target.closest(BEDIENUNG)) { wisch = null; return; }
@@ -728,7 +739,7 @@
       hud.classList.remove('wechsel');
     }, 180);
     punkte.querySelectorAll('button').forEach((b, k) => b.setAttribute('aria-current', k === i ? 'true' : 'false'));
-    if (history.replaceState && gestartet) history.replaceState(null, '', '#raum-' + (i + 1));
+    if (history.replaceState && gestartet) history.replaceState(null, '', '#welt-' + r.id); // Link auf diese Welt (die Reihenfolge ist ja zufällig)
   }
   hudWuerfel.addEventListener('click', () => { const raum = raeume.find((x) => x.r.wuerfel); kulisseBauen(raum); raum.spread = -1; hudSetzen(aktiv); });
 
@@ -743,46 +754,66 @@
     setTimeout(() => { location.href = href; }, 1150);
   });
 
-  /* ---------- Produktparade ----------
-     Kurz bevor die Kamera einen Raum verlässt, hält die Fahrt an. Die Produkte der Welt
-     flattern nacheinander aus der Szene vor die Kamera, schweben dort eine Weile
-     (zum Ansehen und Anklicken) und flattern dann zur Seite davon. Danach geht die Fahrt weiter.
-     Die Karten liegen in einer eigenen Ebene über der 3D-Welt: Das ist auch auf Handys flüssig. */
-  const ANFLUG = 1500, ABFLUG = 1000;
-  const schwebeZeit = () => (klein() ? 5200 : 4600);
-  const PARADE_AB = 1250; // so weit im Raum (Fahrweg) beginnt die Parade; der Wechsel beginnt bei 1500
+  /* ---------- Produkte: beim Betreten vor die Kamera ----------
+     Kommt die Kamera in einen Raum, hält die Fahrt an. Die Produkte der Welt flattern
+     nacheinander aus der Szene vor die Kamera und schweben dort (ansehen, bestellen).
+     Mit „In den Hintergrund“ (oder nach ein paar Sekunden von selbst) bekommen sie kleine
+     Flügel und fliegen zurück in die Szene. Dort flattern sie mit „Klick mich!“, bis man sie
+     anklickt: Dann kommen sie wieder nach vorn. Die Karten vorne liegen in einer eigenen Ebene
+     über der 3D-Welt, das ist auch auf Handys flüssig. */
+  const ANFLUG = 1400, ZURUECK = 1100;
+  const schwebeZeit = () => (klein() ? 6500 : 5500); // so lange schwebt ein Produkt vorn, wenn niemand klickt (Maus drauf: wartet)
+  const PARADE_AB = 500, PARADE_BIS = 1300; // Fahrweg im Raum, in dem die Produkte nach vorn kommen
+  const FLUEGEL_SVG = '<svg viewBox="0 0 120 90" aria-hidden="true"><path d="M118 52 C 92 -4 30 -10 2 18 C 26 22 18 40 4 46 C 30 52 24 66 10 76 C 50 88 98 78 118 52 Z" fill="#FFFFFF" stroke="#8FB2D6" stroke-width="3" stroke-linejoin="round"/><path d="M110 50 C 80 30 50 26 22 32 M108 56 C 82 52 56 56 28 64" stroke="#C6DAEF" stroke-width="3" fill="none" stroke-linecap="round"/></svg>';
+  const FLUEGEL = `<div class="fluegel fl-links">${FLUEGEL_SVG}</div><div class="fluegel fl-rechts">${FLUEGEL_SVG}</div>`;
   const flatter = document.createElement('div');
   flatter.className = 'flatter';
   flatter.innerHTML = `<p class="flatter-leiste" hidden><span class="flatter-zahl"></span>
-      <button type="button" class="flatter-alle">Weiterfahren</button></p>
+      <button type="button" class="flatter-alle"></button></p>
     <p class="sr flatter-ansage" aria-live="polite"></p>`;
   document.body.appendChild(flatter);
-  const flatterLeiste = flatter.querySelector('.flatter-leiste'), flatterZahl = flatter.querySelector('.flatter-zahl'), flatterAnsage = flatter.querySelector('.flatter-ansage');
+  const flatterLeiste = flatter.querySelector('.flatter-leiste'), flatterZahl = flatter.querySelector('.flatter-zahl');
+  const flatterAlle = flatter.querySelector('.flatter-alle'), flatterAnsage = flatter.querySelector('.flatter-ansage');
   let parade = null, paradeHalt = false;
-  const paradeGemacht = new Set(); // Räume (Position in der Fahrt), deren Parade in dieser Runde schon lief
+  const paradeGemacht = new Set(); // Räume (Position in der Fahrt), deren Produkte in dieser Runde schon vorn waren
   const einAus = (u) => 1 - (1 - u) ** 3; // schnell los, sanft ankommen
+  const weich2 = (u) => (u < 0.5 ? 2 * u * u : 1 - ((-2 * u + 2) ** 2) / 2);
+  const weltKarte = (j, pid) => (raeume[j] && raeume[j].teile || []).find((x) => x.produkt === pid);
+  const istVorn = (it) => it.phase === 'anflug' || it.phase === 'schweben';
 
+  // Karte im Raum bekommt Flügel und „Klick mich!“
+  function landen(j, pid) {
+    const t3 = weltKarte(j, pid);
+    if (!t3) return;
+    t3.ausgeflogen = false; t3.gefluegelt = true;
+    t3.el.classList.add('gefluegelt');
+  }
+  // ein Produkt nach vorn holen (beim Betreten oder per Klick auf die geflügelte Karte)
+  function paradeHinzu(j, p) {
+    if (parade && parade.j !== j) return;
+    if (!parade) { parade = { j, items: [], ende: false }; paradeHalt = auto; document.body.classList.add('parade'); }
+    if (parade.ende) return;
+    if (parade.items.some((x) => x.p.id === p.id && x.phase !== 'fertig')) return; // ist schon unterwegs
+    parade.items.push({ p, phase: 'warten', zeit: 0, seite: parade.items.length % 2 ? -1 : 1 });
+    if (!parade.items.some(istVorn)) itemLos(parade.items.find((x) => x.phase === 'warten'));
+    leisteZeigen();
+  }
   function paradeStarten(j) {
     paradeGemacht.add(j);
-    const raum = raeume[j], liste = produkteVon(raum.r);
-    if (!liste.length) return;
-    parade = { j, n: liste.length, ende: false, items: liste.map((p, i) => ({ p, i, phase: 'warten', zeit: 0, seite: i % 2 ? -1 : 1 })) };
-    paradeHalt = auto; // nur eine laufende Fahrt wartet; wer selbst scrollt, bleibt frei
-    document.body.classList.add('parade');
-    flatterLeiste.hidden = false;
-    itemLos(parade.items[0]);
+    produkteVon(raeume[j].r).slice(0, 4).forEach((p) => paradeHinzu(j, p));
   }
   function itemLos(it) {
+    if (!it || !parade) return;
     const p = it.p, el = document.createElement('article');
     el.className = 'flatter-karte';
     el.setAttribute('aria-label', p.name);
-    el.innerHTML = `<div class="fk-bild" data-fk="zeigen">${T.produktBild(p)}</div>
+    el.innerHTML = `${FLUEGEL}<div class="fk-bild" data-fk="zeigen">${T.produktBild(p)}</div>
       <p class="fk-name">${p.name}</p>
       <p class="fk-preis">${p.varianten ? 'ab ' : ''}${T.euro(p.preis)}</p>
       <div class="fk-knoepfe">
         <button type="button" class="knopf fk-korb" data-fk="korb" aria-label="${p.name} in den Warenkorb">In den Warenkorb</button>
         <button type="button" class="knopf leise" data-fk="zeigen" aria-label="${p.name} ansehen">Ansehen</button>
-        <button type="button" class="fk-weiter" data-fk="weiter" aria-label="Nächstes Produkt" title="Nächstes Produkt">›</button>
+        <button type="button" class="fk-weg" data-fk="weg">${FLUEGEL_SVG}In den Hintergrund</button>
       </div>`;
     el._item = it; it.el = el;
     el.addEventListener('pointerenter', () => { it.halt = true; });
@@ -791,15 +822,14 @@
     el.addEventListener('focusout', (ev) => { if (!el.contains(ev.relatedTarget)) it.fokus = false; });
     flatter.appendChild(el);
     it.w = el.offsetWidth; it.h = el.offsetHeight;
-    // Startpunkt: die Karte im Raum, falls es sie gibt, sonst ein Punkt tief in der Szene
-    const t3 = (raeume[parade.j].teile || []).find((x) => x.produkt === p.id && !x.weg && !x.el.hidden);
-    if (t3) {
-      const r = t3.el.getBoundingClientRect();
-      it.von = { x: r.left + r.width / 2, y: r.top + r.height / 2, s: klemme(r.width / it.w, 0.08, 1) };
-      t3.ausgeflogen = true; // die Karte im Raum verschwindet, sie fliegt ja gerade zur Kamera
-    } else it.von = { x: innerWidth * (0.5 + 0.22 * it.seite), y: innerHeight * 0.42, s: 0.1 };
+    // Startpunkt: die Karte im Raum (falls sichtbar), sonst ein Punkt tief in der Szene
+    const t3 = weltKarte(parade.j, p.id);
+    const r = t3 && !t3.el.hidden && !raeume[parade.j].el.hidden ? t3.el.getBoundingClientRect() : null;
+    if (r && r.width > 4) it.von = { x: r.left + r.width / 2, y: r.top + r.height / 2, s: klemme(r.width / it.w, 0.08, 1) };
+    else it.von = { x: innerWidth * (0.5 + 0.22 * it.seite), y: innerHeight * 0.42, s: 0.1 };
+    if (t3) { t3.ausgeflogen = true; t3.gefluegelt = false; t3.el.classList.remove('gefluegelt'); } // die Karte im Raum fliegt ja gerade los
     it.phase = 'anflug'; it.zeit = 0;
-    flatterZahl.textContent = `Produkt ${it.i + 1} von ${parade.n}`;
+    leisteZeigen();
   }
   // Wo die Karte schwebt: rechts neben dem Textkasten, wenn Platz ist, sonst darüber
   function zielPlatz(it) {
@@ -813,17 +843,26 @@
     const unten = hr.top - 12, s = klemme((unten - oben) / it.h, 0.55, 1);
     return { x: innerWidth / 2, y: oben + (unten - oben) / 2, s };
   }
-  function naechstes(it) {
-    if (it.phase !== 'anflug' && it.phase !== 'schweben') return;
-    it.phase = 'abflug'; it.zeit = 0; it.ab = null;
-    const nach = parade && !parade.ende && parade.items[it.i + 1];
-    if (nach) itemLos(nach);
+  // „In den Hintergrund“: Flügel raus, zurück in die Szene; das nächste Produkt kommt
+  function inDenHintergrund(it) {
+    if (!istVorn(it)) return;
+    const hatteFokus = it.el.contains(document.activeElement);
+    it.phase = 'zurueck'; it.zeit = 0; it.ab = null;
+    it.el.classList.add('fliegt');
+    it.el.querySelectorAll('button').forEach((b) => { b.tabIndex = -1; });
+    const nach = parade && !parade.ende && parade.items.find((x) => x.phase === 'warten');
+    if (nach) { itemLos(nach); if (hatteFokus) nach.el.querySelector('.fk-korb').focus({ preventScroll: true }); }
+    leisteZeigen();
   }
   function paradeAbbrechen() {
     if (!parade) return;
     parade.ende = true;
-    parade.items.forEach((it) => { if (it.phase === 'anflug' || it.phase === 'schweben') { it.phase = 'abflug'; it.zeit = 0; it.ab = null; } });
-    paradeHalt = false;
+    parade.items.forEach((it) => {
+      if (istVorn(it)) inDenHintergrund(it);
+      else if (it.phase === 'warten') { it.phase = 'fertig'; landen(parade.j, it.p.id); } // gleich mit Flügeln in der Szene
+    });
+    // Die Fahrt wartet, bis alle Karten gelandet sind (sonst landen sie direkt vor der Kamera)
+    leisteZeigen();
   }
   function paradeStellen(dt, jetzt) {
     if (!parade) return;
@@ -847,38 +886,63 @@
         o = klemme(u * 5, 0, 1);
         if (u >= 1) {
           it.phase = 'schweben'; it.zeit = 0;
-          flatterAnsage.textContent = `Im Blick: ${it.p.name}, ${it.p.varianten ? 'ab ' : ''}${T.euro(it.p.preis)}. Produkt ${it.i + 1} von ${parade.n}.`;
+          const nr = parade.items.indexOf(it) + 1;
+          flatterAnsage.textContent = `Im Blick: ${it.p.name}, ${it.p.varianten ? 'ab ' : ''}${T.euro(it.p.preis)}. Produkt ${nr} von ${parade.items.length}.`;
         }
       } else if (it.phase === 'schweben') {
-        const tz = jetzt / 1000 + it.i;
+        const tz = jetzt / 1000 + parade.items.indexOf(it);
         x = z.x + 8 * Math.sin(tz * 0.9); y = z.y + 11 * Math.sin(tz * 1.5); s = z.s;
         ry = 7 * Math.sin(tz * 0.75); rz = 2.2 * Math.sin(tz * 1.1); rx = 3 * Math.sin(tz * 1.9);
-        if (it.zeit >= schwebeZeit()) naechstes(it);
-      } else { // abflug: zur Seite davonflattern
+        if (it.zeit >= schwebeZeit()) inDenHintergrund(it);
+      } else { // zurück: mit Flügeln an ihren Platz in der Szene
         if (!it.ab) it.ab = { x: z.x, y: z.y, s: z.s };
-        const u = klemme(it.zeit / ABFLUG, 0, 1), e = u * u;
-        x = it.ab.x + it.seite * innerWidth * 0.8 * e; y = it.ab.y - 170 * e + 30 * Math.sin(u * Math.PI * 3);
-        s = it.ab.s * (1 - 0.35 * e); ry = -it.seite * 75 * e; rz = it.seite * (28 * e + 9 * Math.sin(u * Math.PI * 4)); rx = 12 * Math.sin(u * Math.PI * 3);
-        o = 1 - e;
-        if (u >= 1) { it.phase = 'fertig'; it.el.remove(); }
+        const t3 = weltKarte(parade.j, it.p.id);
+        const r = t3 && !t3.el.hidden && !raeume[parade.j].el.hidden ? t3.el.getBoundingClientRect() : null;
+        const zz = r && r.width > 4 ? { x: r.left + r.width / 2, y: r.top + r.height / 2, s: r.width / it.w } : { x: innerWidth * (0.5 + 0.3 * it.seite), y: innerHeight * 0.3, s: 0.15 };
+        const u = klemme(it.zeit / ZURUECK, 0, 1), e = weich2(u);
+        x = it.ab.x + (zz.x - it.ab.x) * e + it.seite * 70 * Math.sin(Math.PI * u);
+        y = it.ab.y + (zz.y - it.ab.y) * e - 130 * Math.sin(Math.PI * u);
+        s = it.ab.s + (zz.s - it.ab.s) * e;
+        ry = it.seite * 18 * Math.sin(u * Math.PI * 2); rz = 7 * Math.sin(u * Math.PI * 3);
+        if (u >= 1) { it.phase = 'fertig'; it.el.remove(); landen(parade.j, it.p.id); }
       }
       if (it.phase !== 'fertig') {
         it.el.style.opacity = o.toFixed(3);
         it.el.style.transform = `translate3d(${(x - it.w / 2).toFixed(1)}px, ${(y - it.h / 2).toFixed(1)}px, 0) scale(${s.toFixed(3)}) rotateY(${ry.toFixed(1)}deg) rotateZ(${rz.toFixed(1)}deg) rotateX(${rx.toFixed(1)}deg)`;
       }
     });
-    if (!aktiveKarten) { // alle davongeflattert: die Fahrt geht weiter
+    if (!aktiveKarten) { // alle sind in der Szene gelandet: die Fahrt geht weiter
       parade = null; paradeHalt = false;
       document.body.classList.remove('parade');
-      flatterLeiste.hidden = true;
+      leisteZeigen();
     }
   }
+  // Leiste oben: während der Parade „Produkt 2 von 3 · Alle in den Hintergrund“,
+  // danach „3 Produkte flattern hier · Nach vorn holen“ (auch für die Tastatur)
+  function leisteZeigen() {
+    let text = '', knopf = '', modus = '';
+    if (gestartet && !aufStartseite()) {
+      if (parade && !parade.ende) {
+        const vorn = parade.items.findIndex(istVorn);
+        if (vorn >= 0) { text = `Produkt ${vorn + 1} von ${parade.items.length}`; knopf = 'Alle in den Hintergrund'; modus = 'weg'; }
+      } else if (!parade && aktiv >= 0 && raeume[aktiv]) {
+        const n = raeume[aktiv].teile.filter((t3) => t3.gefluegelt).length;
+        if (n) { text = n === 1 ? '1 Produkt flattert hier' : `${n} Produkte flattern hier`; knopf = 'Nach vorn holen'; modus = 'vor'; }
+      }
+    }
+    flatterLeiste.hidden = !text;
+    if (text) { flatterZahl.textContent = text; flatterAlle.textContent = knopf; flatterAlle.dataset.modus = modus; }
+  }
   flatter.addEventListener('click', (ev) => {
-    if (ev.target.closest('.flatter-alle')) { paradeAbbrechen(); return; }
+    if (ev.target.closest('.flatter-alle')) {
+      if (flatterAlle.dataset.modus === 'weg') paradeAbbrechen();
+      else if (aktiv >= 0) raeume[aktiv].teile.filter((t3) => t3.gefluegelt).forEach((t3) => { const p = T.PRODUKTE.find((x) => x.id === t3.produkt); if (p) paradeHinzu(aktiv, p); });
+      return;
+    }
     const karte = ev.target.closest('.flatter-karte'), art = ev.target.closest('[data-fk]');
     if (!karte || !art) return;
     const it = karte._item, p = it.p;
-    if (art.dataset.fk === 'weiter') naechstes(it);
+    if (art.dataset.fk === 'weg') inDenHintergrund(it);
     if (art.dataset.fk === 'zeigen') T.details(p.id); // solange die Detailansicht offen ist, wartet die Karte
     if (art.dataset.fk === 'korb') {
       if (p.varianten) { T.details(p.id); return; } // Gutschein: erst Betrag wählen
@@ -887,17 +951,17 @@
       karte.appendChild(plus); setTimeout(() => plus.remove(), 1000);
     }
   });
-  // Läuft die Kamera in die Zone kurz vor dem Raumwechsel, startet die Parade (einmal je Raum und Runde)
+  // Kommt die Kamera in einen Raum, starten die Produkte (einmal je Raum und Runde)
   let letztesZiel = 0;
   function paradePruefen() {
     const sprung = Math.abs(ziel - letztesZiel) > 500; letztesZiel = ziel;
     const j = klemme(Math.floor((ziel + 0.0001) / L), 0, N - 1), rel = ziel + E0 - j * L;
     const letzter = j === N - 1;
-    // zurückgescrollt: Parade darf wieder laufen
-    paradeGemacht.forEach((k) => { if (k > j || (k === j && (letzter ? zielEnde < 0.02 : rel < 900))) paradeGemacht.delete(k); });
-    if (parade && !parade.ende && (parade.j !== j || aufStartseite() || (letzter ? zielEnde > 0.5 : rel < 900 || rel > 1900))) paradeAbbrechen();
-    if (parade || !gestartet || aufStartseite() || flug !== null || sprung || paradeGemacht.has(j)) return;
-    const drin = letzter ? zielEnde > 0.04 && zielEnde < 0.5 : rel >= PARADE_AB && rel < 1700;
+    // zurückgescrollt: Produkte dürfen wieder nach vorn
+    paradeGemacht.forEach((k) => { if (k > j || (k === j && !letzter && rel < PARADE_AB - 150)) paradeGemacht.delete(k); });
+    if (parade && !parade.ende && (parade.j !== j || aufStartseite() || (!letzter && rel > PARADE_BIS + 1000) || zielEnde > 0.5)) paradeAbbrechen();
+    if (parade || !gestartet || aufStartseite() || flug !== null || sprung || auftakt < 0.9 || paradeGemacht.has(j)) return;
+    const drin = letzter ? zielEnde < 0.3 : rel >= PARADE_AB && rel < PARADE_BIS;
     if (drin) paradeStarten(j);
   }
 
@@ -906,9 +970,17 @@
      Fahrt-Kachel startet die Kamerafahrt. „Übersicht“ im Textkasten führt zurück zu den Kacheln. */
   const start = document.querySelector('.start');
   const startHaupt = start.querySelector('.kachel-haupt .ganz'), startHauptText = start.querySelector('.kachel-haupt .kachel-unter');
+  // Kachel „Mittendrin einsteigen“: drei Welten aus der heutigen (zufälligen) Reihenfolge
+  function einstiegZeichnen() {
+    const ziel3 = start.querySelector('.einstieg-knoepfe');
+    if (!ziel3) return;
+    ziel3.innerHTML = [0.25, 0.5, 0.8].map((a) => Math.round(a * (N - 1))).map((i) =>
+      `<button type="button" class="einstieg" data-start="${i}"><span>Welt ${i + 1}</span>${T.WELTEN[RAEUME[i].id] || RAEUME[i].titel}</button>`).join('');
+  }
   function startZeigen() {
     autoAus(); paradeAbbrechen();
     document.body.classList.add('startseite');
+    leisteZeigen();
     if (gestartet) {
       startHaupt.textContent = 'Fahrt fortsetzen';
       startHaupt.dataset.start = 'weiter';
@@ -927,10 +999,11 @@
       scrollTo(0, i * hoeheRaum()); zielAusScroll();
       if (i === 0 && erstesMal) auftakt = 0; // Eröffnung: Kranfahrt hinab in die erste Landschaft
       else { t = ziel; auftakt = 1; ende = zielEnde; } // direkt hinein (sonst rast die Kamera durch alle Räume)
-      const a = aktVon(i); if (a) aktZeigen(a);
+      aktZeigen({ label: `Welt ${i + 1} von ${N}`, name: T.WELTEN[RAEUME[i].id] || RAEUME[i].titel });
     }
     if (aktiv >= 0) hudSetzen(aktiv);
     autoAn();
+    leisteZeigen();
   }
   start.addEventListener('click', (ev) => {
     const b = ev.target.closest('[data-start]');
@@ -1043,8 +1116,9 @@
       aktiv = neu; hudSetzen(aktiv);
       raeume.forEach((x, i) => {
         if (x.el) x.el.classList.toggle('aktiv', i === aktiv); // nur hier laufen die kleinen Animationen
-        x.teile.forEach((t3) => { t3.ausgeflogen = false; }); // ausgeflogene Produktkarten sind beim nächsten Besuch wieder da
+        if (!parade || parade.j !== i) x.teile.forEach((t3) => { t3.ausgeflogen = false; }); // ausgeflogene Karten sind wieder an ihrem Platz
       });
+      leisteZeigen();
       if (!gestartet) { /* Startseite: keine Zwischentitel */ }
       else if (startTitel) { aktZeigen(startTitel); startTitel = null; } else if (neuAkt !== altAkt && !fahrtPlan) aktZeigen(neuAkt); // Akte nur in der ersten Fahrt
     }
@@ -1057,14 +1131,19 @@
   const oben = document.querySelector('.oben');
   new ResizeObserver(() => document.body.style.setProperty('--oben-hoehe', oben.offsetHeight + 'px')).observe(oben);
   groesse();
-  // Direkt zu einem Raum springen, z. B. index.html#raum-5
-  const sprung = /#raum-(\d+)/.exec(location.hash);
-  if (sprung) scrollTo(0, (klemme(+sprung[1], 1, N) - 1) * hoeheRaum());
+  // Bei jedem Aufruf eine neue, zufällige Reihenfolge der Welten. Die Begrüßung (Küste) bleibt vorn,
+  // außer ein Link nennt eine Welt (index.html#welt-mars): Dann beginnt die Fahrt dort.
+  const weltLink = /#welt-([a-z]+)/.exec(location.hash), raumLink = /#raum-(\d+)/.exec(location.hash);
+  const weltDa = weltLink && RAEUME.some((r) => r.id === weltLink[1]);
+  reihenfolgeMischen({ zuerst: weltDa ? weltLink[1] : 'kueste' });
+  const sprung = weltDa || raumLink;
+  if (raumLink) scrollTo(0, (klemme(+raumLink[1], 1, N) - 1) * hoeheRaum()); // alte Links: einfach an diese Stelle
+  else scrollTo(0, 0);
   zielAusScroll();
   t = ziel; // Kamera steht sofort in der Landschaft
   zielAusScroll(); ende = zielEnde;
   auftakt = sprung || scrollY > 10 ? 1 : 0; // Eröffnung nur beim normalen Einstieg
-  if (sprung) { gestartet = true; autoAn(); } // Link auf einen Raum (index.html#raum-5): direkt losfahren
+  if (sprung) { gestartet = true; autoAn(); } // Link auf eine Welt: direkt losfahren
   else { scrollTo(0, 0); zielAusScroll(); t = ziel; document.body.classList.add('startseite'); } // sonst: Startseite mit Kacheln
   requestAnimationFrame(schritt);
   addEventListener('pageshow', () => { document.body.classList.remove('abflug'); flug = null; });
