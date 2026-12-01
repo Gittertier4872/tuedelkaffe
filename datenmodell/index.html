@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Datenmodell Tüdelkaffe</title>
+<meta name="description" content="ER-Diagramm und Tabellen des fiktiven Demo-Shops Tüdelkaffe, für Onboarding und externe Entwickler.">
+<style>
+:root {
+  --grund: #FBF7F1; --karte: #FFFFFF; --text: #2A2420; --text2: #5E554D; --text3: #8A8076; --rand: #E6DDD2;
+  --akzent: #B5452B; --demo-text: #FFFFFF; --akzent2: #2F6F8F; --kopf: #F3E9DC; --linie: #6F655C; --pk: #B5452B; --fk: #2F6F8F;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --grund: #1C1916; --karte: #262220; --text: #F1EAE2; --text2: #C9BEB2; --text3: #9A8F84; --rand: #3D3631;
+    --akzent: #F08A6C; --demo-text: #1C1916; --akzent2: #7FBFDF; --kopf: #332D28; --linie: #B9AEA3; --pk: #F08A6C; --fk: #7FBFDF;
+  }
+}
+:root[data-theme="dark"] {
+  --grund: #1C1916; --karte: #262220; --text: #F1EAE2; --text2: #C9BEB2; --text3: #9A8F84; --rand: #3D3631;
+  --akzent: #F08A6C; --demo-text: #1C1916; --akzent2: #7FBFDF; --kopf: #332D28; --linie: #B9AEA3; --pk: #F08A6C; --fk: #7FBFDF;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--grund); color: var(--text); font: 16px/1.55 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 1180px; margin: 0 auto; padding: 32px 16px 56px; }
+.demo { background: var(--akzent); color: var(--demo-text); text-align: center; padding: 6px 16px; font-size: 14px; }
+h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.1; margin: 8px 0 10px; letter-spacing: -0.02em; }
+h2 { font-size: 22px; margin: 44px 0 12px; }
+.unter { color: var(--text2); max-width: 760px; margin: 0; }
+.kennzahlen { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0 0; padding: 0; list-style: none; }
+.kennzahlen li { background: var(--karte); border: 1px solid var(--rand); border-radius: 10px; padding: 8px 14px; color: var(--text2); font-size: 14px; }
+.kennzahlen b { color: var(--text); font-size: 18px; margin-right: 4px; }
+.flaeche { background: var(--karte); border: 1px solid var(--rand); border-radius: 14px; padding: 12px; overflow-x: auto; }
+svg.er { display: block; width: 100%; min-width: 860px; height: auto; font-family: system-ui, "Segoe UI", sans-serif; }
+.kasten { fill: var(--karte); stroke: var(--rand); stroke-width: 1.4; }
+.kopf { fill: var(--kopf); }
+.name { font-weight: 700; font-size: 15px; fill: var(--text); font-family: ui-monospace, Consolas, monospace; }
+.deutsch { font-size: 12px; fill: var(--text2); }
+.spalte { font-size: 13px; fill: var(--text); font-family: ui-monospace, Consolas, monospace; }
+.ist-pk { font-weight: 700; }
+.typ { font-size: 11.5px; fill: var(--text3); }
+.schl { font-size: 10px; font-weight: 700; }
+.schl-pk { fill: var(--pk); } .schl-fk { fill: var(--fk); }
+.linie { fill: none; stroke: var(--linie); stroke-width: 1.6; }
+.ende { fill: none; stroke: var(--linie); stroke-width: 1.6; }
+.kreis { fill: var(--karte); }
+.tabelle:hover .kasten { stroke: var(--akzent); stroke-width: 2; }
+.legende { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; padding: 0; list-style: none; }
+.legende li { display: flex; align-items: center; gap: 12px; background: var(--karte); border: 1px solid var(--rand); border-radius: 10px; padding: 10px 14px; }
+.legende code { color: var(--text3); font-size: 13px; }
+.legende li > span { display: flex; flex-direction: column; line-height: 1.3; }
+.karten { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.karte { background: var(--karte); border: 1px solid var(--rand); border-radius: 12px; padding: 16px 18px; }
+.karte h3 { margin: 0 0 2px; font-size: 17px; font-family: ui-monospace, Consolas, monospace; }
+.karte .de { color: var(--text2); font-size: 14px; margin: 0 0 8px; }
+.karte p { margin: 0 0 10px; }
+.karte .pk { font-size: 14px; color: var(--text2); margin: 0; }
+.karte .pk b { color: var(--pk); }
+table { width: 100%; border-collapse: collapse; background: var(--karte); border: 1px solid var(--rand); border-radius: 12px; overflow: hidden; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--rand); vertical-align: top; }
+th { background: var(--kopf); font-size: 14px; }
+.tabellen-rahmen { overflow-x: auto; }
+.regeln { padding-left: 20px; }
+.regeln li { margin-bottom: 6px; }
+footer { margin-top: 48px; color: var(--text3); font-size: 14px; }
+a { color: var(--akzent2); }
+</style>
+</head>
+<body>
+<div class="demo">Fiktiver Demo-Shop – keine echten Bestellungen, keine echten Kundendaten</div>
+<main>
+<p class="unter">Tüdelkaffe · Datenmodell</p>
+<h1>Wie der Shop seine Daten ordnet</h1>
+<p class="unter">Übersicht für Onboarding, externe Entwickler und Partner: acht Tabellen, ihre Schlüssel und wie sie
+zusammenhängen. Verbindlich ist die Datei <code>datenmodell.md</code> im Projekt; diese Seite fasst sie zusammen.</p>
+<ul class="kennzahlen"><li><b>8</b>Tabellen</li><li><b>8</b>Beziehungen</li><li><b>2</b>n : m aufgelöst</li>
+<li><b>3.</b>Normalform</li></ul>
+
+<h2>ER-Diagramm</h2>
+<div class="flaeche">
+<svg class="er" viewBox="0 0 1210 711" role="img" aria-labelledby="er-titel er-text">
+<title id="er-titel">ER-Diagramm Tüdelkaffe</title>
+<desc id="er-text">Acht Tabellen: Kategorien und Welten enthalten Produkte, Welten auch Workshops; Kunden geben Bestellungen auf, Gutscheincodes werden darin eingelöst; Bestellungen bestehen aus Positionen, jede Position nennt ein Produkt oder einen Workshop.</desc>
+<defs>
+<marker id="m-eins" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ende" d="M13,1 V15 M18,1 V15"/></marker>
+<marker id="m-keins_eins" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="ende kreis" cx="8" cy="8" r="4"/><path class="ende" d="M18,1 V15"/></marker>
+<marker id="m-eins_viele" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ende" d="M9,1 V15 M14,8 L25,1 M14,8 L25,8 M14,8 L25,15"/></marker>
+<marker id="m-keins_viele" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="ende kreis" cx="6" cy="8" r="4"/><path class="ende" d="M14,8 L25,1 M14,8 L25,8 M14,8 L25,15"/></marker>
+</defs>
+<path class="linie" d="M155.0,147.0 C155.0,238.5 155.0,238.5 155.0,330.0" marker-start="url(#m-eins)" marker-end="url(#m-keins_viele)"><title>categories → products</title></path>
+<path class="linie" d="M405.0,126.0 C405.0,228.0 230.0,228.0 230.0,330.0" marker-start="url(#m-eins)" marker-end="url(#m-keins_viele)"><title>worlds → products</title></path>
+<path class="linie" d="M480.0,126.0 C480.0,228.0 480.0,228.0 480.0,330.0" marker-start="url(#m-eins)" marker-end="url(#m-keins_viele)"><title>worlds → workshops</title></path>
+<path class="linie" d="M830.0,210.0 C830.0,270.0 992.5,270.0 992.5,330.0" marker-start="url(#m-keins_eins)" marker-end="url(#m-keins_viele)"><title>coupons → orders</title></path>
+<path class="linie" d="M1080.0,273.0 C1080.0,301.5 1080.0,301.5 1080.0,330.0" marker-start="url(#m-eins)" marker-end="url(#m-keins_viele)"><title>profiles → orders</title></path>
+<path class="linie" d="M930.0,390.5 C905.0,390.5 905.0,411.5 880.0,411.5" marker-start="url(#m-eins)" marker-end="url(#m-eins_viele)"><title>orders → order_items</title></path>
+<path class="linie" d="M580.0,390.5 C605.0,390.5 605.0,453.5 630.0,453.5" marker-start="url(#m-keins_eins)" marker-end="url(#m-keins_viele)"><title>workshops → order_items</title></path>
+<path class="linie" d="M155.0,657.0 V677.0 Q155.0,691.0 169.0,691.0 H716.0 Q730.0,691.0 730.0,677.0 V531.0" marker-start="url(#m-keins_eins)" marker-end="url(#m-keins_viele)"><title>products → order_items</title></path>
+<g class="tabelle" id="t-categories"><rect class="kasten" x="30" y="30" width="250" height="117" rx="10"/><path class="kopf" d="M30,70 v-30 a10,10 0 0 1 10,-10 h230 a10,10 0 0 1 10,10 v30 z"/><text class="name" x="44" y="50">categories</text><text class="deutsch" x="44" y="65">Kategorien</text>
+<text class="schl schl-pk" x="42" y="94.5">PK</text>
+<text class="spalte ist-pk" x="72" y="94.5">id</text><text class="typ" x="268" y="94.5" text-anchor="end">text</text>
+<text class="spalte" x="72" y="115.5">name</text><text class="typ" x="268" y="115.5" text-anchor="end">text</text>
+<text class="spalte" x="72" y="136.5">description</text><text class="typ" x="268" y="136.5" text-anchor="end">text</text>
+</g>
+<g class="tabelle" id="t-worlds"><rect class="kasten" x="330" y="30" width="250" height="96" rx="10"/><path class="kopf" d="M330,70 v-30 a10,10 0 0 1 10,-10 h230 a10,10 0 0 1 10,10 v30 z"/><text class="name" x="344" y="50">worlds</text><text class="deutsch" x="344" y="65">Welten</text>
+<text class="schl schl-pk" x="342" y="94.5">PK</text>
+<text class="spalte ist-pk" x="372" y="94.5">id</text><text class="typ" x="568" y="94.5" text-anchor="end">text</text>
+<text class="spalte" x="372" y="115.5">name</text><text class="typ" x="568" y="115.5" text-anchor="end">text</text>
+</g>
+<g class="tabelle" id="t-coupons"><rect class="kasten" x="630" y="30" width="250" height="180" rx="10"/><path class="kopf" d="M630,70 v-30 a10,10 0 0 1 10,-10 h230 a10,10 0 0 1 10,10 v30 z"/><text class="name" x="644" y="50">coupons</text><text class="deutsch" x="644" y="65">Gutscheincodes</text>
+<text class="schl schl-pk" x="642" y="94.5">PK</text>
+<text class="spalte ist-pk" x="672" y="94.5">code</text><text class="typ" x="868" y="94.5" text-anchor="end">text</text>
+<text class="spalte" x="672" y="115.5">kind</text><text class="typ" x="868" y="115.5" text-anchor="end">text</text>
+<text class="spalte" x="672" y="136.5">value</text><text class="typ" x="868" y="136.5" text-anchor="end">integer</text>
+<text class="spalte" x="672" y="157.5">min_order_cents</text><text class="typ" x="868" y="157.5" text-anchor="end">integer</text>
+<text class="spalte" x="672" y="178.5">description</text><text class="typ" x="868" y="178.5" text-anchor="end">text</text>
+<text class="spalte" x="672" y="199.5">active</text><text class="typ" x="868" y="199.5" text-anchor="end">boolean</text>
+</g>
+<g class="tabelle" id="t-profiles"><rect class="kasten" x="930" y="30" width="250" height="243" rx="10"/><path class="kopf" d="M930,70 v-30 a10,10 0 0 1 10,-10 h230 a10,10 0 0 1 10,10 v30 z"/><text class="name" x="944" y="50">profiles</text><text class="deutsch" x="944" y="65">Kundenprofile</text>
+<text class="schl schl-pk" x="942" y="94.5">PK</text>
+<text class="spalte ist-pk" x="972" y="94.5">id</text><text class="typ" x="1168" y="94.5" text-anchor="end">uuid</text>
+<text class="spalte" x="972" y="115.5">first_name</text><text class="typ" x="1168" y="115.5" text-anchor="end">text</text>
+<text class="spalte" x="972" y="136.5">last_name</text><text class="typ" x="1168" y="136.5" text-anchor="end">text</text>
+<text class="spalte" x="972" y="157.5">street</text><text class="typ" x="1168" y="157.5" text-anchor="end">text</text>
+<text class="spalte" x="972" y="178.5">postal_code</text><text class="typ" x="1168" y="178.5" text-anchor="end">text</text>
+<text class="spalte" x="972" y="199.5">city</text><text class="typ" x="1168" y="199.5" text-anchor="end">text</text>
+<text class="spalte" x="972" y="220.5">country</text><text class="typ" x="1168" y="220.5" text-anchor="end">text</text>
+<text class="spalte" x="972" y="241.5">role</text><text class="typ" x="1168" y="241.5" text-anchor="end">text</text>
+<text class="spalte" x="972" y="262.5">created_at</text><text class="typ" x="1168" y="262.5" text-anchor="end">timestamptz</text>
+</g>
+<g class="tabelle" id="t-products"><rect class="kasten" x="30" y="330" width="250" height="327" rx="10"/><path class="kopf" d="M30,370 v-30 a10,10 0 0 1 10,-10 h230 a10,10 0 0 1 10,10 v30 z"/><text class="name" x="44" y="350">products</text><text class="deutsch" x="44" y="365">Produkte</text>
+<text class="schl schl-pk" x="42" y="394.5">PK</text>
+<text class="spalte ist-pk" x="72" y="394.5">id</text><text class="typ" x="268" y="394.5" text-anchor="end">text</text>
+<text class="schl schl-fk" x="42" y="415.5">FK</text>
+<text class="spalte" x="72" y="415.5">category_id</text><text class="typ" x="268" y="415.5" text-anchor="end">text</text>
+<text class="schl schl-fk" x="42" y="436.5">FK</text>
+<text class="spalte" x="72" y="436.5">world_id</text><text class="typ" x="268" y="436.5" text-anchor="end">text</text>
+<text class="spalte" x="72" y="457.5">name</text><text class="typ" x="268" y="457.5" text-anchor="end">text</text>
+<text class="spalte" x="72" y="478.5">short_text</text><text class="typ" x="268" y="478.5" text-anchor="end">text</text>
+<text class="spalte" x="72" y="499.5">contents</text><text class="typ" x="268" y="499.5" text-anchor="end">jsonb</text>
+<text class="spalte" x="72" y="520.5">price_cents</text><text class="typ" x="268" y="520.5" text-anchor="end">integer</text>
+<text class="spalte" x="72" y="541.5">details</text><text class="typ" x="268" y="541.5" text-anchor="end">jsonb</text>
+<text class="spalte" x="72" y="562.5">image_url</text><text class="typ" x="268" y="562.5" text-anchor="end">text</text>
+<text class="spalte" x="72" y="583.5">image_alt</text><text class="typ" x="268" y="583.5" text-anchor="end">text</text>
+<text class="spalte" x="72" y="604.5">image_credit</text><text class="typ" x="268" y="604.5" text-anchor="end">text</text>
+<text class="spalte" x="72" y="625.5">active</text><text class="typ" x="268" y="625.5" text-anchor="end">boolean</text>
+<text class="spalte" x="72" y="646.5">created_at</text><text class="typ" x="268" y="646.5" text-anchor="end">timestamptz</text>
+</g>
+<g class="tabelle" id="t-workshops"><rect class="kasten" x="330" y="330" width="250" height="243" rx="10"/><path class="kopf" d="M330,370 v-30 a10,10 0 0 1 10,-10 h230 a10,10 0 0 1 10,10 v30 z"/><text class="name" x="344" y="350">workshops</text><text class="deutsch" x="344" y="365">Workshop-Termine</text>
+<text class="schl schl-pk" x="342" y="394.5">PK</text>
+<text class="spalte ist-pk" x="372" y="394.5">id</text><text class="typ" x="568" y="394.5" text-anchor="end">text</text>
+<text class="schl schl-fk" x="342" y="415.5">FK</text>
+<text class="spalte" x="372" y="415.5">world_id</text><text class="typ" x="568" y="415.5" text-anchor="end">text</text>
+<text class="spalte" x="372" y="436.5">title</text><text class="typ" x="568" y="436.5" text-anchor="end">text</text>
+<text class="spalte" x="372" y="457.5">format</text><text class="typ" x="568" y="457.5" text-anchor="end">text</text>
+<text class="spalte" x="372" y="478.5">starts_at</text><text class="typ" x="568" y="478.5" text-anchor="end">timestamptz</text>
+<text class="spalte" x="372" y="499.5">duration_minutes</text><text class="typ" x="568" y="499.5" text-anchor="end">integer</text>
+<text class="spalte" x="372" y="520.5">price_cents</text><text class="typ" x="568" y="520.5" text-anchor="end">integer</text>
+<text class="spalte" x="372" y="541.5">capacity</text><text class="typ" x="568" y="541.5" text-anchor="end">integer</text>
+<text class="spalte" x="372" y="562.5">active</text><text class="typ" x="568" y="562.5" text-anchor="end">boolean</text>
+</g>
+<g class="tabelle" id="t-order_items"><rect class="kasten" x="630" y="330" width="250" height="201" rx="10"/><path class="kopf" d="M630,370 v-30 a10,10 0 0 1 10,-10 h230 a10,10 0 0 1 10,10 v30 z"/><text class="name" x="644" y="350">order_items</text><text class="deutsch" x="644" y="365">Bestellpositionen</text>
+<text class="schl schl-pk" x="642" y="394.5">PK</text>
+<text class="spalte ist-pk" x="672" y="394.5">id</text><text class="typ" x="868" y="394.5" text-anchor="end">bigint</text>
+<text class="schl schl-fk" x="642" y="415.5">FK</text>
+<text class="spalte" x="672" y="415.5">order_id</text><text class="typ" x="868" y="415.5" text-anchor="end">bigint</text>
+<text class="schl schl-fk" x="642" y="436.5">FK</text>
+<text class="spalte" x="672" y="436.5">product_id</text><text class="typ" x="868" y="436.5" text-anchor="end">text</text>
+<text class="schl schl-fk" x="642" y="457.5">FK</text>
+<text class="spalte" x="672" y="457.5">workshop_id</text><text class="typ" x="868" y="457.5" text-anchor="end">text</text>
+<text class="spalte" x="672" y="478.5">variant</text><text class="typ" x="868" y="478.5" text-anchor="end">text</text>
+<text class="spalte" x="672" y="499.5">quantity</text><text class="typ" x="868" y="499.5" text-anchor="end">integer</text>
+<text class="spalte" x="672" y="520.5">unit_price_cents</text><text class="typ" x="868" y="520.5" text-anchor="end">integer</text>
+</g>
+<g class="tabelle" id="t-orders"><rect class="kasten" x="930" y="330" width="250" height="264" rx="10"/><path class="kopf" d="M930,370 v-30 a10,10 0 0 1 10,-10 h230 a10,10 0 0 1 10,10 v30 z"/><text class="name" x="944" y="350">orders</text><text class="deutsch" x="944" y="365">Bestellungen</text>
+<text class="schl schl-pk" x="942" y="394.5">PK</text>
+<text class="spalte ist-pk" x="972" y="394.5">id</text><text class="typ" x="1168" y="394.5" text-anchor="end">bigint</text>
+<text class="schl schl-fk" x="942" y="415.5">FK</text>
+<text class="spalte" x="972" y="415.5">customer_id</text><text class="typ" x="1168" y="415.5" text-anchor="end">uuid</text>
+<text class="spalte" x="972" y="436.5">status</text><text class="typ" x="1168" y="436.5" text-anchor="end">text</text>
+<text class="spalte" x="972" y="457.5">shipping_method</text><text class="typ" x="1168" y="457.5" text-anchor="end">text</text>
+<text class="spalte" x="972" y="478.5">payment_method</text><text class="typ" x="1168" y="478.5" text-anchor="end">text</text>
+<text class="schl schl-fk" x="942" y="499.5">FK</text>
+<text class="spalte" x="972" y="499.5">coupon_code</text><text class="typ" x="1168" y="499.5" text-anchor="end">text</text>
+<text class="spalte" x="972" y="520.5">discount_cents</text><text class="typ" x="1168" y="520.5" text-anchor="end">integer</text>
+<text class="spalte" x="972" y="541.5">shipping_cents</text><text class="typ" x="1168" y="541.5" text-anchor="end">integer</text>
+<text class="spalte" x="972" y="562.5">total_cents</text><text class="typ" x="1168" y="562.5" text-anchor="end">integer</text>
+<text class="spalte" x="972" y="583.5">created_at</text><text class="typ" x="1168" y="583.5" text-anchor="end">timestamptz</text>
+</g>
+</svg>
+</div>
+<p class="unter" style="margin-top:8px">Fährst du mit der Maus über eine Linie, steht dort, welche Tabellen sie
+verbindet. Auf dem Handy lässt sich das Diagramm seitlich verschieben.</p>
+
+<h2>Legende der Linienenden (Krähenfuß)</h2>
+<p class="unter">Am Kasten steht das <b>Höchstens</b>, davor das <b>Mindestens</b>. Jede Linie liest man in beide Richtungen.</p>
+<ul class="legende">
+<li><svg viewBox="0 0 64 16" width="64" height="16" aria-hidden="true"><defs>
+<marker id="m-eins" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ende" d="M13,1 V15 M18,1 V15"/></marker>
+<marker id="m-keins_eins" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="ende kreis" cx="8" cy="8" r="4"/><path class="ende" d="M18,1 V15"/></marker>
+<marker id="m-eins_viele" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ende" d="M9,1 V15 M14,8 L25,1 M14,8 L25,8 M14,8 L25,15"/></marker>
+<marker id="m-keins_viele" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="ende kreis" cx="6" cy="8" r="4"/><path class="ende" d="M14,8 L25,1 M14,8 L25,8 M14,8 L25,15"/></marker>
+</defs><path class="linie" d="M2,8 H62" marker-end="url(#m-eins)"/></svg><span><b>genau eins</b><code>||</code></span></li>
+<li><svg viewBox="0 0 64 16" width="64" height="16" aria-hidden="true"><defs>
+<marker id="m-eins" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ende" d="M13,1 V15 M18,1 V15"/></marker>
+<marker id="m-keins_eins" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="ende kreis" cx="8" cy="8" r="4"/><path class="ende" d="M18,1 V15"/></marker>
+<marker id="m-eins_viele" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ende" d="M9,1 V15 M14,8 L25,1 M14,8 L25,8 M14,8 L25,15"/></marker>
+<marker id="m-keins_viele" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="ende kreis" cx="6" cy="8" r="4"/><path class="ende" d="M14,8 L25,1 M14,8 L25,8 M14,8 L25,15"/></marker>
+</defs><path class="linie" d="M2,8 H62" marker-end="url(#m-keins_eins)"/></svg><span><b>keins oder eins</b><code>|o</code></span></li>
+<li><svg viewBox="0 0 64 16" width="64" height="16" aria-hidden="true"><defs>
+<marker id="m-eins" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ende" d="M13,1 V15 M18,1 V15"/></marker>
+<marker id="m-keins_eins" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="ende kreis" cx="8" cy="8" r="4"/><path class="ende" d="M18,1 V15"/></marker>
+<marker id="m-eins_viele" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ende" d="M9,1 V15 M14,8 L25,1 M14,8 L25,8 M14,8 L25,15"/></marker>
+<marker id="m-keins_viele" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="ende kreis" cx="6" cy="8" r="4"/><path class="ende" d="M14,8 L25,1 M14,8 L25,8 M14,8 L25,15"/></marker>
+</defs><path class="linie" d="M2,8 H62" marker-end="url(#m-eins_viele)"/></svg><span><b>eins oder viele</b><code>|{</code></span></li>
+<li><svg viewBox="0 0 64 16" width="64" height="16" aria-hidden="true"><defs>
+<marker id="m-eins" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ende" d="M13,1 V15 M18,1 V15"/></marker>
+<marker id="m-keins_eins" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="ende kreis" cx="8" cy="8" r="4"/><path class="ende" d="M18,1 V15"/></marker>
+<marker id="m-eins_viele" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="ende" d="M9,1 V15 M14,8 L25,1 M14,8 L25,8 M14,8 L25,15"/></marker>
+<marker id="m-keins_viele" viewBox="0 0 26 16" refX="25" refY="8" markerWidth="26" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="ende kreis" cx="6" cy="8" r="4"/><path class="ende" d="M14,8 L25,1 M14,8 L25,8 M14,8 L25,15"/></marker>
+</defs><path class="linie" d="M2,8 H62" marker-end="url(#m-keins_viele)"/></svg><span><b>keins oder viele</b><code>o{</code></span></li>
+</ul>
+
+<h2>Die Tabellen</h2>
+<div class="karten">
+<article class="karte"><h3>categories</h3><p class="de">Kategorien</p><p>Die vier Bereiche des Shops (Kreativkisten, Getränkeboxen, Geschenke, Überraschungen). Eigene Tabelle, damit der Name nicht bei jedem Produkt steht.</p><p class="pk"><b>PK</b> id, z. B. kreativ</p></article><article class="karte"><h3>worlds</h3><p class="de">Welten</p><p>Die Welten der Startseite. Produkte und Workshops gehören je zu einer Welt; Farben und Bilder der Welten bleiben im Code.</p><p class="pk"><b>PK</b> id, z. B. kueste</p></article><article class="karte"><h3>products</h3><p class="de">Produkte</p><p>Alles, was in den Warenkorb kommt und verschickt wird. Preis in Cent; Inhaltsliste und Sonderangaben (Personen, Gutschein-Beträge) als jsonb. Nicht mehr angeboten: active = falsch statt löschen.</p><p class="pk"><b>PK</b> id = Artikelnummer, z. B. k-leuchtturm</p></article><article class="karte"><h3>workshops</h3><p class="de">Workshop-Termine</p><p>Buchbare Termine, online oder vor Ort, mit Beginn samt Zeitzone. Freie Plätze werden berechnet: Plätze insgesamt minus gebuchte Plätze.</p><p class="pk"><b>PK</b> id = Terminnummer, z. B. w10</p></article><article class="karte"><h3>profiles</h3><p class="de">Kundenprofile</p><p>Name und Lieferadresse, sonst nichts. Postleitzahl als Text (01099). E-Mail und Passwort verwaltet der Login-Dienst.</p><p class="pk"><b>PK</b> id = Login-ID (UUID)</p></article><article class="karte"><h3>coupons</h3><p class="de">Gutscheincodes</p><p>Rabattcodes an der Kasse: TUEDEL10 (10 %) und WILLKOMMEN5 (5 € ab 25 €). Der Geschenkgutschein zum Kaufen ist dagegen ein Produkt.</p><p class="pk"><b>PK</b> code, z. B. TUEDEL10</p></article><article class="karte"><h3>orders</h3><p class="de">Bestellungen</p><p>Eine Bestellung wie ein Beleg: Versand, Rabatt und Summe so, wie sie beim Kauf galten. Kunden mit Bestellungen lassen sich nicht löschen.</p><p class="pk"><b>PK</b> id fortlaufend ab 1001</p></article><article class="karte"><h3>order_items</h3><p class="de">Bestellpositionen</p><p>Zwischentabelle: löst Bestellung ↔ Produkt und Bestellung ↔ Workshop (je n : m) auf. Jede Position nennt genau ein Produkt oder einen Workshop, mit Preis zum Kaufzeitpunkt.</p><p class="pk"><b>PK</b> id fortlaufend</p></article>
+</div>
+
+<h2>Beziehungen lesen</h2>
+<div class="tabellen-rahmen"><table>
+<thead><tr><th>Von der einen Seite</th><th>Von der anderen Seite</th></tr></thead>
+<tbody>
+<tr><td>Eine Kategorie enthält keine oder viele Produkte.</td><td>Jedes Produkt gehört zu genau einer Kategorie.</td></tr><tr><td>Eine Welt zeigt keine oder viele Produkte.</td><td>Jedes Produkt gehört zu genau einer Welt.</td></tr><tr><td>In einer Welt gibt es keine oder viele Workshops.</td><td>Jeder Workshop gehört zu genau einer Welt.</td></tr><tr><td>Ein Kunde gibt keine oder viele Bestellungen auf.</td><td>Jede Bestellung gehört zu genau einem Kunden.</td></tr><tr><td>Ein Code wird in keiner oder vielen Bestellungen eingelöst.</td><td>Eine Bestellung hat keinen oder einen Code.</td></tr><tr><td>Eine Bestellung besteht aus einer oder vielen Positionen.</td><td>Jede Position gehört zu genau einer Bestellung.</td></tr><tr><td>Ein Produkt steckt in keiner oder vielen Positionen.</td><td>Eine Position nennt kein oder ein Produkt.</td></tr><tr><td>Ein Workshop wird in keiner oder vielen Positionen gebucht.</td><td>Eine Position nennt keinen oder einen Workshop.</td></tr>
+</tbody></table></div>
+
+<h2>Wichtige Regeln</h2>
+<ul class="regeln">
+<li><b>Geld in Cent</b> als ganze Zahl (3890 statt 38,90), <b>Zeit mit Zeitzone</b>, <b>Postleitzahl als Text</b> (01099 bleibt 01099).</li>
+<li><b>Was beim Kauf galt, wird festgehalten:</b> Preis je Position, Versand, Rabatt und Summe der Bestellung.</li>
+<li><b>Löschen:</b> Kunden und Produkte mit Bestellungen lassen sich nicht löschen; Produkte werden deaktiviert. Wird eine Bestellung gelöscht, gehen ihre Positionen mit.</li>
+<li><b>Nicht in den Tabellen:</b> Passwörter und E-Mail (Login-Dienst), Zahlungsdaten, Warenkorb (bleibt im Browser).</li>
+</ul>
+
+<footer>Alle Daten sind erfunden (Übungsprojekt der Weiterbildung „KI-Manager“). Stand 01.12.2026.
+Quelle: <code>datenmodell.md</code>.</footer>
+</main>
+</body>
+</html>
