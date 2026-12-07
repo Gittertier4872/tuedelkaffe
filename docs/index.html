@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tüdelkaffe – eine Kamerafahrt durch 19 Welten (Demo-Shop)</title>
 <meta name="description" content="Fiktiver Demo-Shop: Kreativkisten, Getränkeboxen, Geschenke, Überraschungen und Workshops. Eine Kamerafahrt durch 19 Welten, inspiriert von Gemälden und Hard-Science-Fiction.">
-<link rel="stylesheet" href="css/stil.css?v=2026-11-26i">
+<link rel="stylesheet" href="css/stil.css?v=2026-12-04">
 <link rel="stylesheet" href="css/galerie.css?v=2026-11-26i">
 </head>
 <body class="galerie" data-stil="maritim">
@@ -22,6 +22,7 @@
           <li><a href="shop.html">Shop</a></li>
           <li><a href="workshops.html">Workshops</a></li>
           <li><a href="ueber-uns.html">Über uns</a></li>
+          <li><a href="anmelden.html" data-konto-link>Anmelden</a></li>
           <li><a class="korb-link" href="warenkorb.html">Warenkorb <span class="zaehler" data-korb-anzahl hidden>0</span></a></li>
         </ul>
       </nav>
@@ -71,7 +72,7 @@
       <h2>Warenkorb <span class="zaehler" data-korb-anzahl hidden>0</span></h2><p>Deine Auswahl</p>
     </a>
   </div>
-  <p class="start-fuss"><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a></p>
+  <p class="start-fuss"><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a> <button class="link-knopf einwilligung-oeffnen" type="button" data-einwilligung-oeffnen hidden>Datenschutz-Einstellungen</button></p>
 </section>
 
 <!-- Textkasten zum aktuellen Raum -->
@@ -106,7 +107,7 @@
   <p class="abspann-weiter" aria-live="polite" hidden><span></span><button class="link-knopf abspann-bleiben" type="button">Hier bleiben</button></p>
 </section>
 <p class="scroll-hinweis"><span aria-hidden="true"></span>Die Fahrt läuft. Scrollen hebt und senkt die Kamera, Produkte kannst du anklicken.</p>
-<p class="ecklinks"><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a></p>
+<p class="ecklinks"><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a> <button class="link-knopf einwilligung-oeffnen" type="button" data-einwilligung-oeffnen hidden>Datenschutz-Einstellungen</button></p>
 
 <!-- Scrollstrecke: Ihre Höhe setzt galerie.js -->
 <div class="strecke" aria-hidden="true"></div>
@@ -122,11 +123,16 @@
 
 <div class="vorhang" aria-hidden="true"></div>
 
+<script src="js/vendor/supabase-2.120.0.js"></script>
+<script src="js/supabase-config.js?v=2026-12-04"></script>
+<script src="js/supabase-client.js?v=2026-12-04"></script>
+<script src="js/tracking.js?v=2026-12-04"></script>
 <script src="js/landschaften.js?v=2026-11-26i"></script>
 <script src="js/elemente.js?v=2026-11-26i"></script>
 <script src="js/produkte.js?v=2026-11-26i"></script>
+<script src="js/datenbank.js?v=2026-12-04"></script>
 <script src="js/raeume.js?v=2026-11-26i"></script>
-<script src="js/shop.js?v=2026-11-26i"></script>
+<script src="js/shop.js?v=2026-12-04"></script>
 <script src="js/galerie.js?v=2026-11-26i"></script>
 </body>
 </html>

@@ -217,6 +217,8 @@ addEventListener('DOMContentLoaded', () => {
     const gebucht = lies(localStorage, GEBUCHT, {});
     korb.filter((x) => x.workshop).forEach((x) => { gebucht[x.workshop] = (gebucht[x.workshop] || 0) + x.menge; });
     schreib(localStorage, GEBUCHT, gebucht);
+    // Statistik (nur nach Einwilligung, siehe tracking.js): Summe nach Rabatt, ohne Versand, ohne Bestellnummer
+    if (window.tuedelTracking) window.tuedelTracking.ereignis('purchase', { value_cents: Math.round((s.zwischensumme - s.rabatt) * 100) });
 
     const lieferung = s.physisch
       ? (z.versand === 'abholung' ? `Abholbereit ab ${datum(werktag(1))} in der Werkstatt (fiktiv).` : `Voraussichtliche Lieferung: ${datum(werktag(s.va.tage[0]))} bis ${datum(werktag(s.va.tage[1]))}.`)

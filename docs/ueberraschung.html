@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Überraschungskisten – Tüdelkaffe (Demo-Shop)</title>
 <meta name="description" content="Du wählst Größe und Stimmung, den Inhalt verraten wir nicht. Auch die Landschaft hier ist jedes Mal eine andere.">
-<link rel="stylesheet" href="css/stil.css?v=2026-11-26i">
+<link rel="stylesheet" href="css/stil.css?v=2026-12-04">
 </head>
 <body data-stil="bunt">
 <div class="demo" role="note">Fiktiver Demo-Shop – keine echten Bestellungen.<span class="demo-lang"> Alle Produkte, Preise und Daten sind erfunden.</span></div>
@@ -15,6 +15,7 @@
     <nav aria-label="Hauptmenü">
       <ul>
         <li><a href="index.html">Galerie</a></li><li><a href="welten.html">Welten</a></li><li><a href="shop.html" aria-current="page">Shop</a></li><li><a href="workshops.html">Workshops</a></li><li><a href="ueber-uns.html">Über uns</a></li>
+        <li><a href="anmelden.html" data-konto-link>Anmelden</a></li>
         <li><a class="korb-link" href="warenkorb.html">Warenkorb <span class="zaehler" data-korb-anzahl hidden>0</span></a></li>
       </ul>
     </nav>
@@ -50,13 +51,18 @@
     <nav aria-label="Weitere Seiten">
       <a href="index.html">Zurück in die Galerie</a>
       <a href="impressum.html">Impressum</a>
-      <a href="datenschutz.html">Datenschutz</a>
+      <a href="datenschutz.html">Datenschutz</a> <button class="link-knopf einwilligung-oeffnen" type="button" data-einwilligung-oeffnen hidden>Datenschutz-Einstellungen</button>
     </nav>
   </div>
 </footer>
 
+<script src="js/vendor/supabase-2.120.0.js"></script>
+<script src="js/supabase-config.js?v=2026-12-04"></script>
+<script src="js/supabase-client.js?v=2026-12-04"></script>
+<script src="js/tracking.js?v=2026-12-04"></script>
 <script src="js/landschaften.js?v=2026-11-26i"></script>
 <script src="js/produkte.js?v=2026-11-26i"></script>
-<script src="js/shop.js?v=2026-11-26i"></script>
+<script src="js/datenbank.js?v=2026-12-04"></script>
+<script src="js/shop.js?v=2026-12-04"></script>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Datenschutzerklärung – Tüdelkaffe (Demo-Shop)</title>
 <meta name="description" content="Datenschutzerklärung von Tüdelkaffe (Platzhalter).">
-<link rel="stylesheet" href="css/stil.css?v=2026-11-26i">
+<link rel="stylesheet" href="css/stil.css?v=2026-12-04">
 </head>
 <body data-stil="minimal">
 <div class="demo" role="note">Fiktiver Demo-Shop – keine echten Bestellungen.<span class="demo-lang"> Alle Produkte, Preise und Daten sind erfunden.</span></div>
@@ -15,6 +15,7 @@
     <nav aria-label="Hauptmenü">
       <ul>
         <li><a href="index.html">Galerie</a></li><li><a href="welten.html">Welten</a></li><li><a href="shop.html">Shop</a></li><li><a href="workshops.html">Workshops</a></li><li><a href="ueber-uns.html">Über uns</a></li>
+        <li><a href="anmelden.html" data-konto-link>Anmelden</a></li>
         <li><a class="korb-link" href="warenkorb.html">Warenkorb <span class="zaehler" data-korb-anzahl hidden>0</span></a></li>
       </ul>
     </nav>
@@ -25,7 +26,17 @@
 
 <section class="abschnitt"><div class="innen">
   <h1 style="font-size:clamp(2.6rem,7vw,5rem)">Datenschutzerklärung</h1>
-  <p>Platzhalter: Die Datenschutzerklärung wird ergänzt. Diese Demo-Seite verschickt keine Daten an einen Server. Der Warenkorb liegt nur in deinem Browser. Was du an der Kasse eingibst, bleibt nur in diesem Tab gespeichert (sessionStorage) und wird nach der Bestellung gelöscht. Von abgeschlossenen Demo-Bestellungen merkt sich dein Browser nur Artikel und Beträge, keine Namen, Adressen oder E-Mails. Die Liste kannst du im Warenkorb löschen.</p>
+  <p>Platzhalter: Die Datenschutzerklärung wird ergänzt. Diese Demo-Seite verschickt nur dann Daten an einen Server, wenn du ein Konto anlegst oder im Banner der Statistik zustimmst (siehe unten). Der Warenkorb liegt nur in deinem Browser. Was du an der Kasse eingibst, bleibt nur in diesem Tab gespeichert (sessionStorage) und wird nach der Bestellung gelöscht. Von abgeschlossenen Demo-Bestellungen merkt sich dein Browser nur Artikel und Beträge, keine Namen, Adressen oder E-Mails. Die Liste kannst du im Warenkorb löschen.</p>
+
+  <h2 id="datenbank">Datenbank und Kundenkonto</h2>
+  <p>Produkte, Preise und Kundenkonten liegen in einer Datenbank bei Supabase (Platzhalter: Region und Auftragsverarbeitung werden hier ergänzt). Beim Laden der Seite fragt dein Browser dort die Produkte ab. Legst du ein Konto an, speichern wir deinen Vor- und Nachnamen, deine E-Mail-Adresse und, wenn du sie einträgst, deine Lieferadresse. Dein Passwort sieht der Shop nie, der Login-Dienst speichert es nur verschlüsselt (als Hashwert). Nach der Anmeldung merkt sich dein Browser die Anmeldung im lokalen Speicher, bis du dich abmeldest.</p>
+
+  <h2 id="statistik">Statistik (nur mit Einwilligung)</h2>
+  <p>Nur wenn du im Banner auf „Annehmen“ klickst, zählen wir diese sechs Ereignisse: Seite aufgerufen, Produkt angesehen, in den Warenkorb gelegt, aus dem Warenkorb entfernt, Warenkorb angesehen und Demo-Bestellung abgeschickt. Gespeichert werden dabei nur der Name des Ereignisses, der Zeitpunkt, der Pfad der Seite (ohne Zusätze), die Artikelnummer, ein Betrag und eine zufällige Sitzungsnummer, die nur in deinem Browser steht. Keine Namen, keine E-Mail-Adresse, keine IP-Adresse, keine Konto-ID, keine Eingaben. Die Daten sieht nur der Shop-Admin, nach 30 Tagen löscht die Datenbank sie selbst.</p>
+  <p>Vor deiner Entscheidung wird nichts gezählt. Gespeichert wird in deinem Browser nur die Entscheidung selbst („ja“ oder „nein“). Ändern oder widerrufen kannst du sie jederzeit über „Datenschutz-Einstellungen“ unten auf jeder Seite. Nach einem Widerruf wird nichts mehr gezählt und die Sitzungsnummer gelöscht.</p>
+  <p>Unabhängig davon verarbeitet der Datenbank-Dienst deine IP-Adresse für die Sicherheit, zum Beispiel um Anmeldeversuche zu begrenzen. In die Statistik kommt sie nicht.</p>
+  <p><button class="knopf leise" type="button" data-einwilligung-oeffnen hidden>Datenschutz-Einstellungen öffnen</button></p>
+
   <p><a class="knopf" href="index.html">Zurück in die Galerie</a></p>
 </div></section>
 </main>
@@ -39,13 +50,18 @@
     <nav aria-label="Weitere Seiten">
       <a href="index.html">Zurück in die Galerie</a>
       <a href="impressum.html">Impressum</a>
-      <a href="datenschutz.html">Datenschutz</a>
+      <a href="datenschutz.html">Datenschutz</a> <button class="link-knopf einwilligung-oeffnen" type="button" data-einwilligung-oeffnen hidden>Datenschutz-Einstellungen</button>
     </nav>
   </div>
 </footer>
 
+<script src="js/vendor/supabase-2.120.0.js"></script>
+<script src="js/supabase-config.js?v=2026-12-04"></script>
+<script src="js/supabase-client.js?v=2026-12-04"></script>
+<script src="js/tracking.js?v=2026-12-04"></script>
 <script src="js/landschaften.js?v=2026-11-26i"></script>
 <script src="js/produkte.js?v=2026-11-26i"></script>
-<script src="js/shop.js?v=2026-11-26i"></script>
+<script src="js/datenbank.js?v=2026-12-04"></script>
+<script src="js/shop.js?v=2026-12-04"></script>
 </body>
 </html>

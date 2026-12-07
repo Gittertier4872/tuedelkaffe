@@ -1,18 +1,20 @@
 # Datenmodell Tüdelkaffe
 
-> Bauplan der Datenbank für den fiktiven Demo-Shop Tüdelkaffe (Stand 01.12.2026, Tag 47).
+> Bauplan der Datenbank für den fiktiven Demo-Shop Tüdelkaffe (Stand 01.12.2026, Tag 47;
+> ergänzt um Login, Rollen und Tracking: Stand 04.12.2026, Tag 48 bis 50).
 > Alles ist erfunden: kein echtes Unternehmen, keine echten Kundendaten.
 > **Änderungen am Datenmodell kommen zuerst in diese Datei**, danach in die Datenbank.
 
-Login (Konten, Passwörter) und Tracking (Ereignisse der Statistik) kommen erst morgen bzw. Donnerstag dazu. Wo sie
-das Modell berühren, ist es hier schon vermerkt.
+Login (Konten, Passwörter) verwaltet Supabase Auth (`auth.users`), das Profil in `profiles` hängt daran. Die
+Ereignisse der Statistik stehen in `tracking_events` (Abschnitt 2.9), ohne Kundenbezug. Das SQL dazu liegt in
+`supabase/` (Abschnitt 10).
 
 **Quellen der Daten:** `docs/js/produkte.js` (Kategorien, Welten, Produkte, Workshop-Termine), `docs/js/kasse.js`
 (Kundendaten im Bestellablauf, Versand- und Zahlarten, Gutscheincodes), `docs/js/shop.js` (Versandregel).
 
 ---
 
-## 1. Überblick: acht Tabellen
+## 1. Überblick: neun Tabellen
 
 | Tabelle | Deutsch | Wofür | Primärschlüssel | Beispiel |
 |---|---|---|---|---|
@@ -24,6 +26,7 @@ das Modell berühren, ist es hier schon vermerkt.
 | `coupons` | Gutscheincodes | Rabattcodes an der Kasse | `code` | `TUEDEL10` |
 | `orders` | Bestellungen | eine Bestellung mit Versand, Zahlung und Summe | `id` (fortlaufend) | `1001` |
 | `order_items` | Bestellpositionen | was in einer Bestellung steckt (Produkt **oder** Workshop) | `id` (fortlaufend) | `1` |
+| `tracking_events` | Ereignisse der Statistik | was im Shop passiert, nur mit Einwilligung, ohne Kundenbezug | `id` (fortlaufend) | `1` |
 
 Schreibweise: Tabellen und Spalten klein, ohne Umlaute, Wörter mit Unterstrich (`price_cents`).
 Datentypen wie in PostgreSQL/Supabase: `text`, `integer`, `bigint`, `boolean`, `timestamptz`, `uuid`, `jsonb`.
@@ -96,7 +99,7 @@ Die Artikelnummer aus dem Code wird der Primärschlüssel: So passen Shop, Waren
 
 | Spalte | Datentyp | Regel | Beispiel |
 |---|---|---|---|
-| `id` | uuid | **Primärschlüssel**; dieselbe ID wie das Login-Konto (ab morgen) | `3f8c2b1e-7a4d-4c9e-9b2f-5d6e8a1c0f47` |
+| `id` | uuid | **Primärschlüssel** und **Fremdschlüssel** → `auth.users.id` (Login-Konto); wird mit dem Konto gelöscht | `3f8c2b1e-7a4d-4c9e-9b2f-5d6e8a1c0f47` |
 | `first_name` | text | Pflichtfeld | Lotte |
 | `last_name` | text | Pflichtfeld | Beispiel |
 | `street` | text | – (bei Abholung oder nur Workshops nicht nötig) | Hafenweg 3 |
@@ -106,7 +109,9 @@ Die Artikelnummer aus dem Code wird der Primärschlüssel: So passen Shop, Waren
 | `role` | text | Pflicht; erlaubte Werte: `kunde`, `admin`; Standard: `kunde` | `kunde` |
 | `created_at` | timestamptz | Standard: jetzt | 2026-12-01 10:00:00+01 |
 
-**Nicht hier:** E-Mail und Passwort. Beides verwaltet ab morgen der Login-Dienst (Passwort nur als Hashwert).
+**Nicht hier:** E-Mail und Passwort. Beides verwaltet der Login-Dienst Supabase Auth (Passwort nur als Hashwert).
+**Anlegen:** Bei der Registrierung legt die Datenbank das Profil selbst an (Vor- und Nachname aus dem Formular,
+Rolle `kunde`). **Rolle ändern:** nur im SQL Editor (`supabase/04_admin.sql`), nie über die Website.
 Kein Geburtsdatum, keine Telefonnummer: Der Shop braucht sie nicht (Datenminimierung, Art. 5 DSGVO).
 Straße und Hausnummer bleiben zusammen: Der Shop braucht sie nie getrennt („so fein wie nötig“).
 
@@ -162,6 +167,38 @@ Express 9,90 €; Abholen in der Werkstatt 0 €. Nur Workshops im Korb: kein Ve
 
 Den Preis übernimmt der Server aus `products` bzw. `workshops`, nicht aus dem Browser.
 
+### 2.9 `tracking_events` (Ereignisse der Statistik)
+
+Eine Zeile je Ereignis im Shop. Gezählt wird nur, wenn der Besucher im Banner „Annehmen“ gewählt hat.
+**Kein Kundenbezug:** keine Namen, keine E-Mail, keine IP-Adresse, keine Konto-ID, keine Eingaben, keine
+Bestellnummer. Die Sitzungsnummer ist eine Zufallszahl, die nur im Browser des Besuchers steht.
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | **Primärschlüssel**; fortlaufend, setzt die Datenbank | `1` |
+| `created_at` | timestamptz | Standard: jetzt; setzt die Datenbank | 2026-12-04 10:15:00+01 |
+| `session_id` | uuid | Pflicht; Zufallszahl (uuid v4), neu nach 30 Minuten ohne Aktivität | `7c1e…` |
+| `event_name` | text | Pflicht; erlaubte Werte: `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `purchase` | `add_to_cart` |
+| `path` | text | nur bei `page_view`, dort Pflicht; Pfad relativ zur Startseite, ohne `?…` und `#…`, höchstens 100 Zeichen | `kreativkisten.html` |
+| `product_id` | text | **Fremdschlüssel** → `products.id`; wird mit dem Produkt mitgelöscht | `k-leuchtturm` |
+| `workshop_id` | text | **Fremdschlüssel** → `workshops.id`; wird mit dem Termin mitgelöscht | `w10` |
+| `value_cents` | integer | außer bei `page_view` Pflicht; 0 bis 1.000.000 Cent | `3890` |
+
+**Regeln über mehrere Spalten:**
+- `view_item`: genau ein Produkt (`product_id`), kein Workshop. Die Detailansicht gibt es nur für Produkte.
+- `add_to_cart`, `remove_from_cart`: genau eins von `product_id` und `workshop_id`, wie in `order_items`.
+- `page_view`, `view_cart`, `purchase`: weder Produkt noch Workshop.
+- `value_cents`: bei `view_item` der Preis, bei `add_to_cart`/`remove_from_cart` Preis × Menge der Änderung,
+  bei `view_cart` der Warenwert im Korb, bei `purchase` die Summe der Positionen nach Rabatt, **ohne Versand**.
+
+**Rechte:** Eintragen darf jeder (auch ohne Login), aber nur die fünf Spalten oben ohne `id` und `created_at`.
+Ein angemeldeter Admin darf nicht eintragen, er soll die Statistik nicht verfälschen. Lesen und Löschen nur der Admin.
+**Löschen nach 30 Tagen:** Die Datenbank löscht ältere Zeilen jede Stunde selbst (Cron-Auftrag
+`tracking-events-30-tage`).
+
+Warum zwei Spalten statt einer „Artikelnummer“? Im Warenkorb liegen Produkte **und** Workshops. Mit zwei
+Fremdschlüsseln prüft die Datenbank, dass es die Nummer wirklich gibt, genau wie in `order_items`.
+
 ---
 
 ## 3. Schlüssel und Beziehungen
@@ -176,6 +213,9 @@ Den Preis übernimmt der Server aus `products` bzw. `workshops`, nicht aus dem B
 | Bestellung | Positionen | 1 : n | `order_items.order_id` | **Kaskade**: Positionen werden mitgelöscht |
 | Produkt | Positionen | 1 : n | `order_items.product_id` | verhindert |
 | Workshop | Positionen | 1 : n | `order_items.workshop_id` | verhindert |
+| Login-Konto | Kundenprofil | 1 : 1 | `profiles.id` → `auth.users.id` | **Kaskade**: Profil wird mitgelöscht (außer es hat Bestellungen) |
+| Produkt | Ereignisse | 1 : n (optional) | `tracking_events.product_id` | **Kaskade**: Ereignisse werden mitgelöscht |
+| Workshop | Ereignisse | 1 : n (optional) | `tracking_events.workshop_id` | **Kaskade**: Ereignisse werden mitgelöscht |
 
 **n : m aufgelöst:** Bestellungen und Produkte stehen n : m zueinander (eine Bestellung, viele Produkte; ein Produkt,
 viele Bestellungen). Ebenso Bestellungen und Workshops. Die Zwischentabelle `order_items` macht daraus je zwei
@@ -204,6 +244,8 @@ erDiagram
     orders ||--|{ order_items : "besteht aus"
     products |o--o{ order_items : "steckt in"
     workshops |o--o{ order_items : "wird gebucht in"
+    products |o--o{ tracking_events : "wird gezählt in"
+    workshops |o--o{ tracking_events : "wird gezählt in"
 
     categories {
         text id PK "kreativ"
@@ -280,7 +322,20 @@ erDiagram
         integer quantity "1 bis 10"
         integer unit_price_cents
     }
+    tracking_events {
+        bigint id PK
+        timestamptz created_at
+        uuid session_id "Zufallszahl"
+        text event_name "6 Ereignisse"
+        text path "nur page_view"
+        text product_id FK "oder leer"
+        text workshop_id FK "oder leer"
+        integer value_cents
+    }
 ```
+
+`profiles.id` zeigt zusätzlich auf das Login-Konto in `auth.users` (1 : 1). Diese Tabelle gehört Supabase und steht
+deshalb nicht im Diagramm.
 
 ### Jede Linie in beide Richtungen gelesen
 
@@ -294,6 +349,8 @@ erDiagram
 | `orders ||--|{ order_items` | Eine Bestellung besteht aus einer oder vielen Positionen. | Jede Position gehört zu genau einer Bestellung. |
 | `products |o--o{ order_items` | Ein Produkt steckt in keiner oder vielen Positionen. | Eine Position nennt kein oder ein Produkt. |
 | `workshops |o--o{ order_items` | Ein Workshop wird in keiner oder vielen Positionen gebucht. | Eine Position nennt keinen oder einen Workshop. |
+| `products |o--o{ tracking_events` | Ein Produkt wird in keinem oder vielen Ereignissen gezählt. | Ein Ereignis nennt kein oder ein Produkt. |
+| `workshops |o--o{ tracking_events` | Ein Workshop wird in keinem oder vielen Ereignissen gezählt. | Ein Ereignis nennt keinen oder einen Workshop. |
 
 Die letzten beiden Zeilen gehören zusammen: Jede Position nennt **genau eins** von beiden, ein Produkt oder einen
 Workshop. Das zeigt das Diagramm nicht, dafür sorgt die Regel in `order_items`.
@@ -336,19 +393,26 @@ Workshop. Das zeigt das Diagramm nicht, dafür sorgt die Regel in `order_items`.
 
 ---
 
-## 6. Rollen-Matrix (Vorschlag, wird morgen mit Login eingerichtet)
+## 6. Rollen-Matrix (eingerichtet am 04.12.2026 mit Row Level Security)
 
 | Tabelle | Besucher ohne Login | Kunde | Admin |
 |---|---|---|---|
 | `categories`, `worlds` | lesen | lesen | lesen, anlegen, ändern |
 | `products` | aktive lesen | aktive lesen | alle lesen, anlegen, ändern |
-| `workshops` | aktive lesen (mit freien Plätzen) | aktive lesen | alle lesen, anlegen, ändern |
+| `workshops` | aktive lesen | aktive lesen | alle lesen, anlegen, ändern |
 | `profiles` | – | eigenes lesen und ändern, ohne Rolle | alle lesen |
 | `coupons` | – (Code wird an der Kasse geprüft) | – | alle lesen, anlegen, ändern |
-| `orders` | – | eigene lesen und anlegen | alle lesen, Status ändern |
-| `order_items` | – | eigene lesen, mit der Bestellung anlegen | alle lesen |
+| `orders` | – | eigene lesen | alle lesen, Status ändern |
+| `order_items` | – | eigene lesen | alle lesen |
+| `tracking_events` | eintragen | eintragen | lesen, löschen (eintragen nicht) |
 
-Der Schlüssel zur Datenbank steht später öffentlich im Code der Seite: Schützen können nur diese Regeln in der Datenbank.
+Der Schlüssel zur Datenbank (Publishable Key) steht öffentlich im Code der Seite: Schützen können nur diese Regeln
+in der Datenbank. Jede Tabelle hat Row Level Security an; was nicht ausdrücklich erlaubt ist, ist verboten.
+
+**Noch offen (Bonus Tag 48, Bestellen in der Datenbank):** Kunden legen Bestellungen noch nicht selbst an, die Kasse
+speichert weiter nur im Browser. Kommt das dazu, dann über eine Funktion in der Datenbank, die Preise, Versand und
+Rabatt selbst aus `products`, `workshops` und `coupons` holt. Ein direktes Eintragen aus dem Browser würde jeden Preis
+annehmen. Freie Workshop-Plätze werden dann ebenfalls in der Datenbank berechnet (Abschnitt 2.4).
 
 ---
 
@@ -380,10 +444,11 @@ Produkte und Workshops kommen vollständig aus `produkte.js` (gleiche Artikelnum
 | Was | Wo es bleibt |
 |---|---|
 | Warenkorb | im Browser, bis bestellt wird |
-| Passwörter, E-Mail-Adressen | beim Login-Dienst (ab morgen), Passwort nur als Hashwert |
+| Passwörter, E-Mail-Adressen | beim Login-Dienst (Supabase Auth, `auth.users`), Passwort nur als Hashwert |
 | Zahlungsdaten | nirgends: Im Demo-Shop wird nicht bezahlt |
 | Gestaltung (Weltfarben, Produktsymbol, gezeichnete Kulisse, Kamerafahrten) | im Code, das sind keine Shopdaten |
-| Einwilligung im Banner, Ereignisse der Statistik | ab Donnerstag; Ereignisse bekommen eine eigene Tabelle **ohne** Kundenbezug |
+| Einwilligung im Banner | nur im Browser des Besuchers (`localStorage` `tuedelkaffe-einwilligung` = `ja`/`nein`, ohne Kennung) |
+| Ereignisse der Statistik | in `tracking_events` **ohne** Kundenbezug (Abschnitt 2.9) |
 
 ---
 
@@ -405,3 +470,28 @@ Produkte und Workshops kommen vollständig aus `produkte.js` (gleiche Artikelnum
    erfasst werden?
 8. **Gast-Bestellung:** Heute bestellt man ohne Konto. Mit Login braucht jede Bestellung einen Kunden. Soll es weiter
    Bestellungen ohne Konto geben?
+
+---
+
+## 10. Umsetzung in Supabase (Stand 04.12.2026)
+
+Das SQL liegt in `supabase/` und wird im **SQL Editor** in dieser Reihenfolge ausgeführt. Jede Datei darf mehrfach
+laufen.
+
+| Datei | Inhalt |
+|---|---|
+| `01_schema.sql` | die acht Tabellen aus Abschnitt 2.1 bis 2.8, Prüfregeln, Row Level Security nach Abschnitt 6, Profil bei der Registrierung |
+| `02_seed.sql` | Beispieldaten aus `docs/js/produkte.js`: 4 Kategorien, 19 Welten, 61 Produkte, 24 Workshop-Termine, 2 Gutscheincodes |
+| `03_tracking.sql` | `tracking_events` (Abschnitt 2.9), Rechte, Löschen nach 30 Tagen, Funktion `tracking_statistik()` |
+| `04_admin.sql` | macht ein registriertes Konto zum Admin; die Adresse nur im SQL Editor eintragen |
+| `05_statistik_leeren.sql` | löscht alle Ereignisse in `tracking_events`, z. B. Testklicks vor dem Veröffentlichen (nicht rückgängig zu machen) |
+
+**Funktionen in der Datenbank:**
+- `private.is_admin()`: Ist die angemeldete Person Admin? Grundlage aller Admin-Regeln.
+- `private.handle_new_user()`: legt bei der Registrierung das Profil an (Trigger auf `auth.users`).
+- `public.tracking_statistik()`: zählt für den Tab „Statistik“ und gibt nur Summen zurück. Alle außer dem Admin
+  bekommen Fehler 42501.
+
+**Website und Datenbank:** Die Produkte stehen weiter auch in `docs/js/produkte.js` (Bilder, Inhalte, Gestaltung
+und Vorlage, falls die Datenbank nicht antwortet). Name, Kurztext, Preis und „im Shop“ (`active`) kommen aus der
+Datenbank. Wer Produkte ändert, ändert beides, damit sie zusammenpassen.

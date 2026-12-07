@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verwaltung – Tüdelkaffe (Demo-Shop)</title>
+<meta name="description" content="Verwaltung des Demo-Shops Tüdelkaffe, nur für Admins.">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="css/stil.css?v=2026-12-04">
+</head>
+<body data-stil="maritim">
+<div class="demo" role="note">Fiktiver Demo-Shop – keine echten Bestellungen.<span class="demo-lang"> Alle Produkte, Preise und Daten sind erfunden.</span></div>
+<header class="leiste">
+  <div class="innen">
+    <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 16h28l-3 18H9z" fill="#C9A26B"/><path d="M6 16l5-6h18l5 6z" fill="#E0C089"/><path d="M15 9c0-3 3-4 3-6M21 9c0-3 3-4 3-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> <span class="logo-text">Tüdelkaffe</span></a>
+    <nav aria-label="Hauptmenü">
+      <ul>
+        <li><a href="index.html">Galerie</a></li><li><a href="welten.html">Welten</a></li><li><a href="shop.html">Shop</a></li><li><a href="workshops.html">Workshops</a></li><li><a href="ueber-uns.html">Über uns</a></li>
+        <li><a href="anmelden.html" data-konto-link>Anmelden</a></li>
+        <li><a class="korb-link" href="warenkorb.html">Warenkorb <span class="zaehler" data-korb-anzahl hidden>0</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="kopfbild" data-landschaft="winter" aria-labelledby="titel">
+  <div class="kopf-ebenen" aria-hidden="true"></div>
+  
+  <div class="kopf-text"><div class="innen">
+    
+    <h1 id="titel">Verwaltung</h1>
+    <p>Produkte, Kunden und Statistik. Nur für Admins.</p>
+  </div></div>
+</section>
+<!-- Verwaltung (js/admin.js), nur für die Rolle admin. Nicht im Menü, noindex. Versteckt ist nicht geschützt: Die Daten schützen die Rechte (RLS) in der Datenbank. -->
+<section class="abschnitt" aria-label="Verwaltung">
+  <div class="innen konto verwaltung" data-admin-seite>
+    <noscript><p class="konto-hinweis">Die Verwaltung braucht JavaScript. Bitte aktiviere es in deinem Browser.</p></noscript>
+    <p class="konto-hinweis" data-db-fehlt hidden>Die Datenbank ist gerade nicht erreichbar. Versuch es bitte später noch einmal.</p>
+    <p data-laden hidden>Wird geladen …</p>
+    <div class="konto-karte" data-kein-zugriff hidden>
+      <p><strong>Kein Zugriff.</strong> Diese Seite ist nur für Admins.</p>
+      <p data-abgemeldet hidden><a class="knopf" href="anmelden.html">Zur Anmeldung</a></p>
+    </div>
+
+    <div data-admin-bereich hidden>
+      <div class="tabs" role="tablist" aria-label="Bereiche der Verwaltung">
+        <button class="tab" type="button" role="tab" id="tab-produkte" aria-controls="panel-produkte" aria-selected="true">Produkte</button>
+        <button class="tab" type="button" role="tab" id="tab-kunden" aria-controls="panel-kunden" aria-selected="false" tabindex="-1">Kunden</button>
+        <button class="tab" type="button" role="tab" id="tab-statistik" aria-controls="panel-statistik" aria-selected="false" tabindex="-1">Statistik</button>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-produkte" aria-labelledby="tab-produkte" tabindex="0">
+        <h2>Produkte</h2>
+        <p>Preis in Euro und ob das Produkt im Shop erscheint. Jede Zeile wird einzeln gespeichert.</p>
+        <p class="formular-meldung" role="status" data-admin-meldung hidden></p>
+        <div class="tabelle-rahmen">
+          <table class="tabelle">
+            <thead><tr><th scope="col">Produkt</th><th scope="col">Preis in Euro</th><th scope="col">Im Shop</th><th scope="col"><span class="sr">Aktion</span></th></tr></thead>
+            <tbody data-admin-produkte></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-kunden" aria-labelledby="tab-kunden" tabindex="0" hidden>
+        <h2>Kunden</h2>
+        <div class="tabelle-rahmen">
+          <table class="tabelle">
+            <thead><tr><th scope="col">Name</th><th scope="col">Ort</th><th scope="col">Rolle</th></tr></thead>
+            <tbody data-admin-kunden></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" role="tabpanel" id="panel-statistik" aria-labelledby="tab-statistik" tabindex="0" hidden>
+        <h2>Statistik</h2>
+        <p>Gezählt werden nur Besuche mit Einwilligung im Banner, ohne Namen und ohne Adresse. Nach 30 Tagen löscht die Datenbank die Daten. Der Admin selbst wird nicht gezählt.</p>
+        <p class="konto-hinweis" role="status" data-statistik-meldung hidden></p>
+        <div data-statistik-inhalt hidden>
+          <p class="statistik-zeitraum" data-statistik-zeitraum></p>
+
+          <h3>Kennzahlen</h3>
+          <ul class="statistik-kacheln" data-statistik-kacheln></ul>
+
+          <h3>Trichter</h3>
+          <p>Jede Stufe zählt nur Sitzungen, die auch alle Stufen davor erreicht haben. Der Anteil bezieht sich auf alle Sitzungen.</p>
+          <ol class="trichter" data-statistik-trichter></ol>
+
+          <h3>Je Produkt</h3>
+          <div class="tabelle-rahmen">
+            <table class="tabelle">
+              <caption class="sr">Produktansichten und In den Warenkorb je Produkt</caption>
+              <thead><tr><th scope="col">Produkt</th><th scope="col">Angesehen</th><th scope="col">In den Warenkorb</th></tr></thead>
+              <tbody data-statistik-produkte></tbody>
+            </table>
+          </div>
+
+          <h3>Je Workshop</h3>
+          <div class="tabelle-rahmen">
+            <table class="tabelle">
+              <caption class="sr">In den Warenkorb je Workshop-Termin</caption>
+              <thead><tr><th scope="col">Workshop</th><th scope="col">Termin</th><th scope="col">In den Warenkorb</th></tr></thead>
+              <tbody data-statistik-workshops></tbody>
+            </table>
+          </div>
+        </div>
+        <p><button class="knopf leise" type="button" data-statistik-neu>Neu laden</button></p>
+      </div>
+
+      <p><button class="knopf leise" type="button" data-abmelden>Abmelden</button></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="fuss">
+  <div class="innen">
+    <div>
+      <p><strong>Tüdelkaffe</strong> – Kreativkisten mit Kaffee und Tee.</p>
+      <p class="klein" style="color:#CFC4AE">Ein erfundenes Unternehmen aus einem Weiterbildungsprojekt. © 2026 (fiktiv)</p>
+    </div>
+    <nav aria-label="Weitere Seiten">
+      <a href="index.html">Zurück in die Galerie</a>
+      <a href="impressum.html">Impressum</a>
+      <a href="datenschutz.html">Datenschutz</a> <button class="link-knopf einwilligung-oeffnen" type="button" data-einwilligung-oeffnen hidden>Datenschutz-Einstellungen</button>
+    </nav>
+  </div>
+</footer>
+
+<script src="js/vendor/supabase-2.120.0.js"></script>
+<script src="js/supabase-config.js?v=2026-12-04"></script>
+<script src="js/supabase-client.js?v=2026-12-04"></script>
+<script src="js/tracking.js?v=2026-12-04"></script>
+<script src="js/landschaften.js?v=2026-11-26i"></script>
+<script src="js/produkte.js?v=2026-11-26i"></script>
+<script src="js/datenbank.js?v=2026-12-04"></script>
+<script src="js/shop.js?v=2026-12-04"></script>
+<script src="js/admin.js?v=2026-12-04"></script>
+</body>
+</html>
