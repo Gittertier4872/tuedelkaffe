@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anmelden – Tüdelkaffe (Demo-Shop)</title>
+<meta name="description" content="Bei Tüdelkaffe anmelden (Demo-Shop).">
+<link rel="stylesheet" href="css/stil.css?v=2026-12-04">
+</head>
+<body data-stil="maritim">
+<div class="demo" role="note">Fiktiver Demo-Shop – keine echten Bestellungen.<span class="demo-lang"> Alle Produkte, Preise und Daten sind erfunden.</span></div>
+<header class="leiste">
+  <div class="innen">
+    <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 16h28l-3 18H9z" fill="#C9A26B"/><path d="M6 16l5-6h18l5 6z" fill="#E0C089"/><path d="M15 9c0-3 3-4 3-6M21 9c0-3 3-4 3-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> <span class="logo-text">Tüdelkaffe</span></a>
+    <nav aria-label="Hauptmenü">
+      <ul>
+        <li><a href="index.html">Galerie</a></li><li><a href="welten.html">Welten</a></li><li><a href="shop.html">Shop</a></li><li><a href="workshops.html">Workshops</a></li><li><a href="ueber-uns.html">Über uns</a></li>
+        <li><a href="anmelden.html" data-konto-link aria-current="page">Anmelden</a></li>
+        <li><a class="korb-link" href="warenkorb.html">Warenkorb <span class="zaehler" data-korb-anzahl hidden>0</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="kopfbild" data-landschaft="kueste" aria-labelledby="titel">
+  <div class="kopf-ebenen" aria-hidden="true"></div>
+  
+  <div class="kopf-text"><div class="innen">
+    
+    <h1 id="titel">Anmelden</h1>
+    <p>Schön, dass du wieder da bist.</p>
+  </div></div>
+</section>
+<section class="abschnitt" aria-label="Anmeldung">
+  <div class="innen konto" data-login-seite>
+    <noscript><p class="konto-hinweis">Die Anmeldung braucht JavaScript. Bitte aktiviere es in deinem Browser.</p></noscript>
+    <p class="konto-hinweis" data-db-fehlt hidden>Die Datenbank ist gerade nicht erreichbar. Versuch es bitte später noch einmal.</p>
+    <p class="konto-hinweis" data-schon-angemeldet hidden>Du bist schon angemeldet. <a href="konto.html">Zu deinem Konto</a></p>
+    <form class="konto-karte" data-login-form novalidate>
+      <label class="feld">E-Mail-Adresse <input type="email" name="email" autocomplete="email" required></label>
+      <label class="feld">Passwort <input type="password" name="password" autocomplete="current-password" required></label>
+      <p class="formular-meldung" role="status" data-formular-meldung hidden></p>
+      <p><button class="knopf" type="submit">Anmelden</button></p>
+      <p class="klein">Noch kein Konto? <a href="registrieren.html">Registrieren</a></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="fuss">
+  <div class="innen">
+    <div>
+      <p><strong>Tüdelkaffe</strong> – Kreativkisten mit Kaffee und Tee.</p>
+      <p class="klein" style="color:#CFC4AE">Ein erfundenes Unternehmen aus einem Weiterbildungsprojekt. © 2026 (fiktiv)</p>
+    </div>
+    <nav aria-label="Weitere Seiten">
+      <a href="index.html">Zurück in die Galerie</a>
+      <a href="impressum.html">Impressum</a>
+      <a href="datenschutz.html">Datenschutz</a> <button class="link-knopf einwilligung-oeffnen" type="button" data-einwilligung-oeffnen hidden>Datenschutz-Einstellungen</button>
+    </nav>
+  </div>
+</footer>
+
+<script src="js/vendor/supabase-2.120.0.js"></script>
+<script src="js/supabase-config.js?v=2026-12-04"></script>
+<script src="js/supabase-client.js?v=2026-12-04"></script>
+<script src="js/tracking.js?v=2026-12-04"></script>
+<script src="js/landschaften.js?v=2026-11-26i"></script>
+<script src="js/produkte.js?v=2026-11-26i"></script>
+<script src="js/datenbank.js?v=2026-12-04"></script>
+<script src="js/shop.js?v=2026-12-04"></script>
+<script src="js/konto.js?v=2026-12-04"></script>
+</body>
+</html>

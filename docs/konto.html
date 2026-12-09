@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mein Konto – Tüdelkaffe (Demo-Shop)</title>
+<meta name="description" content="Dein Kundenkonto bei Tüdelkaffe (Demo-Shop).">
+<link rel="stylesheet" href="css/stil.css?v=2026-12-04">
+</head>
+<body data-stil="maritim">
+<div class="demo" role="note">Fiktiver Demo-Shop – keine echten Bestellungen.<span class="demo-lang"> Alle Produkte, Preise und Daten sind erfunden.</span></div>
+<header class="leiste">
+  <div class="innen">
+    <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 16h28l-3 18H9z" fill="#C9A26B"/><path d="M6 16l5-6h18l5 6z" fill="#E0C089"/><path d="M15 9c0-3 3-4 3-6M21 9c0-3 3-4 3-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> <span class="logo-text">Tüdelkaffe</span></a>
+    <nav aria-label="Hauptmenü">
+      <ul>
+        <li><a href="index.html">Galerie</a></li><li><a href="welten.html">Welten</a></li><li><a href="shop.html">Shop</a></li><li><a href="workshops.html">Workshops</a></li><li><a href="ueber-uns.html">Über uns</a></li>
+        <li><a href="anmelden.html" data-konto-link aria-current="page">Anmelden</a></li>
+        <li><a class="korb-link" href="warenkorb.html">Warenkorb <span class="zaehler" data-korb-anzahl hidden>0</span></a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main>
+<section class="kopfbild" data-landschaft="herbstwald" aria-labelledby="titel">
+  <div class="kopf-ebenen" aria-hidden="true"></div>
+  
+  <div class="kopf-text"><div class="innen">
+    
+    <h1 id="titel">Mein Konto</h1>
+    <p>Dein Name und deine Lieferadresse.</p>
+  </div></div>
+</section>
+<section class="abschnitt" aria-label="Kontodaten">
+  <div class="innen konto" data-konto-seite>
+    <noscript><p class="konto-hinweis">Dein Konto braucht JavaScript. Bitte aktiviere es in deinem Browser.</p></noscript>
+    <p class="konto-hinweis" data-db-fehlt hidden>Die Datenbank ist gerade nicht erreichbar. Versuch es bitte später noch einmal.</p>
+    <p data-laden hidden>Wird geladen …</p>
+    <div class="konto-karte" data-abgemeldet hidden>
+      <p>Du bist nicht angemeldet.</p>
+      <p><a class="knopf" href="anmelden.html">Anmelden</a> <a class="knopf leise" href="registrieren.html">Registrieren</a></p>
+    </div>
+    <div data-angemeldet hidden>
+      <div class="konto-karte">
+        <h2>Hallo <span data-feld="name"></span></h2>
+        <p>Angemeldet als <strong data-feld="email"></strong></p>
+        <p data-admin-link hidden><a class="knopf" href="admin.html">Zur Verwaltung</a></p>
+      </div>
+      <form class="konto-karte" data-profil-form novalidate>
+        <h2>Name und Lieferadresse</h2>
+        <label class="feld">Vorname <input type="text" name="first_name" autocomplete="given-name" maxlength="100" required></label>
+        <label class="feld">Nachname <input type="text" name="last_name" autocomplete="family-name" maxlength="100" required></label>
+        <label class="feld">Straße und Hausnummer <input type="text" name="street" autocomplete="street-address" maxlength="200"></label>
+        <label class="feld">Land <select name="country" autocomplete="country"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
+        <label class="feld">Postleitzahl <input type="text" name="postal_code" autocomplete="postal-code" inputmode="numeric" maxlength="5"></label>
+        <label class="feld">Ort <input type="text" name="city" autocomplete="address-level2" maxlength="100"></label>
+        <p class="formular-meldung" role="status" data-formular-meldung hidden></p>
+        <p><button class="knopf" type="submit">Speichern</button></p>
+      </form>
+      <p><button class="knopf leise" type="button" data-abmelden>Abmelden</button></p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="fuss">
+  <div class="innen">
+    <div>
+      <p><strong>Tüdelkaffe</strong> – Kreativkisten mit Kaffee und Tee.</p>
+      <p class="klein" style="color:#CFC4AE">Ein erfundenes Unternehmen aus einem Weiterbildungsprojekt. © 2026 (fiktiv)</p>
+    </div>
+    <nav aria-label="Weitere Seiten">
+      <a href="index.html">Zurück in die Galerie</a>
+      <a href="impressum.html">Impressum</a>
+      <a href="datenschutz.html">Datenschutz</a> <button class="link-knopf einwilligung-oeffnen" type="button" data-einwilligung-oeffnen hidden>Datenschutz-Einstellungen</button>
+    </nav>
+  </div>
+</footer>
+
+<script src="js/vendor/supabase-2.120.0.js"></script>
+<script src="js/supabase-config.js?v=2026-12-04"></script>
+<script src="js/supabase-client.js?v=2026-12-04"></script>
+<script src="js/tracking.js?v=2026-12-04"></script>
+<script src="js/landschaften.js?v=2026-11-26i"></script>
+<script src="js/produkte.js?v=2026-11-26i"></script>
+<script src="js/datenbank.js?v=2026-12-04"></script>
+<script src="js/shop.js?v=2026-12-04"></script>
+<script src="js/konto.js?v=2026-12-04"></script>
+</body>
+</html>

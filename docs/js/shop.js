@@ -35,6 +35,22 @@
     if (vorhanden) vorhanden.menge += 1; else korb.push({ ...eintrag, menge: 1 });
     korbSpeichern(korb);
     meldung(`${eintrag.name} liegt im Warenkorb.`);
+    zaehlen('add_to_cart', eintrag, 1);
+  }
+
+  /* ---------- Statistik (nur nach Einwilligung, siehe tracking.js) ---------- */
+  const cent = (euro) => Math.round(euro * 100);
+  // Produkt oder Workshop zu einem Eintrag im Warenkorb. Gutscheine haben die
+  // Variante in der id ("g-gutschein-50"), gezählt wird das Produkt.
+  function artikel(x) {
+    if (x.workshop) return { workshop_id: x.workshop };
+    if (x.produkt) return { product_id: x.produkt };
+    if (T.PRODUKTE.some((p) => p.id === x.id)) return { product_id: x.id };
+    return { product_id: String(x.id).replace(/-\d+$/, '') };
+  }
+  function zaehlen(name, x, menge) {
+    if (!window.tuedelTracking) return;
+    window.tuedelTracking.ereignis(name, { ...artikel(x), value_cents: cent(x.preis * menge) });
   }
   function zaehlerAktualisieren() {
     const anzahl = korbLaden().reduce((s, x) => s + x.menge, 0);
@@ -204,11 +220,12 @@
     if (sel) sel.addEventListener('change', () => { dlg.querySelector('[data-details-preis]').textContent = T.euro(+sel.value); });
     dlg.querySelector('[data-schliessen]').addEventListener('click', () => dlg.close());
     dlg.querySelector('[data-details-korb]').addEventListener('click', () => {
-      if (sel) inDenKorb({ id: p.id + '-' + sel.value, name: `${p.name} ${sel.value} €`, preis: +sel.value, digital: false });
+      if (sel) inDenKorb({ id: p.id + '-' + sel.value, produkt: p.id, name: `${p.name} ${sel.value} €`, preis: +sel.value, digital: false });
       else inDenKorb({ id: p.id, name: p.name, preis: p.preis, digital: false });
       dlg.close();
     });
     dlg.showModal();
+    if (window.tuedelTracking) window.tuedelTracking.ereignis('view_item', { product_id: p.id, value_cents: cent(p.preis) });
   }
 
   /* ---------- Workshops mit Kalender ---------- */
@@ -333,14 +350,16 @@
       if (!b) return;
       let korb = korbLaden();
       const finde = (id) => korb.find((x) => x.id === id);
-      if (b.dataset.plus) { const x = finde(b.dataset.plus); if (x.max && x.menge >= x.max) { meldung('Mehr Plätze sind für diesen Termin nicht frei.'); return; } x.menge++; }
-      else if (b.dataset.minus) { const x = finde(b.dataset.minus); x.menge--; if (x.menge <= 0) korb = korb.filter((y) => y !== x); }
-      else if (b.dataset.entfernen) korb = korb.filter((x) => x.id !== b.dataset.entfernen);
+      if (b.dataset.plus) { const x = finde(b.dataset.plus); if (x.max && x.menge >= x.max) { meldung('Mehr Plätze sind für diesen Termin nicht frei.'); return; } x.menge++; zaehlen('add_to_cart', x, 1); }
+      else if (b.dataset.minus) { const x = finde(b.dataset.minus); x.menge--; zaehlen('remove_from_cart', x, 1); if (x.menge <= 0) korb = korb.filter((y) => y !== x); }
+      else if (b.dataset.entfernen) { const x = finde(b.dataset.entfernen); if (x) zaehlen('remove_from_cart', x, x.menge); korb = korb.filter((y) => y.id !== b.dataset.entfernen); }
       else return;
       korbSpeichern(korb);
       zeichnen();
     });
     zeichnen();
+    // Warenkorb angesehen, mit dem Warenwert im Korb (ohne Versand)
+    if (window.tuedelTracking) window.tuedelTracking.ereignis('view_cart', { value_cents: cent(korbLaden().reduce((s, x) => s + x.preis * x.menge, 0)) });
   }
 
   /* ---------- Kontaktformular (Demo) ---------- */
@@ -404,15 +423,18 @@
 
   /* ---------- Start ---------- */
   seitenkopf();
-  kategorieKacheln();
-  produktGitter();
-  weltenSeite();
-  workshops();
   warenkorbSeite();
   kontakt();
-  bildnachweise();
   steckbriefe();
   zaehlerAktualisieren();
+  // Alles mit Produkten erst, wenn die Datenbank geantwortet hat (datenbank.js)
+  (T.daten || Promise.resolve()).then(() => {
+    kategorieKacheln();
+    produktGitter();
+    weltenSeite();
+    workshops();
+    bildnachweise();
+  });
 
   window.Tuedel.details = detailsOeffnen;
   window.Tuedel.korb = { hinzufuegen: inDenKorb, laden: korbLaden, speichern: korbSpeichern, zaehler: zaehlerAktualisieren, VERSAND, VERSANDFREI_AB, MONATE, meldung };
