@@ -1,0 +1,162 @@
+/* Chatfenster Tüdelkaffe. Farben anpassen: nur die Werte bei --tdk-* ändern. */
+/* Am Fenster selbst festgelegt (nicht :root), damit der Stil der Seite (body[data-stil]) greift. */
+.tdk-chat-knopf,
+.tdk-chat-fenster {
+  --tdk-farbe: var(--akzent, #6b4226); /* Akzentfarbe des Shop-Stils (stil.css), sonst Kaffeebraun */
+  --tdk-hell: #f7f1ea;
+  --tdk-text: #2a2a2a;
+  --tdk-rand: #d9cbbb;
+}
+
+.tdk-chat-knopf {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 900; /* über Kopfleiste und Hinweisen, unter dem Cookie-Banner (1000) */
+  padding: 12px 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--tdk-farbe);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.tdk-chat-fenster {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 900;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(600px, calc(100vh - 24px)); /* auf kleinen Handys bleibt Senden sichtbar */
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: var(--tdk-text);
+  border: 1px solid var(--tdk-rand);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  font: 15px/1.4 system-ui, sans-serif;
+  overflow: hidden;
+}
+.tdk-chat-fenster[hidden],
+.tdk-chat-knopf[hidden] { display: none; }
+
+/* Solange das Cookie-Banner offen ist, tritt der Chat zur Seite:
+   Er verdeckt das Banner nie, und die Entscheidung kommt zuerst. */
+body.einwilligung-offen .tdk-chat-knopf,
+body.einwilligung-offen .tdk-chat-fenster { display: none; }
+
+.tdk-chat-kopf {
+  position: relative;
+  padding: 10px 40px 10px 14px;
+  background: var(--tdk-farbe);
+  color: #fff;
+}
+.tdk-chat-titel { font-weight: 600; }
+.tdk-chat-untertitel { font-size: 12px; opacity: 0.9; }
+.tdk-chat-schliessen {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.tdk-chat-hinweis {
+  padding: 8px 12px;
+  background: #fff4d6;
+  font-size: 12px;
+  border-bottom: 1px solid var(--tdk-rand);
+}
+.tdk-chat-hinweis p { margin: 2px 0; }
+
+.tdk-chat-nachrichten {
+  flex: 1 1 auto;
+  min-height: 100px;
+  overflow-y: auto;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--tdk-hell);
+}
+.tdk-chat-bot,
+.tdk-chat-nutzer {
+  max-width: 85%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.tdk-chat-bot { align-self: flex-start; background: #fff; border: 1px solid var(--tdk-rand); }
+.tdk-chat-nutzer { align-self: flex-end; background: var(--tdk-farbe); color: #fff; }
+
+.tdk-chat-schnell {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px 0;
+}
+.tdk-chat-schnellknopf {
+  border: 1px solid var(--tdk-farbe);
+  background: #fff;
+  color: var(--tdk-farbe);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.tdk-chat-formular {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  padding: 10px;
+  border-top: 1px solid var(--tdk-rand);
+}
+.tdk-chat-eingabe {
+  grid-column: 1 / 2;
+  resize: none;
+  font: inherit;
+  padding: 6px 8px;
+  border: 1px solid var(--tdk-rand);
+  border-radius: 8px;
+  min-width: 0;
+}
+.tdk-chat-senden {
+  grid-column: 2 / 3;
+  align-self: start;
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: var(--tdk-farbe);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.tdk-chat-zaehler {
+  grid-column: 1 / 2;
+  font-size: 12px;
+  color: #666;
+  text-align: right;
+}
+
+/* Name: am Computer „Kaffeekränzchen mit Tudèle“, auf dem Handy „Café Tudèle“ */
+.tdk-name-kurz { display: none; }
+@media (max-width: 767px) {
+  .tdk-name-lang { display: none; }
+  .tdk-name-kurz { display: inline; }
+}
+
+/* Schmale Bildschirme, z. B. 320 Pixel */
+@media (max-width: 360px) {
+  .tdk-chat-fenster { right: 8px; bottom: 8px; width: calc(100vw - 16px); }
+  .tdk-chat-knopf { right: 8px; bottom: 8px; }
+  .tdk-chat-bot, .tdk-chat-nutzer { max-width: 92%; }
+}

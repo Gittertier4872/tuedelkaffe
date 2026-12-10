@@ -1,7 +1,8 @@
 # Datenmodell Tüdelkaffe
 
 > Bauplan der Datenbank für den fiktiven Demo-Shop Tüdelkaffe (Stand 01.12.2026, Tag 47;
-> ergänzt um Login, Rollen und Tracking: Stand 04.12.2026, Tag 48 bis 50).
+> ergänzt um Login, Rollen und Tracking: Stand 04.12.2026, Tag 48 bis 50;
+> ergänzt um das Chat-Protokoll des Chatbots Tudèle: Stand 10.12.2026, Tag 53).
 > Alles ist erfunden: kein echtes Unternehmen, keine echten Kundendaten.
 > **Änderungen am Datenmodell kommen zuerst in diese Datei**, danach in die Datenbank.
 
@@ -14,7 +15,7 @@ Ereignisse der Statistik stehen in `tracking_events` (Abschnitt 2.9), ohne Kunde
 
 ---
 
-## 1. Überblick: neun Tabellen
+## 1. Überblick: zehn Tabellen
 
 | Tabelle | Deutsch | Wofür | Primärschlüssel | Beispiel |
 |---|---|---|---|---|
@@ -27,6 +28,7 @@ Ereignisse der Statistik stehen in `tracking_events` (Abschnitt 2.9), ohne Kunde
 | `orders` | Bestellungen | eine Bestellung mit Versand, Zahlung und Summe | `id` (fortlaufend) | `1001` |
 | `order_items` | Bestellpositionen | was in einer Bestellung steckt (Produkt **oder** Workshop) | `id` (fortlaufend) | `1` |
 | `tracking_events` | Ereignisse der Statistik | was im Shop passiert, nur mit Einwilligung, ohne Kundenbezug | `id` (fortlaufend) | `1` |
+| `chat_logs` | Chat-Protokoll | eine Zeile je Frage an den Chatbot Tudèle: Kosten, Status, Antwortzeit, maskierte Texte | `id` (fortlaufend) | `1` |
 
 Schreibweise: Tabellen und Spalten klein, ohne Umlaute, Wörter mit Unterstrich (`price_cents`).
 Datentypen wie in PostgreSQL/Supabase: `text`, `integer`, `bigint`, `boolean`, `timestamptz`, `uuid`, `jsonb`.
@@ -199,6 +201,41 @@ Ein angemeldeter Admin darf nicht eintragen, er soll die Statistik nicht verfäl
 Warum zwei Spalten statt einer „Artikelnummer“? Im Warenkorb liegen Produkte **und** Workshops. Mit zwei
 Fremdschlüsseln prüft die Datenbank, dass es die Nummer wirklich gibt, genau wie in `order_items`.
 
+### 2.10 `chat_logs` (Chat-Protokoll)
+
+Eine Zeile je Frage an den Chatbot Tudèle. Geschrieben wird nur von der Edge Function `chat` auf dem Server,
+nie aus dem Browser. **Kein Kundenbezug:** keine Konto-ID, keine IP-Adresse. Die Gesprächs-ID ist eine
+Zufallszahl, die nur im Chatfenster des Besuchers steht. E-Mail-Adressen, IBANs und Telefonnummern ersetzt die
+Funktion vor dem Speichern durch `[E-MAIL]`, `[IBAN]` und `[TELEFON]`.
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | **Primärschlüssel**; fortlaufend, setzt die Datenbank | `1` |
+| `created_at` | timestamptz | Standard: jetzt; setzt die Datenbank | 2026-12-10 14:05:00+01 |
+| `conversation_id` | uuid | Pflicht; Zufallszahl (uuid v4), neu bei jedem neuen Chatfenster | `9b2e…` |
+| `question_no` | integer | Pflicht, mindestens 0; die wievielte Frage im Gespräch | `3` |
+| `model` | text | Pflicht; Claude-Modell | `claude-haiku-5-5` |
+| `prompt_version` | text | Pflicht; Version der Regeln aus `chatbot/chatbot-regeln.md` | `1.5` |
+| `input_tokens` | integer | Pflicht, mindestens 0 | `2350` |
+| `output_tokens` | integer | Pflicht, mindestens 0 | `80` |
+| `cost_micro_usd` | integer | Pflicht, mindestens 0; Kosten in **Millionstel US-Dollar** (wie Cent: ganze Zahl) | `275` (= 0,000275 $) |
+| `status` | text | Pflicht; erlaubte Werte: `ok`, `fehler` | `ok` |
+| `error_code` | text | nur bei `fehler`; HTTP-Status von Claude, höchstens 30 Zeichen | `529` |
+| `response_ms` | integer | Pflicht, mindestens 0; Antwortzeit in Millisekunden | `1840` |
+| `device` | text | erlaubte Werte: `handy`, `desktop`; darf leer sein | `handy` |
+| `page` | text | Pfad der Seite, höchstens 100 Zeichen; darf leer sein | `/tuedelkaffe/shop.html` |
+| `question_text` | text | maskierte Frage; **nach 30 Tagen geleert** | Was kostet der Versand? |
+| `answer_text` | text | maskierte Antwort; **nach 30 Tagen geleert** | Der Versand kostet 4,90 € … |
+
+**Kosten:** `cost_micro_usd` = Eingabe-Tokens × 0,10 + Ausgabe-Tokens × 0,50 (Preise je Million Tokens für
+Haiku 5.5), gerundet. Beispiel: 2350 × 0,10 + 80 × 0,50 = 235 + 40 = 275.
+
+**Rechte:** Niemand über die Website, auch der Admin nicht: Row Level Security an, keine Policy, alle Rechte
+entzogen. Die Funktion schreibt mit der Service-Rolle (nur auf dem Server). Lesen nur im Supabase-Dashboard
+(Table Editor oder SQL Editor).
+**Texte nach 30 Tagen leeren:** Die Datenbank leert `question_text` und `answer_text` jede Stunde selbst
+(Cron-Auftrag `chat-logs-texte-30-tage`). Die Zahlen bleiben für die Kostenübersicht.
+
 ---
 
 ## 3. Schlüssel und Beziehungen
@@ -332,10 +369,28 @@ erDiagram
         text workshop_id FK "oder leer"
         integer value_cents
     }
+    chat_logs {
+        bigint id PK
+        timestamptz created_at
+        uuid conversation_id "Zufallszahl"
+        integer question_no
+        text model
+        text prompt_version
+        integer input_tokens
+        integer output_tokens
+        integer cost_micro_usd
+        text status "ok oder fehler"
+        text error_code
+        integer response_ms
+        text device
+        text page
+        text question_text "maskiert, 30 Tage"
+        text answer_text "maskiert, 30 Tage"
+    }
 ```
 
 `profiles.id` zeigt zusätzlich auf das Login-Konto in `auth.users` (1 : 1). Diese Tabelle gehört Supabase und steht
-deshalb nicht im Diagramm.
+deshalb nicht im Diagramm. `chat_logs` hat keine Linie: Sie verweist bewusst auf keine andere Tabelle.
 
 ### Jede Linie in beide Richtungen gelesen
 
@@ -405,6 +460,7 @@ Workshop. Das zeigt das Diagramm nicht, dafür sorgt die Regel in `order_items`.
 | `orders` | – | eigene lesen | alle lesen, Status ändern |
 | `order_items` | – | eigene lesen | alle lesen |
 | `tracking_events` | eintragen | eintragen | lesen, löschen (eintragen nicht) |
+| `chat_logs` | – | – | – (nur im Supabase-Dashboard; die Funktion `chat` schreibt mit der Service-Rolle) |
 
 Der Schlüssel zur Datenbank (Publishable Key) steht öffentlich im Code der Seite: Schützen können nur diese Regeln
 in der Datenbank. Jede Tabelle hat Row Level Security an; was nicht ausdrücklich erlaubt ist, ist verboten.
@@ -449,6 +505,8 @@ Produkte und Workshops kommen vollständig aus `produkte.js` (gleiche Artikelnum
 | Gestaltung (Weltfarben, Produktsymbol, gezeichnete Kulisse, Kamerafahrten) | im Code, das sind keine Shopdaten |
 | Einwilligung im Banner | nur im Browser des Besuchers (`localStorage` `tuedelkaffe-einwilligung` = `ja`/`nein`, ohne Kennung) |
 | Ereignisse der Statistik | in `tracking_events` **ohne** Kundenbezug (Abschnitt 2.9) |
+| Chatverlauf im Fenster | nur im Browser, solange das Fenster offen ist; ins Protokoll kommt je Frage eine Zeile, Texte maskiert (Abschnitt 2.10) |
+| Anthropic-Schlüssel | nur als Secret `ANTHROPIC_API_KEY` in Supabase, nie in einer Datei |
 
 ---
 
@@ -485,6 +543,7 @@ laufen.
 | `03_tracking.sql` | `tracking_events` (Abschnitt 2.9), Rechte, Löschen nach 30 Tagen, Funktion `tracking_statistik()` |
 | `04_admin.sql` | macht ein registriertes Konto zum Admin; die Adresse nur im SQL Editor eintragen |
 | `05_statistik_leeren.sql` | löscht alle Ereignisse in `tracking_events`, z. B. Testklicks vor dem Veröffentlichen (nicht rückgängig zu machen) |
+| `06_chat_logs.sql` | `chat_logs` (Abschnitt 2.10), alle Rechte entzogen, Texte nach 30 Tagen leeren |
 
 **Funktionen in der Datenbank:**
 - `private.is_admin()`: Ist die angemeldete Person Admin? Grundlage aller Admin-Regeln.
