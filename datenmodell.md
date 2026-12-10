@@ -231,8 +231,9 @@ Funktion vor dem Speichern durch `[E-MAIL]`, `[IBAN]` und `[TELEFON]`.
 Haiku 5.5), gerundet. Beispiel: 2350 × 0,10 + 80 × 0,50 = 235 + 40 = 275.
 
 **Rechte:** Niemand über die Website, auch der Admin nicht: Row Level Security an, keine Policy, alle Rechte
-entzogen. Die Funktion schreibt mit der Service-Rolle (nur auf dem Server). Lesen nur im Supabase-Dashboard
-(Table Editor oder SQL Editor).
+entzogen. Die Funktion schreibt mit der Service-Rolle (nur auf dem Server). Die Service-Rolle umgeht zwar RLS,
+bekommt in diesem Projekt aber keine Tabellenrechte von selbst. Sie erhält genau zwei: `chat_logs` eintragen (nicht
+lesen) und `workshops` lesen (für die freien Termine). Lesen nur im Supabase-Dashboard (Table Editor oder SQL Editor).
 **Texte nach 30 Tagen leeren:** Die Datenbank leert `question_text` und `answer_text` jede Stunde selbst
 (Cron-Auftrag `chat-logs-texte-30-tage`). Die Zahlen bleiben für die Kostenübersicht.
 
@@ -461,6 +462,8 @@ Workshop. Das zeigt das Diagramm nicht, dafür sorgt die Regel in `order_items`.
 | `order_items` | – | eigene lesen | alle lesen |
 | `tracking_events` | eintragen | eintragen | lesen, löschen (eintragen nicht) |
 | `chat_logs` | – | – | – (nur im Supabase-Dashboard; die Funktion `chat` schreibt mit der Service-Rolle) |
+
+**Edge Function `chat` (Service-Rolle, nur auf dem Server):** `chat_logs` eintragen, `workshops` lesen, sonst nichts.
 
 Der Schlüssel zur Datenbank (Publishable Key) steht öffentlich im Code der Seite: Schützen können nur diese Regeln
 in der Datenbank. Jede Tabelle hat Row Level Security an; was nicht ausdrücklich erlaubt ist, ist verboten.

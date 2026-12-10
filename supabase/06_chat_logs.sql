@@ -8,8 +8,11 @@
 -- keine Daten.
 --
 -- Geschrieben wird nur von der Edge Function "chat" mit der Service-Rolle.
--- Die Service-Rolle umgeht RLS; alle anderen (Besucher, Kunden, Admin über
--- die Website) haben keinerlei Rechte. Lesen nur im Supabase-Dashboard.
+-- Die Service-Rolle umgeht RLS, braucht aber trotzdem Tabellenrechte (GRANT):
+-- In diesem Projekt bekommt sie keine automatisch. Sie erhält genau zwei:
+-- chat_logs eintragen und workshops lesen (für die freien Termine).
+-- Alle anderen (Besucher, Kunden, Admin über die Website) haben keinerlei
+-- Rechte auf chat_logs. Lesen nur im Supabase-Dashboard.
 
 begin;
 
@@ -84,7 +87,13 @@ create index if not exists chat_logs_created_at_idx on public.chat_logs (created
 
 alter table public.chat_logs enable row level security;
 
-revoke all on table public.chat_logs from public, anon, authenticated;
+revoke all on table public.chat_logs from public, anon, authenticated, service_role;
+
+-- Die Funktion chat (Service-Rolle) darf nur eintragen: nicht lesen, ändern, löschen.
+grant insert on table public.chat_logs to service_role;
+
+-- Die Funktion chat liest die Workshop-Termine für Tudèle (nur lesen).
+grant select on table public.workshops to service_role;
 
 -- ---------------------------------------------------------------------------
 -- Texte nach 30 Tagen leeren: Supabase Cron (pg_cron), jede Stunde zur
@@ -106,11 +115,12 @@ select cron.schedule(
 commit;
 
 -- ---------------------------------------------------------------------------
--- Prüfen. Erwartet: 4 Zeilen
+-- Prüfen. Erwartet: 5 Zeilen
 --   cron     | chat-logs-texte-30-tage | 23 * * * * | aktiv
 --   tabelle  | Zeilenschutz an
 --   policy   | keine (0)
 --   rechte   | Besucher: nein | Angemeldete: nein
+--   funktion | chat_logs eintragen: ja | chat_logs lesen: nein | workshops lesen: ja
 -- ---------------------------------------------------------------------------
 
 select 'cron' as pruefung,
@@ -130,4 +140,12 @@ select 'rechte',
        'Besucher: '
        || case when has_table_privilege('anon', 'public.chat_logs', 'select, insert, update, delete') then 'JA (falsch!)' else 'nein' end
        || ' | Angemeldete: '
-       || case when has_table_privilege('authenticated', 'public.chat_logs', 'select, insert, update, delete') then 'JA (falsch!)' else 'nein' end;
+       || case when has_table_privilege('authenticated', 'public.chat_logs', 'select, insert, update, delete') then 'JA (falsch!)' else 'nein' end
+union all
+select 'funktion',
+       'chat_logs eintragen: '
+       || case when has_table_privilege('service_role', 'public.chat_logs', 'insert') then 'ja' else 'NEIN (falsch!)' end
+       || ' | chat_logs lesen: '
+       || case when has_table_privilege('service_role', 'public.chat_logs', 'select') then 'JA (falsch!)' else 'nein' end
+       || ' | workshops lesen: '
+       || case when has_table_privilege('service_role', 'public.workshops', 'select') then 'ja' else 'NEIN (falsch!)' end;

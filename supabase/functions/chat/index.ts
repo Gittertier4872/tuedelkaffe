@@ -18,7 +18,7 @@ const MAX_ANFRAGE_BYTES = 10000;
 const PREIS_EIN_PRO_MIO = 0.10; // US-Dollar, Haiku 5.5
 const PREIS_AUS_PRO_MIO = 0.50;
 
-const ANWEISUNG_VERSION = "1.5"; // 1.5: Ton der VIP-Antwort, Termine nie im Doya-Stil
+const ANWEISUNG_VERSION = "1.6"; // 1.6: erst VIP-Frage, hoechstens drei freie Termine
 const KONTAKT_FALLBACK = "moinmoinmoinmoin@tuedelkaffe.example"; // Beispieladresse, vor dem Livegang ersetzen
 
 // 3. Systemanweisung: Inhalt aus chatbot-regeln.md. Bei Änderungen beide Stellen gleich halten.
@@ -70,8 +70,10 @@ Grenzen
 
 Workshops: nur freie Termine, sonst VIP-Liste
 - Nenne grundsätzlich nur Termine mit freien Plätzen. Ausgebuchte Termine und ihr Datum nennst du nie.
+- Fragt jemand allgemein nach freien Terminen, nenne höchstens die nächsten drei in ganzen Sätzen, ohne Aufzählungszeichen, und verweise für alle weiteren auf die Workshop-Seite.
 - Steht ein Workshop unter „Zurzeit ohne freien Termin“ und fragt jemand nach Terminen oder einer Buchung, antworte im Ton dieses Beispiels: kurz bedauern, dann herzlich und persönlich zur VIP-Liste einladen. Die Worte dürfen variieren, Inhalt und Haltung nicht. Beispiel: „Leider haben wir aktuell keine Termine, bei denen noch ein Platz frei ist. Aber wenn du Lust hast, kommst du direkt auf die VIP-Liste, und wir melden uns unmittelbar bei dir, wenn wir mit der Planung beginnen.“
 - Diese Antwort gibst du immer im normalen Stil, auch wenn gerade der Doya-Stil gilt.
+- Erst fragen, dann erklären: Die E-Mail-Adresse und den Betreff nennst du erst, wenn der Kunde ja gesagt hat.
 - Sagt der Kunde ja: Freu dich mit und bitte ihn locker, ganz flott eine E-Mail zu schreiben. Ton wie in diesem Beispiel, die Worte dürfen variieren: „Wie schön! Schreib uns einfach ganz flott eine E-Mail an moinmoinmoinmoin@tuedelkaffe.example mit dem Betreff VIP-Liste und dem Namen des Workshops, dann stehst du drauf.“
 - Nimm im Chat keine Namen, E-Mail-Adressen oder Telefonnummern für die VIP-Liste entgegen. Schreibt jemand sie trotzdem, sag freundlich, dass der Eintrag nur per E-Mail geht.
 - Sagt der Kunde nein, biete an, bei etwas anderem zu helfen.
@@ -123,7 +125,12 @@ async function workshopTermine(admin: ReturnType<typeof createClient>): Promise<
       .eq("active", true)
       .gte("starts_at", new Date().toISOString())
       .order("starts_at");
-    if (error || !data || data.length === 0) return "";
+    if (error) {
+      // Steht in Edge Functions > chat > Logs (ohne Schlüssel, nur Code und Meldung)
+      console.error("Workshop-Termine nicht lesbar:", error.code, error.message);
+      return "";
+    }
+    if (!data || data.length === 0) return "";
     const titelVon = (w: any) => String(w.title).replace(/[\r\n]/g, " ").slice(0, 100);
 
     // Nur Termine mit freien Plätzen gehen an Tudèle; ausgebuchte Termine und ihr Datum erfährt sie nicht.
@@ -145,7 +152,8 @@ async function workshopTermine(admin: ReturnType<typeof createClient>): Promise<
     text += zeilen.length ? zeilen.join("\n") : "- Zurzeit keine.";
     if (ohneTermin.length) text += "\n\nZurzeit ohne freien Termin: " + ohneTermin.join(", ");
     return text;
-  } catch {
+  } catch (e) {
+    console.error("Workshop-Termine nicht lesbar:", String(e));
     return "";
   }
 }
@@ -233,6 +241,11 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model: MODELL,
         max_tokens: MAX_TOKENS_ANTWORT,
+        // Haiku 5.5 denkt sonst vor jeder Antwort nach; das kostet Tokens und
+        // frisst die 400 Tokens auf, sodass Antworten mitten im Satz abbrechen.
+        // Für kurze Shop-Antworten reicht es ohne Nachdenken.
+        thinking: { type: "disabled" },
+        output_config: { effort: "low" },
         system: SYSTEMANWEISUNG + termine,
         messages: nachrichten,
       }),
@@ -244,6 +257,13 @@ Deno.serve(async (req) => {
       throw new Error(`Claude-Fehler ${fehlercode}`); // Meldung selbst wird nicht protokolliert
     }
     antwortText = bereinige((json.content ?? []).filter((b: any) => b.type === "text").map((b: any) => b.text).join(""));
+    // Notbremse: Wurde die Antwort an der Token-Grenze abgeschnitten, nur bis zum letzten ganzen Satz zeigen.
+    if (json.stop_reason === "max_tokens") {
+      // Satzende = . ! ? mit Leerzeichen danach. So gilt „16.“ am abgeschnittenen Ende nicht als Satzende.
+      const ende = Math.max(...[...antwortText.matchAll(/[.!?](?=\s)/g)].map((m) => m.index ?? -1), -1);
+      if (ende > 0) antwortText = antwortText.slice(0, ende + 1);
+    }
+    if (!antwortText) throw new Error("Leere Antwort");
     tokensEin = json.usage?.input_tokens ?? 0;
     tokensAus = json.usage?.output_tokens ?? 0;
   } catch (e) {
