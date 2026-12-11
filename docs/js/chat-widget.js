@@ -13,6 +13,7 @@
   let gespraechId = crypto.randomUUID();
   let frageNr = 0;
   let verlauf = []; // { rolle: "user" | "assistant", text }
+  let doyaModus = false; // merkt sich Doyas Gesprächsmodus über das ganze Gespräch (meldet die Funktion)
   let beschaeftigt = false;
 
   function el(tag, klasse, text) {
@@ -165,6 +166,7 @@
           frage_nr: frageNr,
           geraet: window.innerWidth < 768 ? "handy" : "desktop",
           seite: location.pathname,
+          doya_modus: doyaModus,
         }),
       });
       const daten = await res.json().catch(function () { return {}; });
@@ -173,6 +175,7 @@
         verlauf.push({ rolle: "user", text: text });
         verlauf.push({ rolle: "assistant", text: daten.antwort });
         verlauf = verlauf.slice(-10);
+        doyaModus = daten.doya_modus === true;
         // Aktion aus der festen Liste der Funktion: nur "kontaktformular" zeigt etwas an.
         if (daten.aktion === "kontaktformular") kontaktformularZeigen();
         if (daten.knoepfe && typeof daten.knoepfe === "object") feedbackZeigen(platz, nr, daten.knoepfe);

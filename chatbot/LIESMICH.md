@@ -83,7 +83,7 @@ Auf dem Branch `develop` arbeiten. Vor jedem Commit prüfen, dass kein Schlüsse
 ## Lern-System (deterministisch, ohne KI-Urteil)
 
 1. `supabase/08_chatbot_lernen.sql` im SQL Editor ausführen (nach 07). Erwartet: 5 Prüfzeilen ohne „falsch!“.
-2. `supabase/functions/chat/index.ts` (Version 4.5) neu einfügen und „Deploy updates“.
+2. `supabase/functions/chat/index.ts` (Version 4.8) neu einfügen und „Deploy updates“.
 3. Verwaltung → Tab „Chatbot“ → Abschnitt „Verbessern“:
    - **Probleme**: Die Funktion markiert jede Antwort nach festen Regeln (`PROBLEM_REGELN` in `index.ts`):
      Fehler, abgeschnitten, ohne Format, zu lang, unverstanden, Schleife, Antwort wiederholt, Wissenslücke,
