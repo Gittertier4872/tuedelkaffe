@@ -6,7 +6,7 @@
 <title>Tüdelkaffe – eine Kamerafahrt durch 19 Welten (Demo-Shop)</title>
 <meta name="description" content="Fiktiver Demo-Shop: Kreativkisten, Getränkeboxen, Geschenke, Überraschungen und Workshops. Eine Kamerafahrt durch 19 Welten, inspiriert von Gemälden und Hard-Science-Fiction.">
 <link rel="stylesheet" href="css/stil.css?v=2026-12-04">
-<link rel="stylesheet" href="css/galerie.css?v=2026-11-26i">
+<link rel="stylesheet" href="css/galerie.css?v=2026-12-11c">
 <link rel="stylesheet" href="css/chat-widget.css?v=2026-12-11a">
 </head>
 <body class="galerie" data-stil="maritim">
@@ -36,42 +36,39 @@
 <!-- Die 3D-Welt (Dekoration; der Inhalt steht im Textkasten) -->
 <div class="buehne" aria-hidden="true"><div class="welt"></div></div>
 
-<!-- Startseite: Kacheln zur Orientierung. Die Kamerafahrt startet erst mit einem Klick auf eine Fahrt-Kachel. -->
+<!-- Startseite: eine Fahrkarte für die Kamerafahrt, daneben die Tageskarte mit Produkten aus den Welten der heutigen Fahrt.
+     Gestaltung: css/galerie.css, Abschnitt „Startseite“. Zwischenhalte und Tageskarte füllt js/galerie.js. -->
 <section class="start" aria-label="Übersicht">
   <div class="start-raster">
-    <div class="startkachel kachel-haupt">
-      <p class="kachel-marke"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 16h28l-3 18H9z" fill="#C9A26B"/><path d="M6 16l5-6h18l5 6z" fill="#E0C089"/><path d="M15 9c0-3 3-4 3-6M21 9c0-3 3-4 3-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> Tüdelkaffe</p>
-      <h2>Willkommen bei Tüdelkaffe</h2>
-      <p class="kachel-unter">Kreativkisten mit Kaffee und Tee, Getränkeboxen, Workshops und Überraschungen. Steig ein: Die Kamera fährt dich durch 19 Welten, jedes Mal in neuer Reihenfolge.</p>
-      <button type="button" class="knopf gross ganz" data-start="0">Kamerafahrt starten</button>
+    <div class="fahrkarte">
+      <div class="kachel-haupt">
+        <p class="kachel-marke"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 16h28l-3 18H9z" fill="#C9A26B"/><path d="M6 16l5-6h18l5 6z" fill="#E0C089"/><path d="M15 9c0-3 3-4 3-6M21 9c0-3 3-4 3-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> Tüdelkaffe<span class="stempel" aria-hidden="true">Fahrkarte Nr. 0019 · Kamerafahrt</span></p>
+        <h2>Willkommen bei Tüdelkaffe</h2>
+        <p class="kachel-unter">Kreativkisten mit Kaffee und Tee, Getränkeboxen, Workshops und Überraschungen. Steig ein: Die Kamera fährt dich durch 19 Welten, jedes Mal in neuer Reihenfolge.</p>
+        <button type="button" class="knopf gross ganz" data-start="0">Kamerafahrt starten</button>
+      </div>
+      <div class="start-einstieg">
+        <h2>Zwischenhalte<span class="sr"> – mittendrin einsteigen</span></h2>
+        <div class="einstieg-knoepfe"><!-- füllt galerie.js mit drei Welten der heutigen Fahrt --></div>
+      </div>
+      <nav class="start-wege" aria-label="Wohin möchtest du?">
+        <p class="start-wege-titel" aria-hidden="true">Umsteigen nach</p>
+        <ul>
+          <li><a class="start-weg" href="shop.html"><span class="weg-name">Shop</span> <span class="weg-text">Kisten, Boxen und Gutscheine</span></a></li>
+          <li><a class="start-weg" href="welten.html"><span class="weg-name">19 Welten</span> <span class="weg-text">alle Welten im Überblick</span></a></li>
+          <li><a class="start-weg" href="workshops.html"><span class="weg-name">Workshops</span> <span class="weg-text">Termine in der Werkstatt</span></a></li>
+          <li><a class="start-weg" href="ueber-uns.html"><span class="weg-name">Über uns</span> <span class="weg-text">wer hinter Tüdelkaffe steckt</span></a></li>
+          <li><a class="start-weg" href="warenkorb.html"><span class="weg-name">Warenkorb <span class="zaehler" data-korb-anzahl hidden>0</span></span> <span class="weg-text">deine Auswahl</span></a></li>
+        </ul>
+      </nav>
     </div>
 
-    <a class="startkachel kachel-link" href="shop.html">
-      <svg class="kachel-symbol" viewBox="0 0 48 48" aria-hidden="true"><path d="M8 18h32l-3 22H11z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M17 18v-4a7 7 0 0 1 14 0v4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-      <h2>Shop</h2><p>Alle Kisten, Boxen und Gutscheine</p>
-    </a>
-    <a class="startkachel kachel-link" href="welten.html">
-      <svg class="kachel-symbol" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 24h32M24 8c6 5 6 27 0 32M24 8c-6 5-6 27 0 32" fill="none" stroke="currentColor" stroke-width="3"/></svg>
-      <h2>19 Welten</h2><p>Alle Welten im Überblick</p>
-    </a>
-    <a class="startkachel kachel-link" href="workshops.html">
-      <svg class="kachel-symbol" viewBox="0 0 48 48" aria-hidden="true"><path d="M10 38l18-18M28 20l6-6 4 4-6 6z" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 12h12M14 6v12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-      <h2>Workshops</h2><p>Termine in der Werkstatt</p>
-    </a>
-    <a class="startkachel kachel-link" href="ueber-uns.html">
-      <svg class="kachel-symbol" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="7" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 40c2-9 8-13 14-13s12 4 14 13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
-      <h2>Über uns</h2><p>Wer hinter Tüdelkaffe steckt</p>
-    </a>
-
-    <div class="startkachel kachel-einstieg">
-      <h2>Mittendrin einsteigen</h2>
-      <p>Die Welten kommen bei jedem Besuch in neuer Reihenfolge. Spring direkt hinein:</p>
-      <div class="einstieg-knoepfe"><!-- füllt galerie.js mit drei Welten der heutigen Fahrt --></div>
-    </div>
-    <a class="startkachel kachel-link kachel-korb" href="warenkorb.html">
-      <svg class="kachel-symbol" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 10h6l5 22h20l4-15H14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="39" r="3" fill="currentColor"/><circle cx="34" cy="39" r="3" fill="currentColor"/></svg>
-      <h2>Warenkorb <span class="zaehler" data-korb-anzahl hidden>0</span></h2><p>Deine Auswahl</p>
-    </a>
+    <aside class="tageskarte" aria-labelledby="tageskarte-titel">
+      <h2 id="tageskarte-titel">Tageskarte</h2>
+      <p class="tk-unter">Aus den Welten der heutigen Fahrt</p>
+      <ul class="tk-liste"><!-- füllt galerie.js mit Produkten aus den Welten der heutigen Fahrt --></ul>
+      <a class="tk-alle" href="shop.html">Ganze Karte im Shop</a>
+    </aside>
   </div>
   <p class="start-fuss"><a href="impressum.html">Impressum</a> <a href="datenschutz.html">Datenschutz</a> <button class="link-knopf einwilligung-oeffnen" type="button" data-einwilligung-oeffnen hidden>Datenschutz-Einstellungen</button></p>
 </section>
@@ -134,7 +131,7 @@
 <script src="js/datenbank.js?v=2026-12-04"></script>
 <script src="js/raeume.js?v=2026-11-26i"></script>
 <script src="js/shop.js?v=2026-12-04"></script>
-<script src="js/galerie.js?v=2026-11-26i"></script>
+<script src="js/galerie.js?v=2026-12-11b"></script>
 <script src="js/tudele-bilder.js?v=2026-12-10i"></script>
 <script src="js/tudele-avatar.js?v=2026-12-11a"></script>
 <script src="js/chat-widget.js?v=2026-12-11a"></script>

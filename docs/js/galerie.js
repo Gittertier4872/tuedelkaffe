@@ -970,13 +970,40 @@
      Fahrt-Kachel startet die Kamerafahrt. „Übersicht“ im Textkasten führt zurück zu den Kacheln. */
   const start = document.querySelector('.start');
   const startHaupt = start.querySelector('.kachel-haupt .ganz'), startHauptText = start.querySelector('.kachel-haupt .kachel-unter');
-  // Kachel „Mittendrin einsteigen“: drei Welten aus der heutigen (zufälligen) Reihenfolge
+  // Zwischenhalte auf der Fahrkarte: drei Welten aus der heutigen (zufälligen) Reihenfolge
   function einstiegZeichnen() {
     const ziel3 = start.querySelector('.einstieg-knoepfe');
     if (!ziel3) return;
     ziel3.innerHTML = [0.25, 0.5, 0.8].map((a) => Math.round(a * (N - 1))).map((i) =>
       `<button type="button" class="einstieg" data-start="${i}"><span>Welt ${i + 1}</span>${T.WELTEN[RAEUME[i].id] || RAEUME[i].titel}</button>`).join('');
+    tageskarteZeichnen(); // passend zur neuen Reihenfolge
   }
+  // Tageskarte: je ein Produkt aus den Welten der heutigen Fahrt (Start und die drei Zwischenhalte).
+  // Namen und Preise können aus der Datenbank kommen, darum nur textContent, nie HTML.
+  function tageskarteZeichnen() {
+    const liste = start.querySelector('.tk-liste');
+    if (!liste) return;
+    const schon = new Set();
+    const auswahl = [];
+    [0, 0.25, 0.5, 0.8, 0.1, 0.65].map((a) => Math.round(a * (N - 1))).forEach((i) => {
+      if (auswahl.length >= 4) return;
+      const p = produkteVon(RAEUME[i]).find((x) => !schon.has(x.id));
+      if (p) { schon.add(p.id); auswahl.push({ p, welt: T.WELTEN[RAEUME[i].id] || RAEUME[i].titel }); }
+    });
+    liste.replaceChildren(...auswahl.map(({ p, welt }) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.className = 'tk-eintrag';
+      a.href = (T.KATEGORIEN[p.kat] && T.KATEGORIEN[p.kat].seite) || 'shop.html';
+      const teil = (klasse, text) => { const s = document.createElement('span'); s.className = klasse; s.textContent = text; a.appendChild(s); };
+      teil('tk-name', p.name);
+      teil('tk-preis', (p.varianten ? 'ab ' : '') + T.euro(p.preis));
+      teil('tk-welt', 'aus ' + welt);
+      li.appendChild(a);
+      return li;
+    }));
+  }
+  (T.daten || Promise.resolve()).then(tageskarteZeichnen);
   function startZeigen() {
     autoAus(); paradeAbbrechen();
     document.body.classList.add('startseite');
