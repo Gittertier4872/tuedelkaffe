@@ -2,7 +2,9 @@
 
 > Bauplan der Datenbank für den fiktiven Demo-Shop Tüdelkaffe (Stand 01.12.2026, Tag 47;
 > ergänzt um Login, Rollen und Tracking: Stand 04.12.2026, Tag 48 bis 50;
-> ergänzt um das Chat-Protokoll des Chatbots Tudèle: Stand 10.12.2026, Tag 53).
+> ergänzt um das Chat-Protokoll des Chatbots Tudèle: Stand 10.12.2026, Tag 53;
+> ergänzt um Kontaktanfragen aus dem Chat und Lesen für den Admin: Stand 10.12.2026, Tag 54;
+> ergänzt um das Lern-System des Chatbots (Probleme, feste Antworten, Bausteine, Testfragen): Stand 10.12.2026).
 > Alles ist erfunden: kein echtes Unternehmen, keine echten Kundendaten.
 > **Änderungen am Datenmodell kommen zuerst in diese Datei**, danach in die Datenbank.
 
@@ -15,7 +17,7 @@ Ereignisse der Statistik stehen in `tracking_events` (Abschnitt 2.9), ohne Kunde
 
 ---
 
-## 1. Überblick: zehn Tabellen
+## 1. Überblick: achtzehn Tabellen
 
 | Tabelle | Deutsch | Wofür | Primärschlüssel | Beispiel |
 |---|---|---|---|---|
@@ -29,6 +31,14 @@ Ereignisse der Statistik stehen in `tracking_events` (Abschnitt 2.9), ohne Kunde
 | `order_items` | Bestellpositionen | was in einer Bestellung steckt (Produkt **oder** Workshop) | `id` (fortlaufend) | `1` |
 | `tracking_events` | Ereignisse der Statistik | was im Shop passiert, nur mit Einwilligung, ohne Kundenbezug | `id` (fortlaufend) | `1` |
 | `chat_logs` | Chat-Protokoll | eine Zeile je Frage an den Chatbot Tudèle: Kosten, Status, Antwortzeit, maskierte Texte | `id` (fortlaufend) | `1` |
+| `contact_requests` | Kontaktanfragen | Anfragen aus dem Formular im Chat, wenn jemand einen Menschen braucht | `id` (fortlaufend) | `1` |
+| `chat_settings` | Chatbot-Einstellungen | Regler des Admins (Satzgrenze, Kürzen, Beschreibungen, Budget), genau eine Zeile | `id` (immer 1) | `1` |
+| `chat_fixed_answers` | Feste Antworten | Antworten auf häufige Fragen, ohne Claude | `id` (fortlaufend) | `1` |
+| `chat_glossary` | Glossar | weitere Begriffe Deutsch → Englisch für Tudèle | `id` (fortlaufend) | `1` |
+| `chat_search_words` | Suchwörter | Wort → Produkt, damit Tudèle die Beschreibung bekommt | `id` (fortlaufend) | `1` |
+| `chat_tests` | Testfragen | Fragen mit erwarteten Mustern für den Testlauf in der Verwaltung | `id` (fortlaufend) | `1` |
+| `chat_texts` | Texte von Tudèle | Begriffspaare für die Feedback-Knöpfe und Danke-Texte, Deutsch und Englisch | `id` (fortlaufend) | `1` |
+| `chat_ignored_conversations` | Ausgeschlossene Gespräche | Gespräche, deren Feedback der Admin nicht werten will | `conversation_id` (UUID) | `a1b2…` |
 
 Schreibweise: Tabellen und Spalten klein, ohne Umlaute, Wörter mit Unterstrich (`price_cents`).
 Datentypen wie in PostgreSQL/Supabase: `text`, `integer`, `bigint`, `boolean`, `timestamptz`, `uuid`, `jsonb`.
@@ -224,18 +234,110 @@ Funktion vor dem Speichern durch `[E-MAIL]`, `[IBAN]` und `[TELEFON]`.
 | `response_ms` | integer | Pflicht, mindestens 0; Antwortzeit in Millisekunden | `1840` |
 | `device` | text | erlaubte Werte: `handy`, `desktop`; darf leer sein | `handy` |
 | `page` | text | Pfad der Seite, höchstens 100 Zeichen; darf leer sein | `/tuedelkaffe/shop.html` |
+| `purpose` | text | Pflicht; erlaubte Werte: `chat` (Frage im Chat), `entwurf` (Antwortentwurf für eine Kontaktanfrage); Standard: `chat` | `chat` |
+| `action` | text | erlaubte Werte: `keine`, `kontaktformular`; was die Antwort im Chatfenster auslöst; darf leer sein | `kontaktformular` |
 | `question_text` | text | maskierte Frage; **nach 30 Tagen geleert** | Was kostet der Versand? |
 | `answer_text` | text | maskierte Antwort; **nach 30 Tagen geleert** | Der Versand kostet 4,90 € … |
 
 **Kosten:** `cost_micro_usd` = Eingabe-Tokens × 0,10 + Ausgabe-Tokens × 0,50 (Preise je Million Tokens für
 Haiku 5.5), gerundet. Beispiel: 2350 × 0,10 + 80 × 0,50 = 235 + 40 = 275.
 
-**Rechte:** Niemand über die Website, auch der Admin nicht: Row Level Security an, keine Policy, alle Rechte
-entzogen. Die Funktion schreibt mit der Service-Rolle (nur auf dem Server). Die Service-Rolle umgeht zwar RLS,
-bekommt in diesem Projekt aber keine Tabellenrechte von selbst. Sie erhält genau zwei: `chat_logs` eintragen (nicht
-lesen) und `workshops` lesen (für die freien Termine). Lesen nur im Supabase-Dashboard (Table Editor oder SQL Editor).
+**Rechte (seit Tag 54):** Lesen darf nur der Admin (Policy mit `private.is_admin()`), für den Tab „Chatbot“ der
+Verwaltung. Besucher und Kunden: nichts. Schreiben nur die Funktion mit der Service-Rolle (nur auf dem Server). Die
+Service-Rolle umgeht zwar RLS, bekommt in diesem Projekt aber keine Tabellenrechte von selbst. Sie erhält:
+`chat_logs` eintragen und die zwei Spalten `conversation_id` und `created_at` lesen (für die Bremse „höchstens 10
+Fragen je Minute“). Produkte und Workshops liest die Funktion **nicht** mit der Service-Rolle, sondern mit dem
+öffentlichen Schlüssel wie jeder Besucher: Sie sieht dann nur, was im Shop ohnehin öffentlich ist.
 **Texte nach 30 Tagen leeren:** Die Datenbank leert `question_text` und `answer_text` jede Stunde selbst
 (Cron-Auftrag `chat-logs-texte-30-tage`). Die Zahlen bleiben für die Kostenübersicht.
+
+### 2.11 `contact_requests` (Kontaktanfragen)
+
+Eine Zeile je Anfrage aus dem Formular im Chatfenster. Das Formular erscheint, wenn Tudèle die Aktion
+`kontaktformular` meldet: Wunsch nach einem Menschen, Reklamation oder beschädigte Ware, Fragen zu einer Bestellung,
+Unzufriedenheit. Geschrieben wird nur von der Edge Function `chat` (Service-Rolle), nie direkt aus dem Browser.
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | **Primärschlüssel**; fortlaufend, setzt die Datenbank | `1` |
+| `created_at` | timestamptz | Standard: jetzt; setzt die Datenbank | 2026-12-10 15:30:00+01 |
+| `conversation_id` | uuid | Gesprächs-ID aus dem Chatfenster (Zufallszahl); darf leer sein | `9b2e…` |
+| `name` | text | Pflicht; 1 bis 100 Zeichen | Lotte Beispiel |
+| `email` | text | Pflicht; Form `etwas@etwas.etwas`, höchstens 200 Zeichen | lotte@beispiel.example |
+| `message` | text | Pflicht; 1 bis 2000 Zeichen; das Anliegen | Meine Kiste kam beschädigt an. |
+| `status` | text | Pflicht; erlaubte Werte: `neu`, `in_arbeit`, `erledigt`; Standard: `neu` | `neu` |
+| `done_at` | timestamptz | setzt die Datenbank, wenn der Status `erledigt` wird; sonst leer | 2026-12-11 09:00:00+01 |
+| `reply_draft` | text | Antwortentwurf (von Claude vorgeschlagen, vom Admin bearbeitet); höchstens 4000 Zeichen; darf leer sein | Moin Lotte, … |
+
+**Zweck und Löschfrist:** Die Angaben dienen nur dazu, die Anfrage zu beantworten (steht im Formular, mit Link zur
+Datenschutzerklärung). **Erledigte Anfragen löscht die Datenbank nach 30 Tagen** selbst (Cron-Auftrag
+`kontaktanfragen-30-tage`). Kein Bezug zum Kundenkonto: keine Konto-ID, keine IP-Adresse.
+**Rechte:** Lesen, Status ändern, Entwurf speichern und löschen nur der Admin (Policies mit `private.is_admin()`).
+Die Service-Rolle darf eintragen (vier Spalten) und `conversation_id` und `created_at` lesen (Bremse: höchstens 3
+Anfragen je Gespräch und Stunde). Besucher und Kunden: nichts.
+**Antwortentwurf:** Auf Knopfdruck in der Verwaltung schreibt Claude einen Vorschlag. Dabei geht nur das Anliegen
+(maskiert) an Claude, nicht Name und E-Mail. **Gesendet wird nie automatisch:** Der Admin liest, ändert und schickt
+selbst aus seinem E-Mail-Programm.
+
+### 2.12 Lern-System des Chatbots (deterministisch, ohne Claude)
+
+Ziel: Der Admin sieht Probleme und häufige Fragen, ändert das Verhalten über feste Bausteine und prüft jede Änderung
+mit Testfragen. Nichts ändert sich automatisch; der Admin entscheidet und klickt. Rolle, Grenzen, Datenschutz und
+Guardrails bleiben im Code (nicht über diese Tabellen änderbar).
+
+**Neue Spalten in `chat_logs`:**
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `flags` | text[] | Standard: leer; höchstens 10 Einträge aus Kleinbuchstaben und `_` (offen für neue Regeln). Die Arten legt die Liste `PROBLEM_REGELN` in der Funktion fest: `fehler`, `abgeschnitten`, `ohne_format`, `zu_lang`, `unverstanden`, `schleife`, `antwort_wiederholt`, `wissensluecke`, `falsche_sprache`, `langsam`, `beleidigend`, `angriff` und das positive Signal `positiv` (Kunde bedankt sich) | `{zu_lang}` |
+| `answer_source` | text | Pflicht; `claude` oder `feste_antwort`; Standard: `claude` | `feste_antwort` |
+| `purpose` | text | zusätzlich erlaubt: `test` (Testlauf aus der Verwaltung) | `test` |
+
+**`chat_settings`** (genau eine Zeile, `id` = 1): `max_sentences` integer 1–6 (Standard 3; ab wann „zu lang“),
+`hard_trim` boolean (Standard falsch; wahr = Antwort im Code auf `max_sentences` Sätze kürzen), `max_details` integer
+0–10 (Standard 4; Produkte mit Beschreibung), `budget_cents` integer ≥ 0 (Standard 500 = 5 $ im Monat),
+`updated_at` timestamptz.
+
+**`chat_fixed_answers`:** `id`, `created_at`, `question` text 3–300 (Beispielfrage), `answer` text 1–600, `active`
+boolean (Standard wahr), `hits` integer ≥ 0 (wie oft ausgeliefert). **Passt**, wenn die Kundenfrage genau dieselben
+Suchwörter hat wie die Beispielfrage (Füllwörter zählen nicht). „Was kostet der Versand?“ passt also auf „Versand
+kosten?“, aber nicht auf „Was kostet der Versand nach Österreich?“ (ein Wort mehr). Dann antwortet die Funktion
+ohne Claude: gratis, sofort, immer gleich.
+
+**`chat_glossary`:** `id`, `created_at`, `term_de` text 2–60, `term_en` text 2–60, `active` boolean. Wird als Daten an
+die Anweisung gehängt.
+
+**`chat_search_words`:** `id`, `created_at`, `word` text 3–40, `product_id` text → `products.id` (wird mit dem
+Produkt gelöscht), `active` boolean. Kommt `word` in der Frage vor, bekommt das Produkt seine Beschreibung
+(z. B. „einschlafen“ → `g-schlummertee`).
+
+**`chat_tests`:** `id`, `created_at`, `question` text 3–500, `must` text[] (Muster, die vorkommen müssen), `must_not`
+text[] (Muster, die nicht vorkommen dürfen), `expected_action` text (`keine`, `kontaktformular` oder leer = egal),
+`source` text (`manuell`, `feste_antwort`, `glossar`, `suchwort`, `problem`), `active` boolean, `last_result` text
+(`ok`, `fehler`, leer), `last_answer` text ≤ 4000, `last_run` timestamptz. Muster sind reguläre Ausdrücke ohne
+Groß-/Kleinschreibung, wie in `chatbot/testlauf.ps1`.
+
+**Rechte:** Alle fünf Tabellen: Row Level Security an; lesen, anlegen, ändern und löschen nur der Admin. Die
+Service-Rolle (Funktion `chat`) liest `chat_settings`, aktive `chat_fixed_answers`, `chat_glossary`,
+`chat_search_words` und darf bei festen Antworten nur `hits` hochzählen (Funktion `chat_fixed_answer_hit`). Den
+Testlauf startet der Admin mit seiner Anmeldung; die Funktion liest und schreibt `chat_tests` mit dieser Anmeldung.
+**Feedback (neue Spalten in `chat_logs`):** `feedback` smallint (`1` = gut, `-1` = schlecht, leer = keine Stimme),
+`feedback_reason` text (nur bei `-1`: `stimmt_nicht`, `hilft_nicht`, `zu_lang`, `anderes` oder leer), `feedback_at`
+timestamptz (Pflicht, sobald eine Stimme da ist). Kein Freitext. Die Funktion trägt die Stimme über Gespräch und
+Fragenummer ein (nur diese drei Spalten, nur Zeilen der letzten 24 Stunden). Gelöscht wird mit dem Protokoll.
+
+**`chat_texts`:** `id`, `created_at`, `kind` (`paar` oder `danke`), `lang` (`de` oder `en`), `good` text, `bad` text,
+`icon` text (Schlüssel der Zeichnung im Chatfenster, z. B. `kluntje`; nur Kleinbuchstaben und `_`), `active` boolean. Paar: `good` und `bad` je 1–14 Zeichen (passt auf 320 px). Danke: nur `good`, 1–40 Zeichen.
+Die Funktion wählt je Gespräch ein festes Paar (gleich für alle Antworten des Gesprächs) in der Sprache der Antwort.
+
+**`chat_ignored_conversations`:** `conversation_id` uuid (Primärschlüssel), `created_at`, `note` text ≤ 200. Wird nach
+30 Tagen gelöscht (Cron).
+
+**Auswertung:** `public.chat_feedback()` liefert dem Admin Stimmen (7 Tage, 7 Tage davor, ignoriert), Gründe,
+Urteile je Gespräch (gelöst, unklar, gescheitert) und Beispiele mit „schlecht“. Nicht gewertet werden Gespräche mit
+den Problemarten `beleidigend` oder `angriff`, mit Spam (≥ 5 Mal „schlecht“ in einer Minute) oder vom Admin
+ausgeschlossene. `public.chat_probleme()` liefert dem Admin Probleme je Art (letzte 7 und die 7 Tage davor),
+Beispiele mit der Antwort davor und die häufigsten Fragen (gleicher Wortlaut ohne Satzzeichen).
 
 ---
 
@@ -461,9 +563,14 @@ Workshop. Das zeigt das Diagramm nicht, dafür sorgt die Regel in `order_items`.
 | `orders` | – | eigene lesen | alle lesen, Status ändern |
 | `order_items` | – | eigene lesen | alle lesen |
 | `tracking_events` | eintragen | eintragen | lesen, löschen (eintragen nicht) |
-| `chat_logs` | – | – | – (nur im Supabase-Dashboard; die Funktion `chat` schreibt mit der Service-Rolle) |
+| `chat_logs` | – | – | lesen (die Funktion `chat` schreibt mit der Service-Rolle) |
+| `contact_requests` | – (Eintragen nur über die Funktion `chat`) | – | lesen, Status und Entwurf ändern, löschen |
+| `chat_settings`, `chat_fixed_answers`, `chat_glossary`, `chat_search_words`, `chat_tests`, `chat_texts`, `chat_ignored_conversations` | – | – | lesen, anlegen, ändern, löschen (Einstellungen: nur ändern) |
 
-**Edge Function `chat` (Service-Rolle, nur auf dem Server):** `chat_logs` eintragen, `workshops` lesen, sonst nichts.
+**Edge Function `chat`:** liest Produkte, Kategorien und Workshops mit dem **öffentlichen Schlüssel** (wie ein
+Besucher: nur aktive, nur öffentliche Spalten). Mit der Service-Rolle (nur auf dem Server): `chat_logs` und
+`contact_requests` eintragen, dazu je `conversation_id` und `created_at` lesen (Bremsen gegen Missbrauch), sonst
+nichts. Für den Antwortentwurf nutzt sie die Anmeldung des Admins: Dann prüfen die Policies, ob er Admin ist.
 
 Der Schlüssel zur Datenbank (Publishable Key) steht öffentlich im Code der Seite: Schützen können nur diese Regeln
 in der Datenbank. Jede Tabelle hat Row Level Security an; was nicht ausdrücklich erlaubt ist, ist verboten.
@@ -547,12 +654,16 @@ laufen.
 | `04_admin.sql` | macht ein registriertes Konto zum Admin; die Adresse nur im SQL Editor eintragen |
 | `05_statistik_leeren.sql` | löscht alle Ereignisse in `tracking_events`, z. B. Testklicks vor dem Veröffentlichen (nicht rückgängig zu machen) |
 | `06_chat_logs.sql` | `chat_logs` (Abschnitt 2.10), alle Rechte entzogen, Texte nach 30 Tagen leeren |
+| `07_chatbot_schaerfen.sql` | `contact_requests` (Abschnitt 2.11), neue Spalten in `chat_logs`, Lesen für den Admin, Rechte der Funktion neu (Tag 54), Funktion `chat_statistik()` |
+| `08_chatbot_lernen.sql` | Lern-System (Abschnitt 2.12): Spalten `flags`, `answer_source`, Feedback-Spalten, sieben Tabellen, Startwerte, Funktionen `chat_probleme()` und `chat_feedback()` |
 
 **Funktionen in der Datenbank:**
 - `private.is_admin()`: Ist die angemeldete Person Admin? Grundlage aller Admin-Regeln.
 - `private.handle_new_user()`: legt bei der Registrierung das Profil an (Trigger auf `auth.users`).
 - `public.tracking_statistik()`: zählt für den Tab „Statistik“ und gibt nur Summen zurück. Alle außer dem Admin
   bekommen Fehler 42501.
+- `public.chat_statistik()`: Kosten, Tokens, Fehler und Nutzung des Chatbots für den Tab „Chatbot“, nur Summen.
+  Alle außer dem Admin bekommen Fehler 42501.
 
 **Website und Datenbank:** Die Produkte stehen weiter auch in `docs/js/produkte.js` (Bilder, Inhalte, Gestaltung
 und Vorlage, falls die Datenbank nicht antwortet). Name, Kurztext, Preis und „im Shop“ (`active`) kommen aus der

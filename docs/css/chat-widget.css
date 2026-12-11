@@ -54,6 +54,31 @@ body.einwilligung-offen .tdk-chat-fenster { display: none; }
   background: var(--tdk-farbe);
   color: #fff;
 }
+/* Bild von Tudèle (js/tudele-avatar.js): rund, im Kopf links, im Knopf vor dem Namen */
+.tdk-avatar {
+  display: block;
+  border-radius: 50%;
+  background: #f7f1ea;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85);
+  object-fit: cover;
+  flex: none;
+}
+.tdk-avatar-kopf {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  transform: translateY(-50%);
+}
+.tdk-chat-kopf.mit-bild { padding-left: 64px; min-height: 40px; }
+.tdk-chat-knopf:has(.tdk-avatar-knopf) {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 18px 6px 6px;
+}
+.tdk-avatar-knopf { width: 36px; height: 36px; }
 .tdk-chat-titel { font-weight: 600; }
 .tdk-chat-untertitel { font-size: 12px; opacity: 0.9; }
 .tdk-chat-schliessen {
@@ -147,6 +172,43 @@ body.einwilligung-offen .tdk-chat-fenster { display: none; }
   text-align: right;
 }
 
+/* Kontaktformular im Chat (erscheint bei der Aktion "kontaktformular") */
+.tdk-kontakt {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px;
+  background: #fff;
+  border: 1px solid var(--tdk-farbe);
+  border-radius: 10px;
+}
+.tdk-kontakt-titel { margin: 0 0 4px; font-weight: 600; }
+.tdk-kontakt-label { font-size: 13px; font-weight: 600; }
+.tdk-kontakt-feld {
+  font: inherit;
+  padding: 6px 8px;
+  min-height: 32px; /* Tippfläche groß genug, auch auf dem Handy */
+  border: 1px solid var(--tdk-rand);
+  border-radius: 8px;
+  min-width: 0;
+  resize: vertical;
+}
+.tdk-kontakt-feld[aria-invalid="true"] { border-color: #b00020; }
+.tdk-kontakt-hinweis { margin: 4px 0 0; font-size: 12px; color: #555; }
+.tdk-kontakt-hinweis a { color: var(--tdk-farbe); }
+.tdk-kontakt-meldung { margin: 2px 0 0; font-size: 13px; }
+.tdk-kontakt-knoepfe { display: flex; gap: 8px; margin-top: 6px; }
+.tdk-kontakt-abbrechen {
+  border: 1px solid var(--tdk-rand);
+  border-radius: 8px;
+  padding: 8px 12px;
+  background: #fff;
+  color: var(--tdk-text);
+  font: inherit;
+  cursor: pointer;
+}
+
 /* Name: am Computer „Kaffeekränzchen mit Tudèle“, auf dem Handy „Café Tudèle“ */
 .tdk-name-kurz { display: none; }
 @media (max-width: 767px) {
@@ -160,3 +222,158 @@ body.einwilligung-offen .tdk-chat-fenster { display: none; }
   .tdk-chat-knopf { right: 8px; bottom: 8px; }
   .tdk-chat-bot, .tdk-chat-nutzer { max-width: 92%; }
 }
+
+/* Feedback unter Tudèles Antworten: Bild + Wort, gewählt farbig hinterlegt */
+.tdk-feedback { align-self: flex-start; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -2px 0 4px; }
+.tdk-fb-knopf { display: inline-flex; align-items: center; gap: 5px; min-height: 40px; padding: 0 12px 0 5px; border: 1.5px solid var(--tdk-rand); border-radius: 20px; background: #fff; color: #4a2e1a; font: inherit; font-size: .85rem; cursor: pointer; }
+.tdk-fb-knopf svg { width: 32px; height: 32px; flex: none; overflow: visible; }
+.tdk-fb-knopf:hover { border-color: #6b4226; }
+.tdk-fb-knopf:focus-visible, .tdk-fb-grund:focus-visible { outline: 3px solid #22365a; outline-offset: 2px; }
+.tdk-fb-gut.tdk-an { background: #fff1c4; border-color: #b8860b; }
+.tdk-fb-schlecht.tdk-an { background: #e4eaed; border-color: #5b6f7a; }
+.tdk-fb-status { font-size: .8rem; color: #6b4226; }
+.tdk-fb-gruende { align-self: flex-start; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0 0 6px; }
+.tdk-fb-frage { font-size: .8rem; color: #555; }
+.tdk-fb-grund { min-height: 32px; padding: 0 10px; border: 1px solid var(--tdk-rand); border-radius: 16px; background: #fff; color: #333; font: inherit; font-size: .8rem; cursor: pointer; }
+.tdk-fb-grund:hover { border-color: #6b4226; }
+/* Bewegung der Knopf-Bilder: jedes Motiv bewegt sich auf seine Art (Teile aus js/tudele-bilder.js).
+   Startet beim Klick (Klasse tdk-an), läuft einmal, danach steht das Bild wieder still.
+   Das Bild im Stillstand zeigt schon das Ergebnis; die Bewegung erzählt, wie es dazu kam. */
+.tdk-fb-knopf:active { transform: scale(.96); }
+.tdk-fb-knopf svg [class^="tdk-"], .tdk-fb-knopf svg [class*=" tdk-"] { transform-box: fill-box; transform-origin: center; }
+.tdk-an .tdk-spaeter { animation-delay: .18s !important; }
+.tdk-an .tdk-noch-spaeter { animation-delay: .36s !important; }
+
+/* Leuchtfeuer: Lichthof pulsiert, Strahlen blitzen, Funken / Licht flackert aus, Nebel zieht herein */
+.tdk-an .tdk-glut { animation: tdk-glut 1.2s ease-in-out; }
+@keyframes tdk-glut { 50% { transform: scale(1.3); opacity: .85; } }
+.tdk-an .tdk-strahl { animation: tdk-blitz 1.1s ease-out; }
+@keyframes tdk-blitz { 0% { opacity: .1; } 20% { opacity: 1; } 40% { opacity: .25; } 60%, 100% { opacity: 1; } }
+.tdk-an .tdk-funkel { animation: tdk-funkel .8s ease-out; }
+@keyframes tdk-funkel { from { opacity: 0; transform: scale(.2); } 50% { opacity: 1; transform: scale(1.7) rotate(45deg); } }
+.tdk-flacker { opacity: 0; }
+.tdk-an .tdk-flacker { animation: tdk-flacker 1.2s linear; }
+@keyframes tdk-flacker { 0% { opacity: 1; } 25% { opacity: .2; } 35% { opacity: .9; } 55% { opacity: .1; } 65% { opacity: .5; } 100% { opacity: 0; } }
+.tdk-an .tdk-nebel-l { animation: tdk-von-links 1.4s ease-out; }
+.tdk-an .tdk-nebel-r { animation: tdk-von-rechts 1.4s ease-out; }
+@keyframes tdk-von-links { from { transform: translateX(-12px); opacity: 0; } }
+@keyframes tdk-von-rechts { from { transform: translateX(12px); opacity: 0; } }
+
+/* Kluntje: plumpst rein, spritzt, Dampf steigt / fällt daneben, Tasse kippt um, Tee läuft aus */
+.tdk-an .tdk-fall { animation: tdk-fall .5s cubic-bezier(.55, 0, 1, .45); }
+@keyframes tdk-fall { from { transform: translateY(-10px); opacity: 0; } 20% { opacity: 1; } }
+.tdk-spritz { opacity: 0; }
+.tdk-an .tdk-spritz { animation: tdk-spritz .45s .48s ease-out; }
+@keyframes tdk-spritz { from { opacity: 1; transform: translateY(2px) scale(.5); } to { opacity: 0; transform: translateY(-3px) scale(1.2); } }
+.tdk-an .tdk-dampf { animation: tdk-dampf 1.3s ease-out .4s backwards; }
+@keyframes tdk-dampf { from { transform: translateY(3px); opacity: 0; } }
+.tdk-an .tdk-daneben { animation: tdk-daneben 1.4s ease-in-out; }
+@keyframes tdk-daneben { 0% { transform: translate(8px, -24px); opacity: 0; } 8% { opacity: 1; } 28% { transform: translate(7px, -10px); } 50% { transform: translate(2px, -7px); } 66% { transform: translate(0, 0); } 76% { transform: translate(0, -1.5px); } 86% { transform: none; } }
+.tdk-fb-knopf svg .tdk-kippe { transform-box: view-box; transform-origin: 13px 25px; }
+.tdk-an .tdk-kippe { animation: tdk-kippe 1.4s ease-in-out; }
+@keyframes tdk-kippe { 0%, 30% { transform: rotate(-90deg); } 62% { transform: rotate(6deg); } 78% { transform: rotate(-2deg); } 100% { transform: none; } }
+.tdk-lache { transform-origin: 0 50% !important; }
+.tdk-an .tdk-lache { animation: tdk-lache 1.6s ease-out; }
+@keyframes tdk-lache { 0%, 55% { transform: scaleX(0); } }
+
+/* Windsack: flattert, Böen ziehen vorbei / hängt schlaff und pendelt aus */
+.tdk-flatter { transform-origin: 0 50% !important; }
+.tdk-an .tdk-flatter { animation: tdk-flatter .22s ease-in-out 6 alternate; }
+@keyframes tdk-flatter { from { transform: skewY(0); } to { transform: skewY(-6deg) scaleY(.9); } }
+.tdk-an .tdk-wind { animation: tdk-wind .7s ease-out 2; }
+@keyframes tdk-wind { from { transform: translateX(-8px); opacity: 0; } 50% { opacity: 1; } to { transform: translateX(6px); opacity: 0; } }
+.tdk-schlaff { transform-origin: 0 0 !important; }
+.tdk-an .tdk-schlaff { animation: tdk-pendeln 1.8s ease-out; }
+@keyframes tdk-pendeln { 20% { transform: rotate(9deg); } 45% { transform: rotate(-5deg); } 70% { transform: rotate(2deg); } }
+
+/* Fischbrötchen: Deckel hebt sich und klappt zu / Gräte klappert */
+.tdk-deckel { transform-origin: 0 100% !important; }
+.tdk-an .tdk-deckel { animation: tdk-deckel .7s ease-in-out; }
+@keyframes tdk-deckel { 40% { transform: translateY(-4px) rotate(-14deg); } 75% { transform: translateY(.5px); } }
+.tdk-an .tdk-wackel { animation: tdk-wackel .09s linear 8 alternate; }
+@keyframes tdk-wackel { from { transform: translateX(-1.2px) rotate(-2deg); } to { transform: translateX(1.2px) rotate(2deg); } }
+
+/* Wetter: Strahlen drehen, Sonne glüht / Tropfen fallen nacheinander aus der Wolke */
+.tdk-an .tdk-strahlen { animation: tdk-drehen 1.2s ease-in-out; }
+@keyframes tdk-drehen { to { transform: rotate(45deg); } }
+.tdk-an .tdk-kern { animation: tdk-gluehen 1.2s ease-in-out; }
+@keyframes tdk-gluehen { 50% { transform: scale(1.15); fill: #ffe9a0; } }
+.tdk-an .tdk-tropfen { animation: tdk-tropfen .55s ease-in 3; }
+@keyframes tdk-tropfen { from { transform: translateY(-5px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(4px); opacity: 0; } }
+
+/* Paket: Schleife bindet sich / Kordel vertüdelt sich */
+.tdk-schleife { stroke-dasharray: 42; }
+.tdk-an .tdk-schleife { animation: tdk-binden .8s ease-out; }
+@keyframes tdk-binden { from { stroke-dashoffset: 42; } to { stroke-dashoffset: 0; } }
+.tdk-an .tdk-tuedel { animation: tdk-tuedel 1s ease-in-out; }
+@keyframes tdk-tuedel { 20% { transform: rotate(-14deg) scale(1.05); } 45% { transform: rotate(12deg); } 70% { transform: rotate(-6deg) scale(.95); } }
+
+/* Möwe: zwinkert, lupft die Mütze / Sterne kreisen um den Kopf */
+.tdk-an .tdk-zwinker { animation: tdk-zwinkern .5s ease-in-out .25s; }
+@keyframes tdk-zwinkern { 50% { transform: scaleY(.1); } }
+.tdk-muetze { transform-origin: 0 100% !important; }
+.tdk-an .tdk-muetze { animation: tdk-muetze .8s ease-in-out; }
+@keyframes tdk-muetze { 40% { transform: translateY(-3px) rotate(-16deg); } }
+.tdk-fb-knopf svg .tdk-sterne { transform-box: view-box; transform-origin: 20px 5px; }
+.tdk-an .tdk-sterne { animation: tdk-kreisen 1s linear 2; }
+@keyframes tdk-kreisen { to { transform: rotate(360deg); } }
+
+/* Segelschiff: segelt an den Steg / läuft auf den Felsen, wackelt, kippt und sinkt halb */
+.tdk-an .tdk-ansegeln { animation: tdk-ansegeln 1.4s ease-out; }
+@keyframes tdk-ansegeln { from { transform: translate(-14px, 0); } 30% { transform: translate(-9px, -1px) rotate(-3deg); } 60% { transform: translate(-3px, 0) rotate(2deg); } 85% { transform: translate(0, -.5px); } }
+.tdk-an .tdk-kielwasser { animation: tdk-kielwasser 1.4s ease-out; }
+@keyframes tdk-kielwasser { from { transform: translateX(-10px); opacity: 0; } 40% { opacity: 1; } }
+.tdk-an .tdk-welle { animation: tdk-welle .6s ease-in-out 3 alternate; }
+@keyframes tdk-welle { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
+.tdk-fb-knopf svg .tdk-schiffbruch { transform-box: view-box; transform-origin: 22px 22px; }
+.tdk-an .tdk-schiffbruch { animation: tdk-schiffbruch 2s ease-in-out; }
+@keyframes tdk-schiffbruch { 0% { transform: translate(-12px, -2.6px) rotate(18deg); } 38% { transform: translate(0, -2.6px) rotate(18deg); } 42% { transform: translate(-1px, -2.6px) rotate(14deg); } 46% { transform: translate(.5px, -2.6px) rotate(20deg); } 50% { transform: translate(0, -2.6px) rotate(17deg); } 100% { transform: none; } }
+.tdk-an .tdk-truemmer { animation: tdk-truemmer 2s ease-out; }
+@keyframes tdk-truemmer { 0%, 48% { transform: translate(8px, -3px); opacity: 0; } 70% { opacity: 1; } }
+
+/* Gezeiten: Boot schaukelt / kippt im Watt, Pfütze trocknet */
+.tdk-schaukeln, .tdk-kippen { transform-origin: 50% 100% !important; }
+.tdk-an .tdk-schaukeln { animation: tdk-schaukeln 1.6s ease-in-out; }
+@keyframes tdk-schaukeln { 20% { transform: rotate(-8deg); } 45% { transform: rotate(7deg); } 70% { transform: rotate(-4deg); } }
+.tdk-an .tdk-kippen { animation: tdk-kippen 1.2s ease-in-out; }
+@keyframes tdk-kippen { 35% { transform: rotate(12deg); } 60% { transform: rotate(8deg); } 80% { transform: rotate(11deg); } }
+.tdk-an .tdk-pfuetze { animation: tdk-pfuetze 1.4s ease-in-out; }
+@keyframes tdk-pfuetze { 50% { transform: scaleX(.35); opacity: .6; } }
+
+/* Kescher: Netz federt, ein Fisch springt / Möwe klaut den Fisch, Schiss fällt ins Netz */
+.tdk-an .tdk-netz { animation: tdk-federn .5s ease-out; }
+@keyframes tdk-federn { 40% { transform: translateY(2px); } 70% { transform: translateY(-1px); } }
+.tdk-an .tdk-sprung { animation: tdk-sprung .9s ease-out; }
+@keyframes tdk-sprung { from { transform: translate(-2px, 12px) rotate(-50deg); opacity: 0; } 30% { opacity: 1; } 60% { transform: translate(0, -2px) rotate(-10deg); } }
+.tdk-an .tdk-klau { animation: tdk-klau 1.8s ease-in-out; }
+@keyframes tdk-klau { 0% { transform: translate(16px, -8px); opacity: 0; } 10% { opacity: 1; } 32%, 40% { transform: translate(8px, 9px); } 100% { transform: none; } }
+.tdk-an .tdk-beute { animation: tdk-beute 1.8s ease-in-out; }
+@keyframes tdk-beute { 0%, 40% { transform: translate(8px, 9px); } 100% { transform: none; } }
+.tdk-fluegel { transform-origin: 50% 100% !important; }
+.tdk-an .tdk-fluegel { animation: tdk-fluegel .2s ease-in-out 9 alternate; }
+@keyframes tdk-fluegel { to { transform: scaleY(-.6); } }
+.tdk-an .tdk-schiss { animation: tdk-schiss 1.8s ease-in; }
+@keyframes tdk-schiss { 0%, 58% { transform: translate(-6px, -10px); opacity: 0; } 62% { opacity: 1; } 84% { transform: none; opacity: 1; } 88%, 100% { transform: none; opacity: 0; } }
+.tdk-platsch { transform-origin: 50% 100% !important; }
+.tdk-an .tdk-platsch { animation: tdk-platsch 1.8s ease-out; }
+@keyframes tdk-platsch { 0%, 84% { transform: scale(0); } 92% { transform: scale(1.35, .8); } }
+
+/* Fernglas: Gläser blitzen hell auf / Dunst zieht durch */
+.tdk-blitzlicht { opacity: 0; }
+.tdk-an .tdk-blitzlicht { animation: tdk-blitzlicht .7s ease-out; }
+@keyframes tdk-blitzlicht { 25% { opacity: .85; } }
+.tdk-an .tdk-glanz { animation: tdk-glanz .8s ease-out; }
+@keyframes tdk-glanz { from { opacity: 0; transform: scale(.3); } 40% { opacity: 1; transform: scale(1.8) rotate(45deg); } }
+.tdk-an .tdk-dunst { animation: tdk-welle .5s ease-in-out 4 alternate; }
+
+/* Sandburg: Fahne weht / Welle rollt heran und bricht, Burg sackt zusammen */
+.tdk-flagge { transform-origin: 0 50% !important; }
+.tdk-an .tdk-flagge { animation: tdk-flagge .25s ease-in-out 6 alternate; }
+@keyframes tdk-flagge { from { transform: scaleX(1) skewY(0); } to { transform: scaleX(.8) skewY(-12deg); } }
+.tdk-an .tdk-woge { animation: tdk-woge 1.3s ease-in-out; }
+@keyframes tdk-woge { from { transform: translateX(-16px); opacity: 0; } 60% { transform: translateX(2px); opacity: 1; } }
+.tdk-zerfliessen { transform-origin: 50% 100% !important; }
+.tdk-an .tdk-zerfliessen { animation: tdk-sacken 1.3s ease-in-out; }
+@keyframes tdk-sacken { 0%, 45% { transform: scaleY(2.2); } 100% { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) { .tdk-fb-knopf svg * { animation: none !important; } }

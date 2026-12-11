@@ -360,7 +360,7 @@ body[data-stil="minimal"] .karte { box-shadow: none; border-top: 2px solid #000;
 .tab { font: 600 1rem "Segoe UI", system-ui, sans-serif; color: var(--text); background: transparent; border: 0; border-bottom: 3px solid transparent; padding: .7rem 1rem; margin-bottom: -2px; cursor: pointer; min-height: 44px; }
 .tab[aria-selected="true"] { border-bottom-color: var(--akzent); }
 .tab-panel { padding: .5rem 0 2rem; }
-.tabelle-rahmen { overflow-x: auto; margin: 0 0 1.5rem; }
+.tabelle-rahmen { overflow-x: auto; margin: 0 0 1.5rem; position: relative; } /* relative: versteckte Screenreader-Texte (.sr) bleiben im Rahmen und schieben die Seite nicht breit */
 .tabelle { width: 100%; border-collapse: collapse; }
 .tabelle th, .tabelle td { text-align: left; padding: .6rem .7rem; border-bottom: 1px solid var(--linie); vertical-align: middle; }
 .tabelle thead th { font-size: .9rem; color: var(--text-2); }
@@ -383,6 +383,29 @@ body[data-stil="minimal"] .karte { box-shadow: none; border-top: 2px solid #000;
 .stufe-zahl { font-size: .95rem; }
 @media (max-width: 760px) { .stufe { grid-template-columns: 1fr; gap: .3rem; } }
 
+/* ---------- Verwaltung: Kontaktanfragen aus dem Chat ---------- */
+.kontaktanfragen { display: grid; gap: 1rem; margin: 0 0 1.5rem; }
+.anfrage { background: var(--karte); border: 1px solid var(--linie); border-radius: 12px; padding: 1rem; display: grid; gap: .6rem; }
+.anfrage-kopf { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: baseline; }
+.anfrage-kopf strong { font-size: 1.05rem; }
+.anfrage-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.anfrage-zeile { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.anfrage select, .anfrage textarea { font: inherit; padding: .45rem .6rem; border: 2px solid var(--linie); border-radius: 8px; background: var(--grund); color: var(--text); min-height: 44px; }
+.anfrage textarea { width: 100%; min-height: 10rem; resize: vertical; }
+.anfrage label { font-weight: 600; }
+
+/* ---------- Verwaltung: Bausteine des Chatbots ---------- */
+.baustein-form { display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: end; margin: 0 0 1rem; }
+.baustein-form label { display: grid; gap: .2rem; font-weight: 600; font-size: .9rem; flex: 1 1 14rem; }
+.baustein-form label.haken { display: flex; align-items: center; gap: .5rem; flex: 0 1 auto; }
+.baustein-form input:not([type="checkbox"]), .baustein-form textarea, .baustein-form select { font: inherit; font-weight: 400; padding: .45rem .6rem; border: 2px solid var(--linie); border-radius: 8px; background: var(--grund); color: var(--text); min-height: 44px; width: 100%; }
+.baustein-form input[type="checkbox"], #panel-chatbot .tabelle input[type="checkbox"], #panel-texte .tabelle input[type="checkbox"] { width: 1.5rem; height: 1.5rem; }
+.tabelle td.lang { max-width: 28rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ergebnis-ok { color: #1b7f3b; font-weight: 600; }
+.ergebnis-fehler { color: #b00020; font-weight: 600; }
+body[data-stil="maritim"] .ergebnis-ok { color: #7fe0a0; }
+body[data-stil="maritim"] .ergebnis-fehler { color: #ff9a9a; }
+
 /* ---------- Einwilligungsbanner ---------- */
 .einwilligung {
   position: fixed; z-index: 1000; left: 50%; bottom: 1rem; transform: translateX(-50%);
@@ -401,3 +424,9 @@ body.einwilligung-offen { padding-bottom: var(--einwilligung-hoehe, 0); }
 .fuss .link-knopf, .start-fuss .link-knopf, .ecklinks .link-knopf { color: inherit; font-size: inherit; }
 .start-fuss .link-knopf, .ecklinks .link-knopf { color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); padding: .3rem .2rem; }
 @media (max-width: 400px) { .einwilligung { padding: 1rem 1.1rem; } .einwilligung h2 { font-size: 1.15rem; } .einwilligung p { font-size: .95rem; } }
+
+/* Verwaltung, Tab „Texte“: direkt änderbare Felder und Bild-Vorschau der Wortpaare */
+.feld-zelle input, .feld-zelle textarea, .feld-zelle select { width: 100%; min-width: 9rem; min-height: 2.75rem; font: inherit; padding: .35rem .5rem; border: 1px solid #b9a58f; border-radius: 6px; background: #fff; }
+.feld-zelle textarea { min-width: 14rem; resize: vertical; }
+.bild-vorschau { display: inline-flex; gap: .25rem; }
+.bild-vorschau svg { width: 2rem; height: 2rem; }

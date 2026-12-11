@@ -30,14 +30,42 @@
     return element;
   }
 
+  // Bild von Tudèle (aus tudele-avatar.js): eine von zehn Varianten, je Browser-Sitzung ausgelost,
+  // damit sie beim Seitenwechsel gleich bleibt. Fehlt die Datei, gibt es einfach kein Bild.
+  function avatarNummer() {
+    const A = window.TUDELE_AVATARE;
+    if (!A) return null;
+    let nr = null;
+    try { nr = parseInt(sessionStorage.getItem("tdk-avatar"), 10); } catch (e) { /* Speicher gesperrt */ }
+    if (!(nr >= 0 && nr < A.anzahl)) {
+      nr = Math.floor(Math.random() * A.anzahl);
+      try { sessionStorage.setItem("tdk-avatar", String(nr)); } catch (e) { /* egal */ }
+    }
+    return nr;
+  }
+  const avatarNr = avatarNummer();
+  function avatar(klasse, beschreiben) {
+    if (avatarNr === null) return null;
+    const img = el("img", "tdk-avatar " + klasse);
+    img.src = window.TUDELE_AVATARE.url(avatarNr);
+    img.alt = beschreiben ? window.TUDELE_AVATARE.text(avatarNr) : ""; // im Knopf nur Schmuck
+    img.width = 40;
+    img.height = 40;
+    return img;
+  }
+
   const knopf = mitName(el("button", "tdk-chat-knopf"));
   knopf.type = "button";
+  const knopfBild = avatar("tdk-avatar-knopf", false);
+  if (knopfBild) knopf.insertBefore(knopfBild, knopf.firstChild);
 
   const fenster = el("section", "tdk-chat-fenster");
   fenster.hidden = true;
   fenster.setAttribute("aria-label", "Kaffeekränzchen mit Tudèle, der KI-Assistentin von Tüdelkaffe");
 
   const kopf = el("header", "tdk-chat-kopf");
+  const kopfBild = avatar("tdk-avatar-kopf", true);
+  if (kopfBild) { kopf.appendChild(kopfBild); kopf.classList.add("mit-bild"); }
   kopf.appendChild(mitName(el("div", "tdk-chat-titel")));
   kopf.appendChild(el("div", "tdk-chat-untertitel", "KI-Assistentin"));
   const schliessen = el("button", "tdk-chat-schliessen", "×");
@@ -48,7 +76,7 @@
   // KI-Hinweis: sichtbar, bevor die erste Frage gestellt wird
   const hinweis = el("div", "tdk-chat-hinweis");
   hinweis.appendChild(el("p", null, "Du chattest mit einer KI. Antworten können Fehler enthalten."));
-  hinweis.appendChild(el("p", null, "Bitte gib keine persönlichen Daten ein. Fragen und Antworten werden 30 Tage gespeichert."));
+  hinweis.appendChild(el("p", null, "Bitte schreib keine persönlichen Daten in den Chat (dafür gibt es bei Bedarf ein Formular). Fragen und Antworten werden 30 Tage gespeichert."));
 
   const nachrichten = el("div", "tdk-chat-nachrichten");
   nachrichten.setAttribute("aria-live", "polite");
@@ -120,6 +148,7 @@
     if (!text || text.length > MAX_ZEICHEN || beschaeftigt) return;
     beschaeftigt = true;
     frageNr += 1;
+    const nr = frageNr;
     eingabe.value = "";
     zaehler.textContent = "0 / " + MAX_ZEICHEN;
     nachrichtAnzeigen("user", text);
@@ -144,6 +173,9 @@
         verlauf.push({ rolle: "user", text: text });
         verlauf.push({ rolle: "assistant", text: daten.antwort });
         verlauf = verlauf.slice(-10);
+        // Aktion aus der festen Liste der Funktion: nur "kontaktformular" zeigt etwas an.
+        if (daten.aktion === "kontaktformular") kontaktformularZeigen();
+        if (daten.knoepfe && typeof daten.knoepfe === "object") feedbackZeigen(platz, nr, daten.knoepfe);
       } else {
         platz.textContent = daten.fehler || "Der Chat ist gerade nicht verfügbar.";
       }
@@ -152,6 +184,190 @@
     }
     nachrichten.scrollTop = nachrichten.scrollHeight;
     beschaeftigt = false;
+  }
+
+  // Feedback unter jeder Antwort: zwei Knöpfe mit Bild und Wort (Paar je Gespräch aus der
+  // Datenbank, Tab „Texte“ der Verwaltung). Bei „schlecht“ optional ein Grund aus fester Liste,
+  // kein Freitext. Gespeichert wird nur +1 oder -1 (und der Grund) in der Zeile dieser Antwort.
+  const GRUENDE = [["stimmt_nicht", "Stimmt nicht"], ["hilft_nicht", "Hilft nicht"], ["zu_lang", "Zu lang"], ["anderes", "Anderes"]];
+  const SVG_NS = "http://www.w3.org/2000/svg";
+
+  function bild(schluessel, seite) {
+    const alle = window.TUDELE_BILDER || {};
+    const paar = Object.prototype.hasOwnProperty.call(alle, schluessel) ? alle[schluessel] : alle.leuchtfeuer;
+    const svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("viewBox", "0 0 32 32");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    // Nur feste Zeichnungen aus tudele-bilder.js (eigener Code), nie Text aus der Datenbank.
+    if (paar && typeof paar[seite] === "string") svg.innerHTML = paar[seite];
+    return svg;
+  }
+
+  function feedbackSenden(nr, wert, grund) {
+    return fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ typ: "feedback", gespraech_id: gespraechId, frage_nr: nr, wert: wert, grund: grund || null }),
+    }).then(function (r) { return r.ok; }, function () { return false; });
+  }
+
+  function feedbackZeigen(antwortEl, nr, k) {
+    const text = function (t, ersatz) { return typeof t === "string" && t.trim() ? t.trim().slice(0, 40) : ersatz; };
+    const danke = Array.isArray(k.danke) && k.danke.length ? k.danke : ["Danke!"];
+    const zeile = el("div", "tdk-feedback");
+    const knoepfe = [];
+    [["gut", 1, text(k.gut, "Hilft"), "Antwort hilft"], ["schlecht", -1, text(k.schlecht, "Hilft nicht"), "Antwort hilft nicht"]].forEach(function (d) {
+      const b = el("button", "tdk-fb-knopf tdk-fb-" + d[0]);
+      b.type = "button";
+      b.setAttribute("aria-pressed", "false");
+      b.setAttribute("aria-label", d[3] + " (" + d[2] + ")");
+      b.title = d[3];
+      b.appendChild(bild(typeof k.bild === "string" ? k.bild : "leuchtfeuer", d[0]));
+      b.appendChild(el("span", "", d[2]));
+      b.addEventListener("click", function () { waehlen(b, d[1]); });
+      knoepfe.push(b);
+      zeile.appendChild(b);
+    });
+    const status = el("span", "tdk-fb-status");
+    status.setAttribute("role", "status");
+    zeile.appendChild(status);
+    const gruende = el("div", "tdk-fb-gruende");
+    gruende.hidden = true;
+    gruende.appendChild(el("span", "tdk-fb-frage", "Was war los?"));
+    GRUENDE.forEach(function (g) {
+      const c = el("button", "tdk-fb-grund", g[1]);
+      c.type = "button";
+      c.addEventListener("click", function () {
+        feedbackSenden(nr, -1, g[0]).then(function (ok) {
+          gruende.hidden = true;
+          status.textContent = ok ? danke[Math.floor(Math.random() * danke.length)] : "Ging gerade nicht, sorry.";
+        });
+      });
+      gruende.appendChild(c);
+    });
+
+    function waehlen(b, wert) {
+      knoepfe.forEach(function (x) { x.classList.remove("tdk-an"); x.setAttribute("aria-pressed", "false"); });
+      void b.offsetWidth; // Animation neu starten
+      b.classList.add("tdk-an");
+      b.setAttribute("aria-pressed", "true");
+      feedbackSenden(nr, wert, null).then(function (ok) {
+        if (!ok) { status.textContent = "Ging gerade nicht, sorry."; return; }
+        status.textContent = danke[Math.floor(Math.random() * danke.length)];
+        gruende.hidden = wert !== -1;
+        nachrichten.scrollTop = nachrichten.scrollHeight;
+      });
+    }
+
+    antwortEl.insertAdjacentElement("afterend", zeile);
+    zeile.insertAdjacentElement("afterend", gruende);
+  }
+
+  // Kontaktformular im Chat:  // Kontaktformular im Chat: erscheint, wenn Tudèle die Aktion "kontaktformular" meldet
+  // (Wunsch nach einem Menschen, Reklamation, Bestellung, Unzufriedenheit).
+  // Höchstens ein offenes Formular; gesendet wird an die Funktion, die in contact_requests speichert.
+  let formularOffen = null;
+
+  function feld(form, typ, name, beschriftung, max) {
+    const id = "tdk-kontakt-" + name;
+    const label = el("label", "tdk-kontakt-label", beschriftung);
+    label.htmlFor = id;
+    const eingabe = el(typ === "textarea" ? "textarea" : "input", "tdk-kontakt-feld");
+    if (typ !== "textarea") eingabe.type = typ;
+    else eingabe.rows = 3;
+    eingabe.id = id;
+    eingabe.name = name;
+    eingabe.required = true;
+    eingabe.maxLength = max;
+    if (name === "name") eingabe.autocomplete = "name";
+    if (name === "email") eingabe.autocomplete = "email";
+    form.appendChild(label);
+    form.appendChild(eingabe);
+    return eingabe;
+  }
+
+  function kontaktformularZeigen() {
+    if (formularOffen) {
+      formularOffen.scrollIntoView({ block: "nearest" });
+      return;
+    }
+    const form = el("form", "tdk-kontakt");
+    form.setAttribute("aria-label", "Kontaktformular");
+    form.noValidate = true;
+    form.appendChild(el("p", "tdk-kontakt-titel", "Nachricht an das Team"));
+    const name = feld(form, "text", "name", "Name", 100);
+    const email = feld(form, "email", "email", "E-Mail", 200);
+    const anliegen = feld(form, "textarea", "anliegen", "Dein Anliegen", 2000);
+
+    // Zweck, Löschfrist und Link zur Datenschutzerklärung, bevor jemand etwas abschickt
+    const zweck = el("p", "tdk-kontakt-hinweis",
+      "Wir nutzen deine Angaben nur, um dir zu antworten. Erledigte Anfragen löschen wir nach 30 Tagen. ");
+    const link = el("a", null, "Datenschutz");
+    link.href = "datenschutz.html#kontaktformular";
+    link.target = "_blank";
+    link.rel = "noopener";
+    zweck.appendChild(link);
+    form.appendChild(zweck);
+
+    const meldung = el("p", "tdk-kontakt-meldung");
+    meldung.setAttribute("role", "status");
+    meldung.hidden = true;
+    form.appendChild(meldung);
+
+    const knoepfe = el("div", "tdk-kontakt-knoepfe");
+    const absenden = el("button", "tdk-chat-senden", "Absenden");
+    absenden.type = "submit";
+    const abbrechen = el("button", "tdk-kontakt-abbrechen", "Abbrechen");
+    abbrechen.type = "button";
+    knoepfe.appendChild(absenden);
+    knoepfe.appendChild(abbrechen);
+    form.appendChild(knoepfe);
+
+    function sagen(text) {
+      meldung.textContent = text;
+      meldung.hidden = !text;
+    }
+
+    abbrechen.addEventListener("click", function () {
+      form.remove();
+      formularOffen = null;
+    });
+
+    form.addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      const werte = { name: name.value.trim(), email: email.value.trim(), anliegen: anliegen.value.trim() };
+      [name, email, anliegen].forEach(function (f) { f.removeAttribute("aria-invalid"); });
+      if (!werte.name) { name.setAttribute("aria-invalid", "true"); name.focus(); sagen("Bitte gib deinen Namen an."); return; }
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(werte.email)) { email.setAttribute("aria-invalid", "true"); email.focus(); sagen("Bitte gib eine gültige E-Mail-Adresse an."); return; }
+      if (!werte.anliegen) { anliegen.setAttribute("aria-invalid", "true"); anliegen.focus(); sagen("Bitte beschreib kurz dein Anliegen."); return; }
+
+      absenden.disabled = true;
+      sagen("Wird gesendet …");
+      try {
+        const res = await fetch(ENDPOINT, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ typ: "kontakt", gespraech_id: gespraechId, name: werte.name, email: werte.email, anliegen: werte.anliegen }),
+        });
+        const daten = await res.json().catch(function () { return {}; });
+        if (res.ok && daten.ok) {
+          form.remove();
+          formularOffen = null;
+          nachrichtAnzeigen("assistant", "Danke, " + werte.name + "! Deine Nachricht ist beim Team angekommen. Wir melden uns per E-Mail bei dir.");
+          return;
+        }
+        sagen(daten.fehler || "Das hat leider nicht geklappt. Bitte versuche es später noch einmal.");
+      } catch (e) {
+        sagen("Das hat leider nicht geklappt. Bitte versuche es später noch einmal.");
+      }
+      absenden.disabled = false;
+    });
+
+    nachrichten.appendChild(form);
+    formularOffen = form;
+    nachrichten.scrollTop = nachrichten.scrollHeight;
+    name.focus();
   }
 
   oeffnen(false);

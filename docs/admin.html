@@ -6,7 +6,7 @@
 <title>Verwaltung – Tüdelkaffe (Demo-Shop)</title>
 <meta name="description" content="Verwaltung des Demo-Shops Tüdelkaffe, nur für Admins.">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="css/stil.css?v=2026-12-04">
+<link rel="stylesheet" href="css/stil.css?v=2026-12-10d">
 </head>
 <body data-stil="maritim">
 <div class="demo" role="note">Fiktiver Demo-Shop – keine echten Bestellungen.<span class="demo-lang"> Alle Produkte, Preise und Daten sind erfunden.</span></div>
@@ -49,6 +49,8 @@
         <button class="tab" type="button" role="tab" id="tab-produkte" aria-controls="panel-produkte" aria-selected="true">Produkte</button>
         <button class="tab" type="button" role="tab" id="tab-kunden" aria-controls="panel-kunden" aria-selected="false" tabindex="-1">Kunden</button>
         <button class="tab" type="button" role="tab" id="tab-statistik" aria-controls="panel-statistik" aria-selected="false" tabindex="-1">Statistik</button>
+        <button class="tab" type="button" role="tab" id="tab-chatbot" aria-controls="panel-chatbot" aria-selected="false" tabindex="-1">Chatbot</button>
+        <button class="tab" type="button" role="tab" id="tab-texte" aria-controls="panel-texte" aria-selected="false" tabindex="-1">Texte</button>
       </div>
 
       <div class="tab-panel" role="tabpanel" id="panel-produkte" aria-labelledby="tab-produkte" tabindex="0">
@@ -108,6 +110,194 @@
         <p><button class="knopf leise" type="button" data-statistik-neu>Neu laden</button></p>
       </div>
 
+      <div class="tab-panel" role="tabpanel" id="panel-chatbot" aria-labelledby="tab-chatbot" tabindex="0" hidden>
+        <h2>Chatbot Tudèle</h2>
+        <p>Kosten, Tokens und Fehler aus dem Chat-Protokoll, dazu die Kontaktanfragen aus dem Chat. Beides sieht nur der Admin: Die Datenbank prüft das selbst (Row Level Security). Kosten in US-Dollar, wie Anthropic abrechnet.</p>
+        <p class="konto-hinweis" role="status" data-chatbot-meldung hidden></p>
+        <div data-chatbot-inhalt hidden>
+          <p class="statistik-zeitraum" data-chatbot-zeitraum></p>
+
+          <h3>Kosten und Nutzung</h3>
+          <ul class="statistik-kacheln" data-chatbot-kacheln></ul>
+
+          <h3>Je Tag (letzte 14 Tage)</h3>
+          <div class="tabelle-rahmen">
+            <table class="tabelle">
+              <thead><tr><th scope="col">Tag</th><th scope="col">Fragen</th><th scope="col">Kosten</th><th scope="col">Fehler</th></tr></thead>
+              <tbody data-chatbot-tage></tbody>
+            </table>
+          </div>
+
+          <h3>Je Modell und Version (dieser Monat)</h3>
+          <div class="tabelle-rahmen">
+            <table class="tabelle">
+              <thead><tr><th scope="col">Modell</th><th scope="col">Version</th><th scope="col">Zweck</th><th scope="col">Anfragen</th><th scope="col">Kosten</th></tr></thead>
+              <tbody data-chatbot-versionen></tbody>
+            </table>
+          </div>
+
+          <h3>Teuerste Gespräche (dieser Monat)</h3>
+          <div class="tabelle-rahmen">
+            <table class="tabelle">
+              <thead><tr><th scope="col">Gespräch</th><th scope="col">Beginn</th><th scope="col">Fragen</th><th scope="col">Kosten</th></tr></thead>
+              <tbody data-chatbot-gespraeche></tbody>
+            </table>
+          </div>
+
+          <h3>Seiten und Geräte (dieser Monat)</h3>
+          <div class="tabelle-rahmen">
+            <table class="tabelle">
+              <thead><tr><th scope="col">Seite oder Gerät</th><th scope="col">Fragen</th></tr></thead>
+              <tbody data-chatbot-seiten></tbody>
+            </table>
+          </div>
+
+          <h3>Letzte Fehler</h3>
+          <div class="tabelle-rahmen">
+            <table class="tabelle">
+              <thead><tr><th scope="col">Zeitpunkt</th><th scope="col">Code</th><th scope="col">Zweck</th></tr></thead>
+              <tbody data-chatbot-fehler></tbody>
+            </table>
+          </div>
+        </div>
+
+        <h3>Kontaktanfragen aus dem Chat</h3>
+        <p>Antwortentwürfe schreibt Claude nur auf Knopfdruck, aus dem Anliegen ohne Name und E-Mail. Gesendet wird nichts automatisch: Du prüfst den Entwurf, änderst ihn und schickst ihn selbst aus deinem E-Mail-Programm. Erledigte Anfragen löscht die Datenbank nach 30 Tagen.</p>
+        <p class="formular-meldung" role="status" data-kontakt-meldung hidden></p>
+        <div class="kontaktanfragen" data-kontaktanfragen></div>
+
+        <h3>Feedback der Kundschaft</h3>
+        <p>Unter jeder Antwort zwei Knöpfe (Wortpaar aus dem Tab „Texte“). Gezählt werden nur Gespräche ohne Beschimpfung, ohne Angriff, ohne Klick-Spam (5 „schlecht“ in einer Minute) und ohne deinen Ausschluss. Gesprächserfolg: gelöst (gut oder Dank), gescheitert (schlecht oder Problem in der letzten Antwort), sonst unklar.</p>
+        <p class="konto-hinweis" role="status" data-feedback-meldung hidden></p>
+        <ul class="statistik-kacheln" data-feedback-kacheln></ul>
+        <h4>Letzte „schlecht“-Stimmen</h4>
+        <div class="tabelle-rahmen">
+          <table class="tabelle">
+            <thead><tr><th scope="col">Zeit</th><th scope="col">Grund</th><th scope="col">Frage</th><th scope="col">Antwort</th><th scope="col"><span class="sr">Aktion</span></th><th scope="col"><span class="sr">Ausschließen</span></th></tr></thead>
+            <tbody data-feedback-beispiele></tbody>
+          </table>
+        </div>
+
+        <h3 id="lern-titel">Verbessern: Probleme und häufige Fragen</h3>
+        <p>Die Funktion markiert Antworten nach festen Regeln, ohne KI: abgeschnitten, zu lang, Schleife (fast dieselbe Frage noch einmal), unverstanden („versteh ich nicht“), ohne Format, Fehler. Letzte 30 Tage, ohne Testläufe. Du entscheidest, was sich ändert.</p>
+        <p class="konto-hinweis" role="status" data-lern-meldung hidden></p>
+        <ul class="statistik-kacheln" data-lern-arten></ul>
+
+        <h4>Beispiele mit Problem</h4>
+        <div class="tabelle-rahmen">
+          <table class="tabelle">
+            <thead><tr><th scope="col">Zeit</th><th scope="col">Problem</th><th scope="col">Frage</th><th scope="col">Antwort (davor)</th><th scope="col"><span class="sr">Aktion</span></th></tr></thead>
+            <tbody data-lern-beispiele></tbody>
+          </table>
+        </div>
+
+        <h4>Häufige Fragen</h4>
+        <p>Gleicher Wortlaut ohne Satzzeichen, mindestens zweimal. Eine feste Antwort kommt ohne Claude: gratis, sofort, immer gleich.</p>
+        <div class="tabelle-rahmen">
+          <table class="tabelle">
+            <thead><tr><th scope="col">Frage</th><th scope="col">Anzahl</th><th scope="col">mit Problem</th><th scope="col">feste Antwort</th><th scope="col"><span class="sr">Aktion</span></th></tr></thead>
+            <tbody data-lern-haeufig></tbody>
+          </table>
+        </div>
+
+        <h3>Bausteine</h3>
+        <p>Jede neue feste Antwort, jeder Glossar-Eintrag und jedes Suchwort legt automatisch eine passende Testfrage an. Gilt ab der nächsten Frage im Chat, ohne Deploy. Rolle, Grenzen und Datenschutz bleiben im Code und lassen sich hier nicht ändern.</p>
+        <p class="formular-meldung" role="status" data-baustein-meldung hidden></p>
+
+        <h4>Glossar (Deutsch → Englisch)</h4>
+        <form class="baustein-form" data-form-glossar>
+          <label>Deutsch <input name="term_de" required maxlength="60"></label>
+          <label>Englisch <input name="term_en" required maxlength="60"></label>
+          <button class="knopf knopf-klein" type="submit">Eintrag anlegen</button>
+        </form>
+        <div class="tabelle-rahmen"><table class="tabelle">
+          <thead><tr><th scope="col">Deutsch</th><th scope="col">Englisch</th><th scope="col">Aktiv</th><th scope="col"><span class="sr">Löschen</span></th></tr></thead>
+          <tbody data-liste-glossar></tbody>
+        </table></div>
+
+        <h4>Suchwörter (Wort → Produkt)</h4>
+        <form class="baustein-form" data-form-suchwort>
+          <label>Wort in der Frage <input name="word" required maxlength="40"></label>
+          <label>Produkt <select name="product_id" required data-produkt-auswahl></select></label>
+          <button class="knopf knopf-klein" type="submit">Suchwort anlegen</button>
+        </form>
+        <div class="tabelle-rahmen"><table class="tabelle">
+          <thead><tr><th scope="col">Wort</th><th scope="col">Produkt</th><th scope="col">Aktiv</th><th scope="col"><span class="sr">Löschen</span></th></tr></thead>
+          <tbody data-liste-suchwort></tbody>
+        </table></div>
+
+        <h4>Einstellungen</h4>
+        <form class="baustein-form" data-form-einstellungen>
+          <label>Höchstens Sätze je Antwort <input name="max_sentences" type="number" min="1" max="6" required></label>
+          <label class="haken"><input name="hard_trim" type="checkbox"> Längere Antworten im Code kürzen</label>
+          <label>Produkte mit Beschreibung <input name="max_details" type="number" min="0" max="10" required></label>
+          <label>Budget je Monat in US-Dollar <input name="budget" inputmode="decimal" required></label>
+          <button class="knopf knopf-klein" type="submit">Speichern</button>
+          <button class="knopf leise knopf-klein" type="button" data-einstellungen-standard>Standard</button>
+        </form>
+
+        <h3>Testfragen</h3>
+        <p>Muster sind reguläre Ausdrücke, Groß- und Kleinschreibung egal, eins pro Zeile. „Alle testen“ stellt jede aktive Testfrage an Tudèle (kostet etwa 0,1 Cent je Frage) und zeigt, was nicht passt.</p>
+        <form class="baustein-form" data-form-test>
+          <label>Frage <input name="question" required maxlength="500"></label>
+          <label>Muss vorkommen <textarea name="must" rows="2"></textarea></label>
+          <label>Darf nicht vorkommen <textarea name="must_not" rows="2"></textarea></label>
+          <label>Aktion <select name="expected_action"><option value="">egal</option><option value="keine">keine</option><option value="kontaktformular">Kontaktformular</option></select></label>
+          <button class="knopf knopf-klein" type="submit">Testfrage anlegen</button>
+        </form>
+        <p><button class="knopf knopf-klein" type="button" data-tests-starten>Alle testen</button> <span role="status" data-tests-status></span></p>
+        <div class="tabelle-rahmen"><table class="tabelle">
+          <thead><tr><th scope="col">Frage</th><th scope="col">Erwartung</th><th scope="col">Ergebnis</th><th scope="col">Aktiv</th><th scope="col"><span class="sr">Löschen</span></th></tr></thead>
+          <tbody data-liste-test></tbody>
+        </table></div>
+
+        <p><button class="knopf leise" type="button" data-chatbot-neu>Neu laden</button></p>
+      </div>
+      <div class="tab-panel" role="tabpanel" id="panel-texte" aria-labelledby="tab-texte" tabindex="0" hidden>
+        <h2>Texte von Tudèle</h2>
+        <p>Alles, was Tudèle wörtlich sagt, steht hier in der Datenbank, nicht im Code. Ändern: ins Feld klicken, tippen, Feld verlassen. Gilt ab der nächsten Frage im Chat, ohne Deploy.</p>
+        <p class="formular-meldung" role="status" data-baustein-meldung hidden></p>
+
+        <h3>Feste Antworten</h3>
+        <form class="baustein-form" data-form-fest>
+          <label>Beispielfrage <input name="question" required maxlength="300"></label>
+          <label>Antwort <textarea name="answer" required maxlength="600" rows="2"></textarea></label>
+          <button class="knopf knopf-klein" type="submit">Feste Antwort anlegen</button>
+        </form>
+        <p class="tabelle-klein">Passt nur auf Fragen mit genau denselben Begriffen wie die Beispielfrage. „Was kostet der Versand?“ passt auf „Versand kosten?“, nicht auf „… nach Österreich?“.</p>
+        <div class="tabelle-rahmen"><table class="tabelle">
+          <thead><tr><th scope="col">Frage</th><th scope="col">Antwort</th><th scope="col">Treffer</th><th scope="col">Aktiv</th><th scope="col"><span class="sr">Löschen</span></th></tr></thead>
+          <tbody data-liste-fest></tbody>
+        </table></div>
+
+        <h3>Wortpaare unter den Antworten</h3>
+        <p>Je Gespräch wird ein aktives Paar in der Sprache der Antwort ausgelost (bleibt im Gespräch gleich). Höchstens 14 Zeichen je Wort. Das Bild kommt aus js/tudele-bilder.js.</p>
+        <form class="baustein-form" data-form-paar>
+          <label>Sprache <select name="lang"><option value="de">Deutsch</option><option value="en">Englisch</option></select></label>
+          <label>Gut <input name="good" required maxlength="14"></label>
+          <label>Schlecht <input name="bad" required maxlength="14"></label>
+          <label>Bild <select name="icon" data-bild-auswahl></select></label>
+          <button class="knopf knopf-klein" type="submit">Paar anlegen</button>
+        </form>
+        <div class="tabelle-rahmen"><table class="tabelle">
+          <thead><tr><th scope="col">Bild</th><th scope="col">Gut</th><th scope="col">Schlecht</th><th scope="col">Bild-Schlüssel</th><th scope="col">Sprache</th><th scope="col">Aktiv</th><th scope="col"><span class="sr">Löschen</span></th></tr></thead>
+          <tbody data-liste-paar></tbody>
+        </table></div>
+
+        <h3>Danke-Texte</h3>
+        <p>Erscheint nach einem Klick, zufällig aus den aktiven Texten der Sprache. Höchstens 40 Zeichen.</p>
+        <form class="baustein-form" data-form-danke>
+          <label>Sprache <select name="lang"><option value="de">Deutsch</option><option value="en">Englisch</option></select></label>
+          <label>Text <input name="good" required maxlength="40"></label>
+          <button class="knopf knopf-klein" type="submit">Text anlegen</button>
+        </form>
+        <div class="tabelle-rahmen"><table class="tabelle">
+          <thead><tr><th scope="col">Text</th><th scope="col">Sprache</th><th scope="col">Aktiv</th><th scope="col"><span class="sr">Löschen</span></th></tr></thead>
+          <tbody data-liste-danke></tbody>
+        </table></div>
+        <p><button class="knopf leise" type="button" data-texte-neu>Neu laden</button></p>
+      </div>
+
       <p><button class="knopf leise" type="button" data-abmelden>Abmelden</button></p>
     </div>
   </div>
@@ -136,6 +326,7 @@
 <script src="js/produkte.js?v=2026-11-26i"></script>
 <script src="js/datenbank.js?v=2026-12-04"></script>
 <script src="js/shop.js?v=2026-12-04"></script>
-<script src="js/admin.js?v=2026-12-04"></script>
+<script src="js/tudele-bilder.js?v=2026-12-10i"></script>
+<script src="js/admin.js?v=2026-12-10d"></script>
 </body>
 </html>

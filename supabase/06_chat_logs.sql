@@ -4,6 +4,9 @@
 -- Abschnitt 2.10 (Stand 10.12.2026).
 --
 -- Im Supabase SQL Editor ausführen (Projekt iocsurvjphzbouwfodtf).
+-- ACHTUNG seit Tag 54: Läuft diese Datei noch einmal, danach auch
+-- 07_chatbot_schaerfen.sql ausführen. Sonst fehlen die Rechte aus Tag 54
+-- (Admin liest, Bremse, Kontaktanfragen).
 -- Braucht keine andere Tabelle. Das Skript darf mehrfach laufen und löscht
 -- keine Daten.
 --

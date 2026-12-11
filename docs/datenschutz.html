@@ -6,7 +6,7 @@
 <title>Datenschutzerklärung – Tüdelkaffe (Demo-Shop)</title>
 <meta name="description" content="Datenschutzerklärung von Tüdelkaffe (Platzhalter).">
 <link rel="stylesheet" href="css/stil.css?v=2026-12-04">
-<link rel="stylesheet" href="css/chat-widget.css?v=2026-12-10">
+<link rel="stylesheet" href="css/chat-widget.css?v=2026-12-11a">
 </head>
 <body data-stil="minimal">
 <div class="demo" role="note">Fiktiver Demo-Shop – keine echten Bestellungen.<span class="demo-lang"> Alle Produkte, Preise und Daten sind erfunden.</span></div>
@@ -27,7 +27,7 @@
 
 <section class="abschnitt"><div class="innen">
   <h1 style="font-size:clamp(2.6rem,7vw,5rem)">Datenschutzerklärung</h1>
-  <p>Platzhalter: Die Datenschutzerklärung wird ergänzt. Diese Demo-Seite verschickt nur dann Daten an einen Server, wenn du ein Konto anlegst oder im Banner der Statistik zustimmst (siehe unten). Der Warenkorb liegt nur in deinem Browser. Was du an der Kasse eingibst, bleibt nur in diesem Tab gespeichert (sessionStorage) und wird nach der Bestellung gelöscht. Von abgeschlossenen Demo-Bestellungen merkt sich dein Browser nur Artikel und Beträge, keine Namen, Adressen oder E-Mails. Die Liste kannst du im Warenkorb löschen.</p>
+  <p>Platzhalter: Die Datenschutzerklärung wird ergänzt. Diese Demo-Seite verschickt nur dann Daten an einen Server, wenn du ein Konto anlegst, den Chat nutzt oder im Banner der Statistik zustimmst (siehe unten). Der Warenkorb liegt nur in deinem Browser. Was du an der Kasse eingibst, bleibt nur in diesem Tab gespeichert (sessionStorage) und wird nach der Bestellung gelöscht. Von abgeschlossenen Demo-Bestellungen merkt sich dein Browser nur Artikel und Beträge, keine Namen, Adressen oder E-Mails. Die Liste kannst du im Warenkorb löschen.</p>
 
   <h2 id="datenbank">Datenbank und Kundenkonto</h2>
   <p>Produkte, Preise und Kundenkonten liegen in einer Datenbank bei Supabase (Platzhalter: Region und Auftragsverarbeitung werden hier ergänzt). Beim Laden der Seite fragt dein Browser dort die Produkte ab. Legst du ein Konto an, speichern wir deinen Vor- und Nachnamen, deine E-Mail-Adresse und, wenn du sie einträgst, deine Lieferadresse. Dein Passwort sieht der Shop nie, der Login-Dienst speichert es nur verschlüsselt (als Hashwert). Nach der Anmeldung merkt sich dein Browser die Anmeldung im lokalen Speicher, bis du dich abmeldest.</p>
@@ -37,6 +37,12 @@
   <p>Vor deiner Entscheidung wird nichts gezählt. Gespeichert wird in deinem Browser nur die Entscheidung selbst („ja“ oder „nein“). Ändern oder widerrufen kannst du sie jederzeit über „Datenschutz-Einstellungen“ unten auf jeder Seite. Nach einem Widerruf wird nichts mehr gezählt und die Sitzungsnummer gelöscht.</p>
   <p>Unabhängig davon verarbeitet der Datenbank-Dienst deine IP-Adresse für die Sicherheit, zum Beispiel um Anmeldeversuche zu begrenzen. In die Statistik kommt sie nicht.</p>
   <p><button class="knopf leise" type="button" data-einwilligung-oeffnen hidden>Datenschutz-Einstellungen öffnen</button></p>
+
+  <h2 id="chat">Chat mit Tudèle (KI-Assistentin)</h2>
+  <p>Wenn du im Chat eine Frage stellst, schicken wir sie mit den letzten Nachrichten des Gesprächs an den KI-Dienst Claude (Anthropic), der die Antwort schreibt (Platzhalter: Auftragsverarbeitung wird hier ergänzt). Im Protokoll speichern wir Frage und Antwort, dazu Zeitpunkt, Kosten, Gerätetyp (Handy oder Computer), den Pfad der Seite und eine zufällige Gesprächsnummer. E-Mail-Adressen, Telefonnummern und Kontonummern ersetzen wir vorher durch Platzhalter. Keine Konto-ID, keine IP-Adresse. Nach 30 Tagen löscht die Datenbank die Texte, die Zahlen bleiben für die Kostenübersicht. Das Protokoll sieht nur der Shop-Admin. Unter jeder Antwort kannst du freiwillig „hilft“ oder „hilft nicht“ anklicken, bei „hilft nicht“ auch einen Grund aus einer festen Liste (kein Freitext). Gespeichert wird nur diese Stimme mit Zeitpunkt in derselben Protokollzeile; sie wird mit ihr nach 30 Tagen gelöscht.</p>
+
+  <h2 id="kontaktformular">Kontaktformular im Chat</h2>
+  <p>Brauchst du einen Menschen, zeigt der Chat ein Formular. Wir speichern deinen Namen, deine E-Mail-Adresse und dein Anliegen, nur um dir zu antworten. Lesen kann die Anfrage nur der Shop-Admin. Für einen Antwortvorschlag kann der Admin dein Anliegen (ohne Namen und E-Mail-Adresse) an Claude schicken; gesendet wird die Antwort immer von einem Menschen. Erledigte Anfragen löscht die Datenbank nach 30 Tagen selbst.</p>
 
   <p><a class="knopf" href="index.html">Zurück in die Galerie</a></p>
 </div></section>
@@ -64,6 +70,8 @@
 <script src="js/produkte.js?v=2026-11-26i"></script>
 <script src="js/datenbank.js?v=2026-12-04"></script>
 <script src="js/shop.js?v=2026-12-04"></script>
-<script src="js/chat-widget.js?v=2026-12-10"></script>
+<script src="js/tudele-bilder.js?v=2026-12-10i"></script>
+<script src="js/tudele-avatar.js?v=2026-12-11a"></script>
+<script src="js/chat-widget.js?v=2026-12-11a"></script>
 </body>
 </html>
