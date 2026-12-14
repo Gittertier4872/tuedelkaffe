@@ -164,7 +164,7 @@ body[data-stil="minimal"] .karte { box-shadow: none; border-top: 2px solid #000;
 /* ---------- Detailansicht ---------- */
 .details { border: 0; padding: 0; max-width: min(960px, 94vw); width: 100%; border-radius: 18px; background: var(--karte); color: var(--text); }
 .details::backdrop { background: rgba(10, 8, 30, .6); backdrop-filter: blur(4px); }
-.details-innen { display: grid; grid-template-columns: 1.1fr 1fr; }
+.details-innen { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
 .details-bild svg { width: 100%; height: 100%; object-fit: cover; }
 .details-bild { display: flex; flex-direction: column; }
 .details-bild .produktfoto { flex: 1; aspect-ratio: auto; min-height: 280px; }
@@ -430,3 +430,55 @@ body.einwilligung-offen { padding-bottom: var(--einwilligung-hoehe, 0); }
 .feld-zelle textarea { min-width: 14rem; resize: vertical; }
 .bild-vorschau { display: inline-flex; gap: .25rem; }
 .bild-vorschau svg { width: 2rem; height: 2rem; }
+
+/* ---------- Mini-CMS: FAQ (Verwaltung und Seite faq.html) ---------- */
+.faq-form { max-width: 48rem; }
+.faq-form .feld .klein { font-weight: 400; }
+.faq-form [aria-invalid="true"] { border-color: #b00020; }
+.faq-form-reihe { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 1rem; }
+.faq-knoepfe { display: flex; gap: .8rem; flex-wrap: wrap; }
+.faq-vorschau { max-width: 48rem; border: 2px dashed var(--linie); border-radius: 10px; padding: .8rem 1rem; margin: 0 0 1.5rem; }
+.faq-vorschau-frage { font-weight: 700; }
+.faq-aktionen { white-space: nowrap; }
+.faq-aktionen .knopf { margin: .15rem .3rem .15rem 0; }
+.faq-liste { max-width: 48rem; }
+.faq-eintrag { border-bottom: 1px solid var(--linie); padding: 1.2rem 0; scroll-margin-top: 5rem; }
+.faq-eintrag h2 { font-size: clamp(1.2rem, 2.6vw, 1.5rem); margin: 0 0 .5rem; }
+.faq-antwort p, .faq-antwort ul, .faq-vorschau p, .faq-vorschau ul { margin: 0 0 .7rem; }
+.faq-antwort a, .faq-vorschau a { overflow-wrap: anywhere; }
+@media (max-width: 520px) { .faq-aktionen { white-space: normal; } }
+
+/* ---------- Eigene Produktseiten (produkt-<id>.html) und Grundpreis ---------- */
+.karte h3 a { color: inherit; text-decoration: none; }
+.karte h3 a:hover, .karte h3 a:focus-visible { text-decoration: underline; }
+.grundpreis { display: block; font-size: .78rem; font-weight: 400; color: var(--text-2); }
+.brotkrumen ol { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem; padding: 0; margin: 0 0 1.2rem; font-size: .92rem; }
+.brotkrumen li + li::before { content: "›"; margin-right: .3rem; color: var(--text-2); }
+.produkt-karte { background: var(--karte); border-radius: 18px; overflow: hidden; }
+.produkt-bild:empty { aspect-ratio: 4 / 3; background: var(--linie); } /* Platz freihalten, bis das Bild gezeichnet ist */
+.produkt-bild > svg { width: 100%; height: auto; aspect-ratio: 4 / 3; display: block; }
+.produkt-bild .produktfoto { flex: none; aspect-ratio: 4 / 3; min-height: 0; }
+.produkt-bild .foto-quelle { margin: 0; padding: .4rem .8rem; font-size: .8rem; }
+.produktseite h1 { font-size: clamp(1.7rem, 4vw, 2.6rem); margin: 0 0 .6rem; }
+.produktseite h2 { font-size: 1.15rem; }
+
+/* ---------- Menü-Knopf fürs Handy (shop.js: menue) ---------- */
+.menue-knopf { display: none; font: inherit; font-weight: 600; min-height: 44px; padding: .4rem 1rem; border: 2px solid currentColor; border-radius: 999px; background: transparent; color: inherit; cursor: pointer; }
+.menue-knopf::before { content: "☰"; margin-right: .45rem; }
+.menue-knopf[aria-expanded="true"]::before { content: "✕"; }
+@media (max-width: 760px) {
+  .leiste.menue-bereit .menue-knopf { display: inline-flex; align-items: center; }
+  .leiste.menue-bereit nav { display: none; flex-basis: 100%; }
+  .leiste.menue-bereit.offen nav { display: block; }
+  .leiste.menue-bereit nav ul { flex-direction: column; align-items: stretch; gap: 0; font-size: 1rem; padding-bottom: .4rem; }
+  .leiste.menue-bereit nav a { min-height: 44px; width: 100%; border-bottom: 1px solid color-mix(in srgb, var(--linie) 60%, transparent); }
+}
+
+/* ---------- Impressum und Datenschutz ---------- */
+.rechtstext { max-width: 52rem; }
+.rechtstext h2 { margin-top: 2.2rem; scroll-margin-top: 5rem; }
+.dsgvo-tabelle { display: grid; grid-template-columns: 9.5rem minmax(0, 1fr); gap: .5rem 1.2rem; margin: 0 0 1rem; padding: 1rem 1.2rem; background: var(--karte); border: 1px solid var(--linie); border-radius: 12px; }
+.dsgvo-tabelle dt { font-weight: 700; }
+.dsgvo-tabelle dd { margin: 0; overflow-wrap: anywhere; }
+.inhalt-liste { columns: 2 16rem; padding-left: 1.4rem; }
+@media (max-width: 520px) { .dsgvo-tabelle { grid-template-columns: minmax(0, 1fr); gap: .1rem; } .dsgvo-tabelle dd { margin-bottom: .6rem; } }

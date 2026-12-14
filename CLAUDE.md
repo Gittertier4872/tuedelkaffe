@@ -50,6 +50,20 @@ stehen in `Tuedelkaffe_Konzept_und_Anweisungen.md`; daran halten.
   Rollen-Matrix: `datenmodell.md`, Abschnitt 6.
 - Nach jedem Speichern mit `.select('id')` prüfen, ob genau eine Zeile geändert wurde: RLS blockiert leise mit 0 Zeilen.
 
+## Mini-CMS (FAQ) und Seiten für Suchmaschinen
+- Häufige Fragen stehen in der Tabelle `faqs` (Entwurf/veröffentlicht), gepflegt im Tab „FAQ“ der Verwaltung; jede
+  Änderung schreibt die Datenbank selbst in `content_revisions` (`supabase/09_cms_faq.sql`, `datenmodell.md` 2.13/2.14).
+  Nur der Admin pflegt; es gibt keine Rolle „Redaktion“.
+- Dieselben veröffentlichten FAQ zeigt `faq.html` (`js/faq.js`) und liest die Funktion `chat` als Wissen für Tudèle.
+- FAQ-Antworten sind einfaches Markdown; angezeigt nur über `window.tuedelMarkdown()` (baut Elemente mit `textContent`,
+  nie `innerHTML`; Links nur `https://` oder eigene `.html`-Seiten).
+- `docs/produkt-<id>.html`, die vorab erzeugte FAQ in `faq.html` und `docs/sitemap.xml` schreibt
+  `py werkzeuge/seiten_erzeugen.py` (liest mit dem öffentlichen Schlüssel). Nicht von Hand ändern; nach Änderungen an
+  Produkten, FAQ, Kopf oder Fuß (Vorlage: `ueber-uns.html`) neu ausführen.
+- Grundpreis (je 1 kg / 1 l) steht neben jedem Preis, wenn der Produktname mit einer Menge endet („…, 250 g“);
+  dieselbe Regel in `shop.js` (`grundpreis`) und im Generator.
+- `noindex` für admin, konto, anmelden, registrieren, kasse, warenkorb; alle anderen Seiten haben canonical und Open Graph.
+
 ## Tracking und Einwilligung
 - Nur die 6 Ereignisse `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `purchase`
   (Tabelle `tracking_events`, `datenmodell.md` Abschnitt 2.9). Der ganze Tracking-Code steht in `docs/js/tracking.js`;

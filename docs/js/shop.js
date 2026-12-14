@@ -117,6 +117,21 @@
     });
   }
 
+  /* ---------- Grundpreis (Preisangabenverordnung) ----------
+     Aus der Mengenangabe am Ende des Namens, z. B. „…, 250 g“ -> Preis je 1 kg.
+     Dieselbe Regel steht in werkzeuge/seiten_erzeugen.py. Ohne Menge: leer. */
+  function grundpreis(p) {
+    const m = /,\s*(\d+(?:,\d+)?)\s*(g|kg|ml|l)\s*$/i.exec(p.name);
+    if (!m) return '';
+    let menge = parseFloat(m[1].replace(',', '.'));
+    const einheit = m[2].toLowerCase();
+    const basis = einheit === 'g' || einheit === 'kg' ? 'kg' : 'l';
+    if (einheit === 'g' || einheit === 'ml') menge /= 1000;
+    if (!(menge > 0)) return '';
+    return `Grundpreis: ${T.euro(Math.round(p.preis * 100 / menge) / 100)} / 1 ${basis}`;
+  }
+  const produktSeiteUrl = (p) => `produkt-${p.id}.html`;
+
   /* ---------- Produktkarten ---------- */
   function karteHTML(p) {
     const meta = p.personen ? `<p class="meta">Für ${p.personen} Personen</p>` : '';
@@ -127,10 +142,10 @@
       <button class="karte-bild" type="button" data-details="${p.id}" aria-label="Details zu ${p.name}">${T.produktBild(p)}</button>
       <div class="karte-text">
         <a class="welt-marke" href="welten.html#welt-${p.welt}">${T.WELTEN[p.welt] || ''}</a>
-        <h3>${p.name}</h3>
+        <h3><a href="${produktSeiteUrl(p)}">${p.name}</a></h3>
         <p>${p.kurz}</p>${meta}
         <div class="preiszeile">
-          <span class="preis">${ab}${T.euro(p.preis)}</span>
+          <span class="preis">${ab}${T.euro(p.preis)}${grundpreis(p) ? `<small class="grundpreis">${grundpreis(p)}</small>` : ''}</span>
           ${p.varianten
             ? `<button class="knopf" type="button" data-details="${p.id}">Betrag wählen</button>`
             : `<button class="knopf" type="button" data-in-korb="${p.id}">In den Warenkorb</button>`}
@@ -210,11 +225,13 @@
         <ul>${p.inhalt.map((x) => `<li>${x}</li>`).join('')}</ul>
         ${auswahl}
         <p class="preis" data-details-preis>${T.euro(p.preis)}</p>
+        ${grundpreis(p) ? `<p class="klein">${grundpreis(p)}</p>` : ''}
         <p class="klein">inkl. MwSt., zzgl. Versand (fiktiv)</p>
         <div class="details-knoepfe">
           <button class="knopf" type="button" data-details-korb>In den Warenkorb</button>
           <button class="knopf leise" type="button" data-schliessen>Schließen</button>
         </div>
+        ${document.querySelector('[data-produkt-seite]') ? '' : `<p class="klein"><a href="${produktSeiteUrl(p)}">Zur Produktseite</a></p>`}
       </div></div>`;
     const sel = dlg.querySelector('[data-variante]');
     if (sel) sel.addEventListener('change', () => { dlg.querySelector('[data-details-preis]').textContent = T.euro(+sel.value); });
@@ -288,7 +305,7 @@
       const produkte = T.PRODUKTE.filter((p) => p.welt === r.id);
       const termine = T.WORKSHOPS.filter((w) => w.welt === r.id);
       const bild = r.kulisse.art === 'bild'
-        ? `<img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(r.kulisse.datei)}?width=1280" alt="" loading="lazy" onerror="this.outerHTML=Landschaft.bild('${r.kulisse.fallback}','w${i}')">`
+        ? `<img src="https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(r.kulisse.datei)}?width=1280" alt="" width="1280" height="853" loading="lazy" decoding="async" onerror="this.outerHTML=Landschaft.bild('${r.kulisse.fallback}','w${i}')">`
         : Landschaft.bild(r.kulisse.land === 'ueberraschung' ? Landschaft.ueberraschung() : r.kulisse.land, 'welt' + i);
       const q = r.quelle || {};
       const quelle = q.werk ? `Kulisse: ${q.kuenstler}, „${q.werk}“ (${q.jahr}), ${q.lizenz}, <a href="${q.link}" target="_blank" rel="noopener">Wikimedia Commons</a>` : (q.text || '');
@@ -403,11 +420,43 @@
     ort.innerHTML = zeilen.join('');
   }
 
+  /* ---------- Eigene Produktseite (produkt-<id>.html) ----------
+     Text und Preis stehen schon im HTML (vorab erzeugt, für Suchmaschinen).
+     Hier kommen dazu: das gezeichnete Bild und der aktuelle Stand aus der
+     Datenbank (Name, Kurztext, Preis; inaktiv -> Kaufen ausblenden).
+     Werte aus der Datenbank nur mit textContent, nie als HTML. */
+  function produktSeite() {
+    const seite = document.querySelector('[data-produkt-seite]');
+    if (!seite) return;
+    const p = T.PRODUKTE.find((x) => x.id === seite.dataset.produktSeite);
+    const setze = (sel, text) => { const el = seite.querySelector(sel); if (el) el.textContent = text; };
+    if (!p) {
+      seite.querySelector('[data-p-weg]').hidden = false;
+      seite.querySelector('[data-p-kaufen] .knopf:not(.leise)').hidden = true;
+      return;
+    }
+    setze('[data-p-name]', p.name);
+    setze('[data-p-kurz]', p.kurz);
+    setze('[data-p-preis]', T.euro(p.preis));
+    const gp = seite.querySelector('[data-p-grundpreis]');
+    if (gp) { gp.textContent = grundpreis(p); gp.hidden = !gp.textContent; }
+    const bild = seite.querySelector('[data-produkt-bild]');
+    // produktBild baut die Zeichnung aus produkte.js (eigener Code, keine Datenbank-Texte außer dem geprüften Namen)
+    if (bild) {
+      bild.innerHTML = T.produktBild(p, true) + (T.FOTOS[p.id] ? `<p class="foto-quelle">${T.fotoNachweis(p.id, true)}</p>` : '');
+      // Das Hauptbild ist das größte Element der Seite (LCP): sofort laden, nicht erst beim Scrollen.
+      const foto = bild.querySelector('.foto-rahmen img');
+      if (foto) { foto.loading = 'eager'; foto.fetchPriority = 'high'; }
+    }
+    if (window.tuedelTracking) window.tuedelTracking.ereignis('view_item', { product_id: p.id, value_cents: cent(p.preis) });
+  }
+
   /* ---------- Klicks auf der ganzen Seite ---------- */
   document.addEventListener('click', (ev) => {
     const korbKnopf = ev.target.closest('[data-in-korb]');
     if (korbKnopf) {
       const p = T.PRODUKTE.find((x) => x.id === korbKnopf.dataset.inKorb);
+      if (!p) { meldung('Dieses Produkt ist zurzeit nicht im Shop.'); return; }
       inDenKorb({ id: p.id, name: p.name, preis: p.preis, digital: false });
       return;
     }
@@ -421,7 +470,26 @@
     }
   });
 
+  /* ---------- Menü auf dem Handy (Öffnen/Schließen) ----------
+     Ohne JavaScript bleibt das Menü einfach immer sichtbar.
+     aria-expanded sagt Screenreadern, ob es offen ist; Esc schließt. */
+  function menue() {
+    const knopf = document.querySelector('.menue-knopf');
+    const leiste = knopf && knopf.closest('.leiste');
+    if (!leiste) return;
+    leiste.classList.add('menue-bereit');
+    const setzen = (offen) => {
+      knopf.setAttribute('aria-expanded', offen ? 'true' : 'false');
+      leiste.classList.toggle('offen', offen);
+    };
+    knopf.addEventListener('click', () => setzen(knopf.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape' && knopf.getAttribute('aria-expanded') === 'true') { setzen(false); knopf.focus(); }
+    });
+  }
+
   /* ---------- Start ---------- */
+  menue();
   seitenkopf();
   warenkorbSeite();
   kontakt();
@@ -434,8 +502,10 @@
     weltenSeite();
     workshops();
     bildnachweise();
+    produktSeite();
   });
 
   window.Tuedel.details = detailsOeffnen;
+  window.Tuedel.grundpreis = grundpreis;
   window.Tuedel.korb = { hinzufuegen: inDenKorb, laden: korbLaden, speichern: korbSpeichern, zaehler: zaehlerAktualisieren, VERSAND, VERSANDFREI_AB, MONATE, meldung };
 })();

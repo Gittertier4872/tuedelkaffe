@@ -4,7 +4,8 @@
 > ergänzt um Login, Rollen und Tracking: Stand 04.12.2026, Tag 48 bis 50;
 > ergänzt um das Chat-Protokoll des Chatbots Tudèle: Stand 10.12.2026, Tag 53;
 > ergänzt um Kontaktanfragen aus dem Chat und Lesen für den Admin: Stand 10.12.2026, Tag 54;
-> ergänzt um das Lern-System des Chatbots (Probleme, feste Antworten, Bausteine, Testfragen): Stand 10.12.2026).
+> ergänzt um das Lern-System des Chatbots (Probleme, feste Antworten, Bausteine, Testfragen): Stand 10.12.2026;
+> ergänzt um das Mini-CMS (FAQ mit Entwurf und Veröffentlichen, Änderungsprotokoll): Stand 14.12.2026, Tag 56).
 > Alles ist erfunden: kein echtes Unternehmen, keine echten Kundendaten.
 > **Änderungen am Datenmodell kommen zuerst in diese Datei**, danach in die Datenbank.
 
@@ -17,7 +18,7 @@ Ereignisse der Statistik stehen in `tracking_events` (Abschnitt 2.9), ohne Kunde
 
 ---
 
-## 1. Überblick: achtzehn Tabellen
+## 1. Überblick: zwanzig Tabellen
 
 | Tabelle | Deutsch | Wofür | Primärschlüssel | Beispiel |
 |---|---|---|---|---|
@@ -39,6 +40,8 @@ Ereignisse der Statistik stehen in `tracking_events` (Abschnitt 2.9), ohne Kunde
 | `chat_tests` | Testfragen | Fragen mit erwarteten Mustern für den Testlauf in der Verwaltung | `id` (fortlaufend) | `1` |
 | `chat_texts` | Texte von Tudèle | Begriffspaare für die Feedback-Knöpfe und Danke-Texte, Deutsch und Englisch | `id` (fortlaufend) | `1` |
 | `chat_ignored_conversations` | Ausgeschlossene Gespräche | Gespräche, deren Feedback der Admin nicht werten will | `conversation_id` (UUID) | `a1b2…` |
+| `faqs` | Häufige Fragen (CMS) | Fragen und Antworten für die Seite `faq.html` und als Wissensbasis für Tudèle; Entwurf oder veröffentlicht | `id` (fortlaufend) | `1` |
+| `content_revisions` | Änderungsprotokoll (CMS) | eine Zeile je Änderung an einem CMS-Inhalt: wer, wann, alte und neue Fassung | `id` (fortlaufend) | `1` |
 
 Schreibweise: Tabellen und Spalten klein, ohne Umlaute, Wörter mit Unterstrich (`price_cents`).
 Datentypen wie in PostgreSQL/Supabase: `text`, `integer`, `bigint`, `boolean`, `timestamptz`, `uuid`, `jsonb`.
@@ -339,6 +342,48 @@ den Problemarten `beleidigend` oder `angriff`, mit Spam (≥ 5 Mal „schlecht�
 ausgeschlossene. `public.chat_probleme()` liefert dem Admin Probleme je Art (letzte 7 und die 7 Tage davor),
 Beispiele mit der Antwort davor und die häufigsten Fragen (gleicher Wortlaut ohne Satzzeichen).
 
+### 2.13 `faqs` (Häufige Fragen, Mini-CMS)
+
+Inhalte, die sich öfter ändern und ohne Code gepflegt werden. **Eine Quelle für Website und Chatbot:** Die Seite
+`faq.html` zeigt die veröffentlichten Einträge, und die Funktion `chat` liest dieselben Einträge mit dem öffentlichen
+Schlüssel als Wissen für Tudèle. Pflegen darf nur der Admin (Tab „FAQ“ in der Verwaltung); eine Rolle „Redaktion“
+gibt es bewusst nicht (Entscheidung vom 14.12.2026).
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | **Primärschlüssel**; fortlaufend, setzt die Datenbank | `1` |
+| `created_at` | timestamptz | Standard: jetzt; setzt die Datenbank | 2026-12-14 10:00:00+01 |
+| `updated_at` | timestamptz | setzt die Datenbank bei jeder Änderung | 2026-12-14 11:30:00+01 |
+| `question` | text | Pflicht; 5 bis 200 Zeichen | Wie lange dauert der Versand? |
+| `answer` | text | Pflicht; 1 bis 2000 Zeichen; einfaches Markdown erlaubt: Absatz (Leerzeile), Liste (`- `), **fett** (`**…**`), Link `[Text](https://…)` | Standardversand dauert **2–4 Werktage**. |
+| `sort_order` | integer | Pflicht; 0 bis 9999; kleinere Zahl steht weiter oben; Standard: 100 | `10` |
+| `status` | text | Pflicht; erlaubte Werte: `entwurf`, `veroeffentlicht`; Standard: `entwurf` | `veroeffentlicht` |
+| `published_at` | timestamptz | setzt die Datenbank, wenn der Status `veroeffentlicht` wird; beim Zurückstellen auf Entwurf wieder leer | 2026-12-14 11:30:00+01 |
+
+**Sicher anzeigen:** Antworten sind Daten, keine Befehle. Die Website wandelt das einfache Markdown selbst in
+Seitenelemente um (`textContent`, nie `innerHTML`); Links nur mit `https://` oder auf eigene Seiten. Script-Code in
+einer Antwort erscheint als sichtbarer Text und wird nie ausgeführt.
+
+### 2.14 `content_revisions` (Änderungsprotokoll, Mini-CMS)
+
+Schreibt die Datenbank **automatisch** (Trigger auf `faqs`), niemand sonst. So sieht der Admin, wer wann was geändert
+hat, und kann eine alte Fassung zurückholen.
+
+| Spalte | Datentyp | Regel | Beispiel |
+|---|---|---|---|
+| `id` | bigint | **Primärschlüssel**; fortlaufend | `1` |
+| `created_at` | timestamptz | Standard: jetzt (= geändert am) | 2026-12-14 11:30:00+01 |
+| `content_table` | text | Pflicht; welche Inhaltsart; heute nur `faqs` | `faqs` |
+| `content_id` | bigint | Pflicht; Nummer des Eintrags (kein Fremdschlüssel, damit das Protokoll gelöschte Einträge überlebt) | `1` |
+| `action` | text | Pflicht; `angelegt`, `geaendert`, `veroeffentlicht`, `zurueckgezogen`, `geloescht` | `geaendert` |
+| `changed_by` | uuid | wer geändert hat (`auth.users.id`); wird beim Löschen des Kontos leer | `7e90…` |
+| `old_data` | jsonb | alte Fassung (leer bei `angelegt`) | `{"question": "…", "answer": "…"}` |
+| `new_data` | jsonb | neue Fassung (leer bei `geloescht`) | `{"question": "…", "answer": "…"}` |
+
+**Wiederherstellen:** Der Admin wählt eine alte Fassung; die Verwaltung schreibt Frage, Antwort und Reihenfolge zurück,
+**immer als Entwurf**. Erst nach erneuter Prüfung wird veröffentlicht. Auch das kommt wieder ins Protokoll.
+**Löschfrist:** Einträge älter als 365 Tage löscht die Datenbank selbst (Cron-Auftrag `cms-protokoll-365-tage`).
+
 ---
 
 ## 3. Schlüssel und Beziehungen
@@ -566,6 +611,20 @@ Workshop. Das zeigt das Diagramm nicht, dafür sorgt die Regel in `order_items`.
 | `chat_logs` | – | – | lesen (die Funktion `chat` schreibt mit der Service-Rolle) |
 | `contact_requests` | – (Eintragen nur über die Funktion `chat`) | – | lesen, Status und Entwurf ändern, löschen |
 | `chat_settings`, `chat_fixed_answers`, `chat_glossary`, `chat_search_words`, `chat_tests`, `chat_texts`, `chat_ignored_conversations` | – | – | lesen, anlegen, ändern, löschen (Einstellungen: nur ändern) |
+| `faqs` | veröffentlichte lesen | veröffentlichte lesen | alle lesen (auch Entwürfe), anlegen, ändern, veröffentlichen, löschen |
+| `content_revisions` | – | – | lesen (schreiben nur die Datenbank selbst per Trigger) |
+
+**Rechtematrix des CMS (Tag 56, Folie 30), umgesetzt mit RLS:**
+
+| Aktion | Besucher | Kunde | Admin |
+|---|---|---|---|
+| Veröffentlichtes lesen | ja | ja | ja |
+| Entwürfe lesen | – | – | ja |
+| Entwurf anlegen und ändern | – | – | ja |
+| Veröffentlichen | – | – | ja |
+| Löschen | – | – | ja |
+| Protokoll lesen | – | – | ja |
+| Rollen vergeben | – | – | nur im SQL Editor |
 
 **Edge Function `chat`:** liest Produkte, Kategorien und Workshops mit dem **öffentlichen Schlüssel** (wie ein
 Besucher: nur aktive, nur öffentliche Spalten). Mit der Service-Rolle (nur auf dem Server): `chat_logs` und
@@ -656,6 +715,7 @@ laufen.
 | `06_chat_logs.sql` | `chat_logs` (Abschnitt 2.10), alle Rechte entzogen, Texte nach 30 Tagen leeren |
 | `07_chatbot_schaerfen.sql` | `contact_requests` (Abschnitt 2.11), neue Spalten in `chat_logs`, Lesen für den Admin, Rechte der Funktion neu (Tag 54), Funktion `chat_statistik()` |
 | `08_chatbot_lernen.sql` | Lern-System (Abschnitt 2.12): Spalten `flags`, `answer_source`, Feedback-Spalten, sieben Tabellen, Startwerte, Funktionen `chat_probleme()` und `chat_feedback()` |
+| `09_cms_faq.sql` | Mini-CMS (Abschnitte 2.13 und 2.14): `faqs` und `content_revisions`, Rechte nach der Rechtematrix, Protokoll-Trigger, Löschen nach 365 Tagen, fünf erste FAQ als Entwurf |
 
 **Funktionen in der Datenbank:**
 - `private.is_admin()`: Ist die angemeldete Person Admin? Grundlage aller Admin-Regeln.

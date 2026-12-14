@@ -6,14 +6,17 @@
 <title>Verwaltung – Tüdelkaffe (Demo-Shop)</title>
 <meta name="description" content="Verwaltung des Demo-Shops Tüdelkaffe, nur für Admins.">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="css/stil.css?v=2026-12-10d">
+<link rel="preconnect" href="https://iocsurvjphzbouwfodtf.supabase.co" crossorigin>
+<link rel="preconnect" href="https://upload.wikimedia.org">
+<link rel="stylesheet" href="css/stil.css?v=2026-12-14">
 </head>
 <body data-stil="maritim">
 <div class="demo" role="note">Fiktiver Demo-Shop – keine echten Bestellungen.<span class="demo-lang"> Alle Produkte, Preise und Daten sind erfunden.</span></div>
 <header class="leiste">
   <div class="innen">
     <a class="logo" href="index.html"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M6 16h28l-3 18H9z" fill="#C9A26B"/><path d="M6 16l5-6h18l5 6z" fill="#E0C089"/><path d="M15 9c0-3 3-4 3-6M21 9c0-3 3-4 3-6" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg> <span class="logo-text">Tüdelkaffe</span></a>
-    <nav aria-label="Hauptmenü">
+    <button class="menue-knopf" type="button" aria-expanded="false" aria-controls="hauptmenue">Menü</button>
+    <nav id="hauptmenue" aria-label="Hauptmenü">
       <ul>
         <li><a href="index.html">Galerie</a></li><li><a href="welten.html">Welten</a></li><li><a href="shop.html">Shop</a></li><li><a href="workshops.html">Workshops</a></li><li><a href="ueber-uns.html">Über uns</a></li>
         <li><a href="anmelden.html" data-konto-link>Anmelden</a></li>
@@ -51,6 +54,7 @@
         <button class="tab" type="button" role="tab" id="tab-statistik" aria-controls="panel-statistik" aria-selected="false" tabindex="-1">Statistik</button>
         <button class="tab" type="button" role="tab" id="tab-chatbot" aria-controls="panel-chatbot" aria-selected="false" tabindex="-1">Chatbot</button>
         <button class="tab" type="button" role="tab" id="tab-texte" aria-controls="panel-texte" aria-selected="false" tabindex="-1">Texte</button>
+        <button class="tab" type="button" role="tab" id="tab-faq" aria-controls="panel-faq" aria-selected="false" tabindex="-1">FAQ</button>
       </div>
 
       <div class="tab-panel" role="tabpanel" id="panel-produkte" aria-labelledby="tab-produkte" tabindex="0">
@@ -298,6 +302,48 @@
         <p><button class="knopf leise" type="button" data-texte-neu>Neu laden</button></p>
       </div>
 
+      <div class="tab-panel" role="tabpanel" id="panel-faq" aria-labelledby="tab-faq" tabindex="0" hidden>
+        <h2>Häufige Fragen (FAQ)</h2>
+        <p>Was hier veröffentlicht ist, steht sofort auf der Seite <a href="faq.html">Häufige Fragen</a> und ist Wissen für Tudèle im Chat. Entwürfe sieht nur der Admin. Jede Änderung kommt ins Protokoll unten.</p>
+        <p class="formular-meldung" role="status" data-faq-meldung hidden></p>
+
+        <h3 data-faq-formtitel>Neue Frage</h3>
+        <form class="faq-form" data-faq-form novalidate>
+          <input type="hidden" name="id">
+          <label class="feld">Frage <span class="klein">(5 bis 200 Zeichen)</span>
+            <input name="question" required minlength="5" maxlength="200" autocomplete="off"></label>
+          <label class="feld">Antwort <span class="klein">(bis 2000 Zeichen)</span>
+            <textarea name="answer" required maxlength="2000" rows="6" aria-describedby="faq-format"></textarea></label>
+          <p class="tabelle-klein" id="faq-format">Format: Leerzeile = neuer Absatz · <code>- </code> am Zeilenanfang = Liste · <code>**fett**</code> · Link: <code>[Text](https://…)</code> oder <code>[Text](shop.html)</code>. HTML wird nicht ausgeführt, sondern als Text gezeigt.</p>
+          <div class="faq-form-reihe">
+            <label class="feld">Reihenfolge <span class="klein">(kleiner = weiter oben)</span>
+              <input name="sort_order" type="number" min="0" max="9999" step="1" value="100" required></label>
+            <label class="feld">Status
+              <select name="status"><option value="entwurf">Entwurf (nur Admin sieht es)</option><option value="veroeffentlicht">Veröffentlicht (im Shop sichtbar)</option></select></label>
+          </div>
+          <p class="faq-knoepfe">
+            <button class="knopf" type="submit" data-faq-speichern>Speichern</button>
+            <button class="knopf leise" type="button" data-faq-abbrechen hidden>Abbrechen</button>
+          </p>
+        </form>
+        <h4>Vorschau</h4>
+        <div class="faq-vorschau" data-faq-vorschau aria-live="polite"><p class="tabelle-klein">Hier erscheint die Antwort so, wie Besucher sie sehen.</p></div>
+
+        <h3>Alle Einträge</h3>
+        <div class="tabelle-rahmen"><table class="tabelle">
+          <thead><tr><th scope="col">Reihenfolge</th><th scope="col">Frage</th><th scope="col">Status</th><th scope="col">Geändert</th><th scope="col"><span class="sr">Aktionen</span></th></tr></thead>
+          <tbody data-faq-liste-admin></tbody>
+        </table></div>
+
+        <h3>Änderungsprotokoll</h3>
+        <p>Die letzten 50 Änderungen. Die Datenbank schreibt das Protokoll selbst und löscht Einträge nach 365 Tagen. „Wiederherstellen“ holt die Fassung vor dieser Änderung zurück, immer als Entwurf.</p>
+        <div class="tabelle-rahmen"><table class="tabelle">
+          <thead><tr><th scope="col">Wann</th><th scope="col">Eintrag</th><th scope="col">Was</th><th scope="col">Wer</th><th scope="col"><span class="sr">Wiederherstellen</span></th></tr></thead>
+          <tbody data-faq-protokoll></tbody>
+        </table></div>
+        <p><button class="knopf leise" type="button" data-faq-neu>Neu laden</button></p>
+      </div>
+
       <p><button class="knopf leise" type="button" data-abmelden>Abmelden</button></p>
     </div>
   </div>
@@ -309,9 +355,11 @@
     <div>
       <p><strong>Tüdelkaffe</strong> – Kreativkisten mit Kaffee und Tee.</p>
       <p class="klein" style="color:#CFC4AE">Ein erfundenes Unternehmen aus einem Weiterbildungsprojekt. © 2026 (fiktiv)</p>
+      <p class="klein" style="color:#CFC4AE">Alle Zeichnungen (Produktbilder, Landschaften, Tudèle) sind mit KI-Unterstützung entstanden. Fotos und Gemälde: Wikimedia Commons, <a href="impressum.html#bildnachweise" style="color:inherit">Bildnachweise im Impressum</a>.</p>
     </div>
     <nav aria-label="Weitere Seiten">
       <a href="index.html">Zurück in die Galerie</a>
+      <a href="faq.html">Häufige Fragen</a>
       <a href="impressum.html">Impressum</a>
       <a href="datenschutz.html">Datenschutz</a> <button class="link-knopf einwilligung-oeffnen" type="button" data-einwilligung-oeffnen hidden>Datenschutz-Einstellungen</button>
     </nav>
@@ -323,10 +371,11 @@
 <script src="js/supabase-client.js?v=2026-12-04"></script>
 <script src="js/tracking.js?v=2026-12-04"></script>
 <script src="js/landschaften.js?v=2026-11-26i"></script>
-<script src="js/produkte.js?v=2026-11-26i"></script>
+<script src="js/produkte.js?v=2026-12-14"></script>
 <script src="js/datenbank.js?v=2026-12-04"></script>
-<script src="js/shop.js?v=2026-12-04"></script>
+<script src="js/shop.js?v=2026-12-14"></script>
 <script src="js/tudele-bilder.js?v=2026-12-10i"></script>
-<script src="js/admin.js?v=2026-12-10d"></script>
+<script src="js/faq.js?v=2026-12-14"></script>
+<script src="js/admin.js?v=2026-12-14"></script>
 </body>
 </html>

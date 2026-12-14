@@ -62,7 +62,7 @@
   if (ruhig) {
     document.body.classList.add('ruhig');
     document.querySelector('.raumliste').innerHTML = RAEUME.map((r, i) => {
-      const bild = r.kulisse.art === 'bild' ? `<img src="${bildUrl(r.kulisse.datei)}" alt="" loading="lazy">` : Landschaft.bild(landVon(r), 'liste' + i);
+      const bild = r.kulisse.art === 'bild' ? `<img src="${bildUrl(r.kulisse.datei)}" alt="" width="1280" height="853" loading="lazy" decoding="async">` : Landschaft.bild(landVon(r), 'liste' + i);
       return `<a class="raumkarte" href="${r.link}" data-stil="${r.stil}"><div class="raumkarte-bild">${bild}</div>
         <div class="raumkarte-text"><span>Raum ${i + 1} von ${N}</span><h2>${r.titel}</h2><p>${r.text}</p><span class="knopf">${r.knopf}</span></div></a>`;
     }).join('');
@@ -430,7 +430,7 @@
     const breit = klemme((innerWidth - 300) / 1100, 0.42, 1); // schmale Fenster und Handys: näher an die Bildmitte
     produkteVon(r).slice(0, 4).forEach((p, k) => {
       const pl = PLAETZE[k];
-      teil(raum, `${FLUEGEL}<div class="klickmich">Klick mich!</div>${T.produktBild(p)}<span>${p.name}<b>${p.varianten ? 'ab ' : ''}${T.euro(p.preis)}</b></span>`,
+      teil(raum, `${FLUEGEL}<div class="klickmich">Klick mich!</div>${T.produktBild(p)}<span>${p.name}<b>${p.varianten ? 'ab ' : ''}${T.euro(p.preis)}</b>${T.grundpreis && T.grundpreis(p) ? `<small class="grundpreis">${T.grundpreis(p)}</small>` : ''}</span>`,
         { klasse: 'karte3d', x: pl.x * breit, y: pl.y, zRel: pl.z, w: 330, h: 316, anker: 'mitte', schweben: true, phase: k * 2, produkt: p.id });
     });
 
@@ -809,7 +809,7 @@
     el.setAttribute('aria-label', p.name);
     el.innerHTML = `${FLUEGEL}<div class="fk-bild" data-fk="zeigen">${T.produktBild(p)}</div>
       <p class="fk-name">${p.name}</p>
-      <p class="fk-preis">${p.varianten ? 'ab ' : ''}${T.euro(p.preis)}</p>
+      <p class="fk-preis">${p.varianten ? 'ab ' : ''}${T.euro(p.preis)}${T.grundpreis && T.grundpreis(p) ? `<small class="grundpreis">${T.grundpreis(p)}</small>` : ''}</p>
       <div class="fk-knoepfe">
         <button type="button" class="knopf fk-korb" data-fk="korb" aria-label="${p.name} in den Warenkorb">In den Warenkorb</button>
         <button type="button" class="knopf leise" data-fk="zeigen" aria-label="${p.name} ansehen">Ansehen</button>
@@ -994,10 +994,10 @@
       const li = document.createElement('li');
       const a = document.createElement('a');
       a.className = 'tk-eintrag';
-      a.href = (T.KATEGORIEN[p.kat] && T.KATEGORIEN[p.kat].seite) || 'shop.html';
+      a.href = 'produkt-' + p.id + '.html'; // eigene Produktseite (werkzeuge/seiten_erzeugen.py)
       const teil = (klasse, text) => { const s = document.createElement('span'); s.className = klasse; s.textContent = text; a.appendChild(s); };
       teil('tk-name', p.name);
-      teil('tk-preis', (p.varianten ? 'ab ' : '') + T.euro(p.preis));
+      teil('tk-preis', (p.varianten ? 'ab ' : '') + T.euro(p.preis) + (T.grundpreis && T.grundpreis(p) ? ' (' + T.grundpreis(p) + ')' : ''));
       teil('tk-welt', 'aus ' + welt);
       li.appendChild(a);
       return li;

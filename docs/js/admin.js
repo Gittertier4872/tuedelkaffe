@@ -49,6 +49,7 @@
   }
 
   zeigen('[data-laden]', true);
+  let ichId = null; // eigene Nutzer-ID, für "du" im Änderungsprotokoll
 
   window.tuedelProfil().then((ergebnis) => {
     zeigen('[data-laden]', false);
@@ -61,6 +62,7 @@
       zeigen('[data-kein-zugriff]', true);
       return;
     }
+    ichId = ergebnis.user.id;
     zeigen('[data-admin-bereich]', true);
     tabsEinrichten();
     produkteLaden();
@@ -82,6 +84,7 @@
       if (tab.id === 'tab-statistik') statistikLaden();
       if (tab.id === 'tab-chatbot') chatbotLaden();
       if (tab.id === 'tab-texte') texteLaden();
+      if (tab.id === 'tab-faq') faqLaden();
     }
 
     tabs.forEach((tab, i) => {
@@ -1122,6 +1125,223 @@
   });
 
   seite.querySelector('[data-chatbot-neu]').addEventListener('click', chatbotLaden);
+
+  /* ---------- FAQ (Mini-CMS) ----------
+     Anlegen, bearbeiten, veröffentlichen, zurückziehen, löschen, Protokoll.
+     Ob das erlaubt ist, entscheidet die Datenbank (RLS, nur Admin).
+     Nach jedem Schreiben prüfen: genau eine Zeile? Sonst hat eine Regel blockiert. */
+  const faqForm = seite.querySelector('[data-faq-form]');
+  const faqMeldung = seite.querySelector('[data-faq-meldung]');
+  const faqTitel = seite.querySelector('[data-faq-formtitel]');
+  const faqAbbrechen = seite.querySelector('[data-faq-abbrechen]');
+  const faqVorschau = seite.querySelector('[data-faq-vorschau]');
+  const faqTabelle = seite.querySelector('[data-faq-liste-admin]');
+  const faqProtokoll = seite.querySelector('[data-faq-protokoll]');
+  const STATUS_NAME = { entwurf: 'Entwurf', veroeffentlicht: 'Veröffentlicht' };
+  const AKTION_NAME = { angelegt: 'angelegt', geaendert: 'geändert', veroeffentlicht: 'veröffentlicht', zurueckgezogen: 'zurückgezogen', geloescht: 'gelöscht' };
+  let faqDaten = [];
+
+  function faqGueltig(f) {
+    return f && Number.isInteger(f.id) && typeof f.question === 'string' && typeof f.answer === 'string' &&
+      Number.isInteger(f.sort_order) && (f.status === 'entwurf' || f.status === 'veroeffentlicht');
+  }
+
+  function faqVorschauZeigen() {
+    const text = faqForm.elements.answer.value;
+    faqVorschau.textContent = '';
+    if (text.trim() === '') {
+      faqVorschau.appendChild(element('p', 'tabelle-klein', 'Hier erscheint die Antwort so, wie Besucher sie sehen.'));
+      return;
+    }
+    if (faqForm.elements.question.value.trim()) faqVorschau.appendChild(element('p', 'faq-vorschau-frage', faqForm.elements.question.value.trim()));
+    faqVorschau.appendChild(window.tuedelMarkdown ? window.tuedelMarkdown(text) : element('p', '', text));
+  }
+
+  function faqFormLeeren() {
+    faqForm.reset();
+    faqForm.elements.id.value = '';
+    faqForm.elements.sort_order.value = '100';
+    faqTitel.textContent = 'Neue Frage';
+    faqAbbrechen.hidden = true;
+    faqForm.querySelectorAll('[aria-invalid]').forEach((el) => el.removeAttribute('aria-invalid'));
+    faqVorschauZeigen();
+  }
+
+  function faqBearbeiten(f) {
+    faqForm.elements.id.value = String(f.id);
+    faqForm.elements.question.value = f.question;
+    faqForm.elements.answer.value = f.answer;
+    faqForm.elements.sort_order.value = String(f.sort_order);
+    faqForm.elements.status.value = f.status;
+    faqTitel.textContent = 'Frage Nr. ' + f.id + ' bearbeiten';
+    faqAbbrechen.hidden = false;
+    faqVorschauZeigen();
+    faqTitel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    faqForm.elements.question.focus({ preventScroll: true });
+  }
+
+  // Ein Schreibvorgang mit Prüfung "genau eine Zeile" und verständlicher Meldung.
+  function faqSchreiben(anfrage, erfolg, knopf) {
+    if (knopf) knopf.disabled = true;
+    sagen(faqMeldung, '');
+    return anfrage.select('id').then((r) => {
+      if (knopf) knopf.disabled = false;
+      if (r.error || !Array.isArray(r.data) || r.data.length !== 1) {
+        if (r.error) console.error('FAQ nicht gespeichert:', r.error.message);
+        sagen(faqMeldung, 'Nicht gespeichert. Keine Berechtigung oder ungültige Eingabe' +
+          (r.error && r.error.code === '23514' ? ' (Frage 5 bis 200 Zeichen, Antwort bis 2000, Reihenfolge 0 bis 9999).' : '.'));
+        return false;
+      }
+      sagen(faqMeldung, erfolg);
+      faqLaden();
+      return true;
+    }, (e) => {
+      if (knopf) knopf.disabled = false;
+      console.error('FAQ nicht gespeichert:', e);
+      sagen(faqMeldung, 'Nicht gespeichert. Die Datenbank antwortet gerade nicht.');
+      return false;
+    });
+  }
+
+  function faqZeile(f) {
+    const zeile = element('tr');
+    zeile.appendChild(element('td', '', String(f.sort_order)));
+    const frage = element('td', 'lang');
+    frage.appendChild(element('span', 'tabelle-name', f.question));
+    frage.appendChild(element('span', 'tabelle-klein', 'Nr. ' + f.id));
+    zeile.appendChild(frage);
+    zeile.appendChild(element('td', '', STATUS_NAME[f.status]));
+    zeile.appendChild(element('td', 'tabelle-klein', f.updated_at ? zeit.format(new Date(f.updated_at)) : '–'));
+
+    const aktionen = element('td', 'faq-aktionen');
+    const knopf = (text, label, beiKlick) => {
+      const b = element('button', 'knopf knopf-klein leise', text);
+      b.type = 'button';
+      b.setAttribute('aria-label', label + ': ' + f.question);
+      b.addEventListener('click', () => beiKlick(b));
+      aktionen.appendChild(b);
+    };
+    knopf('Bearbeiten', 'Bearbeiten', () => faqBearbeiten(f));
+    if (f.status === 'entwurf') {
+      knopf('Veröffentlichen', 'Veröffentlichen', (b) => faqSchreiben(db.from('faqs').update({ status: 'veroeffentlicht' }).eq('id', f.id), 'Veröffentlicht: „' + f.question + '“. Steht jetzt im Shop.', b));
+    } else {
+      knopf('Zurückziehen', 'Zurück auf Entwurf', (b) => faqSchreiben(db.from('faqs').update({ status: 'entwurf' }).eq('id', f.id), 'Zurückgezogen: „' + f.question + '“. Ist nicht mehr im Shop sichtbar.', b));
+    }
+    knopf('Löschen', 'Löschen', (b) => {
+      if (!window.confirm('Frage „' + f.question + '“ wirklich löschen? Die letzte Fassung bleibt im Protokoll und lässt sich von dort wiederherstellen.')) return;
+      faqSchreiben(db.from('faqs').delete().eq('id', f.id), 'Gelöscht: „' + f.question + '“.', b).then((ok) => {
+        if (ok && faqForm.elements.id.value === String(f.id)) faqFormLeeren();
+      });
+    });
+    zeile.appendChild(aktionen);
+    return zeile;
+  }
+
+  function leereZeile(tbody, spalten, text) {
+    const z = element('tr');
+    const zelle = element('td', '', text);
+    zelle.colSpan = spalten;
+    z.appendChild(zelle);
+    tbody.appendChild(z);
+  }
+
+  function protokollZeile(p, namen) {
+    const zeile = element('tr');
+    zeile.appendChild(element('td', 'tabelle-klein', zeit.format(new Date(p.created_at))));
+    const fassung = p.new_data || p.old_data || {};
+    const eintrag = element('td', 'lang');
+    eintrag.appendChild(element('span', 'tabelle-name', typeof fassung.question === 'string' ? fassung.question : '–'));
+    eintrag.appendChild(element('span', 'tabelle-klein', 'Nr. ' + p.content_id));
+    zeile.appendChild(eintrag);
+    zeile.appendChild(element('td', '', AKTION_NAME[p.action] || String(p.action)));
+    const wer = !p.changed_by ? 'unbekannt (SQL Editor oder gelöschtes Konto)' : p.changed_by === ichId ? 'du' : (namen[p.changed_by] || 'anderer Admin');
+    zeile.appendChild(element('td', '', wer));
+
+    const aktion = element('td');
+    const alt = p.old_data;
+    if (alt && typeof alt.question === 'string' && typeof alt.answer === 'string') {
+      const b = element('button', 'knopf knopf-klein leise', 'Wiederherstellen');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Fassung vor dieser Änderung wiederherstellen: ' + alt.question);
+      b.addEventListener('click', () => {
+        const daten = { question: alt.question, answer: alt.answer, sort_order: Number.isInteger(alt.sort_order) ? alt.sort_order : 100, status: 'entwurf' };
+        const gibtEs = faqDaten.some((f) => f.id === p.content_id);
+        const anfrage = gibtEs ? db.from('faqs').update(daten).eq('id', p.content_id) : db.from('faqs').insert(daten);
+        faqSchreiben(anfrage, 'Wiederhergestellt als Entwurf: „' + alt.question + '“. Bitte prüfen und dann veröffentlichen.', b);
+      });
+      aktion.appendChild(b);
+    }
+    zeile.appendChild(aktion);
+    return zeile;
+  }
+
+  function faqLaden() {
+    db.from('faqs').select('id, question, answer, sort_order, status, updated_at').order('sort_order').order('id').then((r) => {
+      faqTabelle.textContent = '';
+      if (r.error || !Array.isArray(r.data)) {
+        if (r.error) console.error('FAQ nicht geladen:', r.error.message);
+        leereZeile(faqTabelle, 5, r.error && r.error.code === '42P01'
+          ? 'Die Tabelle faqs fehlt noch. Bitte supabase/09_cms_faq.sql im SQL Editor ausführen.'
+          : 'Die Fragen lassen sich gerade nicht laden.');
+        return;
+      }
+      faqDaten = r.data.filter(faqGueltig);
+      faqDaten.forEach((f) => faqTabelle.appendChild(faqZeile(f)));
+      if (faqDaten.length === 0) leereZeile(faqTabelle, 5, 'Noch keine Fragen. Leg oben die erste an.');
+    });
+
+    Promise.all([
+      db.from('content_revisions').select('id, created_at, content_id, action, changed_by, old_data, new_data')
+        .eq('content_table', 'faqs').order('created_at', { ascending: false }).order('id', { ascending: false }).limit(50),
+      db.from('profiles').select('id, first_name, last_name').eq('role', 'admin')
+    ]).then(([prot, admins]) => {
+      faqProtokoll.textContent = '';
+      if (prot.error || !Array.isArray(prot.data)) {
+        if (prot.error) console.error('Protokoll nicht geladen:', prot.error.message);
+        leereZeile(faqProtokoll, 5, 'Das Protokoll lässt sich gerade nicht laden.');
+        return;
+      }
+      const namen = {};
+      (Array.isArray(admins.data) ? admins.data : []).forEach((a) => {
+        const name = ((a.first_name || '') + ' ' + (a.last_name || '')).trim();
+        if (a.id) namen[a.id] = name || 'Admin ohne Namen';
+      });
+      prot.data.forEach((p) => faqProtokoll.appendChild(protokollZeile(p, namen)));
+      if (prot.data.length === 0) leereZeile(faqProtokoll, 5, 'Noch keine Änderungen.');
+    });
+  }
+
+  faqForm.addEventListener('input', faqVorschauZeigen);
+  faqAbbrechen.addEventListener('click', () => { faqFormLeeren(); sagen(faqMeldung, ''); });
+  seite.querySelector('[data-faq-neu]').addEventListener('click', faqLaden);
+
+  faqForm.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const f = faqForm.elements;
+    const daten = {
+      question: f.question.value.trim(),
+      answer: f.answer.value.trim(),
+      sort_order: Number(f.sort_order.value),
+      status: f.status.value === 'veroeffentlicht' ? 'veroeffentlicht' : 'entwurf'
+    };
+    // Erst im Browser prüfen (freundliche Meldung), die Datenbank prüft danach noch einmal.
+    const fehler = [];
+    f.question.removeAttribute('aria-invalid'); f.answer.removeAttribute('aria-invalid'); f.sort_order.removeAttribute('aria-invalid');
+    if (daten.question.length < 5 || daten.question.length > 200) { fehler.push('Frage: 5 bis 200 Zeichen'); f.question.setAttribute('aria-invalid', 'true'); }
+    if (daten.answer.length < 1 || daten.answer.length > 2000) { fehler.push('Antwort: 1 bis 2000 Zeichen'); f.answer.setAttribute('aria-invalid', 'true'); }
+    if (!Number.isInteger(daten.sort_order) || daten.sort_order < 0 || daten.sort_order > 9999) { fehler.push('Reihenfolge: ganze Zahl von 0 bis 9999'); f.sort_order.setAttribute('aria-invalid', 'true'); }
+    if (fehler.length) {
+      sagen(faqMeldung, 'Bitte prüfen: ' + fehler.join(' · ') + '.');
+      faqForm.querySelector('[aria-invalid="true"]').focus();
+      return;
+    }
+    const id = parseInt(f.id.value, 10);
+    const anfrage = Number.isInteger(id) ? db.from('faqs').update(daten).eq('id', id) : db.from('faqs').insert(daten);
+    const was = daten.status === 'veroeffentlicht' ? ' Veröffentlicht, steht jetzt im Shop.' : ' Als Entwurf gespeichert, im Shop noch nicht sichtbar.';
+    faqSchreiben(anfrage, 'Gespeichert: „' + daten.question + '“.' + was, seite.querySelector('[data-faq-speichern]')).then((ok) => {
+      if (ok) faqFormLeeren();
+    });
+  });
 
   /* ---------- Abmelden ---------- */
   seite.querySelectorAll('[data-abmelden]').forEach((button) => {
