@@ -54,7 +54,7 @@
     for (let k = 1; k < stopps.length; k++) if (pos <= stopps[k][0]) { const [o1, c1] = stopps[k - 1], [o2, c2] = stopps[k]; return mischeHex(c1, c2, (pos - o1) / (o2 - o1 || 1)); }
     return stopps[stopps.length - 1][1];
   }
-  const bildUrl = (datei) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(datei)}?width=${klein() ? 1280 : 1920}`;
+  const bildUrl = (datei) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(datei)}?width=${klein() ? 960 : 1920}`;
   let ueberraschungJetzt = null;
   const landVon = (r) => r.kulisse.land === 'ueberraschung' ? (ueberraschungJetzt = Landschaft.ueberraschung(ueberraschungJetzt)) : r.kulisse.land;
 

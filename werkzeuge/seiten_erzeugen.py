@@ -118,7 +118,7 @@ def vorlage() -> dict:
     kopf = kopf.replace(' aria-current="page"', "")
     fuss = teil(r'<footer class="fuss">.*?</footer>')
     skripte = teil(r'<script src="js/vendor/.*</script>')
-    css = "\n".join(re.findall(r'<link rel="(?:preconnect|stylesheet)"[^>]*>', text))
+    css = "\n".join(re.findall(r'<link rel="(?:icon|preconnect|stylesheet)"[^>]*>(?:<noscript>.*?</noscript>)?', text))
     return {"kopf": kopf, "fuss": fuss, "skripte": skripte, "css": css}
 
 
