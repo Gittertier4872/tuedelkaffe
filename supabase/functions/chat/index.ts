@@ -255,6 +255,13 @@ function wirktEnglisch(frage: string): boolean {
   return !/[äöüß]/i.test(frage) && /\b(the|you|your|is|are|do|does|what|how|can|have|please|thanks)\b/i.test(frage);
 }
 
+// Spracheingabe (Tag 57): Die Frage wurde im Browser aus Sprache in Text umgewandelt und vorgegliedert.
+const HINWEIS_GESPROCHEN = "\n\nHinweis zur aktuellen Frage (von der Funktion festgelegt): Sie wurde gesprochen und automatisch in Text umgewandelt. " +
+  "Sie kann Hörfehler enthalten, besonders bei Namen und englischen Wörtern in deutschen Sätzen (zum Beispiel „Giftcard“ für Gift Card). " +
+  "„…“ steht für eine hörbare Pause, ein Zeilenumbruch für eine lange Pause. Pausen können Zögern, Nachdenken oder Unsicherheit zeigen. " +
+  "Deute Ton, Stimmung und mögliche Ironie aus Wortwahl, Pausen und Gesprächsverlauf, ohne Pausen oder die Spracherkennung zu erwähnen. " +
+  "Ist ein Wort offensichtlich falsch erkannt, nimm die wahrscheinlichste Bedeutung; ist die Frage unklar, frag kurz und freundlich nach.";
+
 const STIL_NORMAL = "\n\nStil für diese Antwort (von der Funktion festgelegt): normaler Stil, kein Doya-Stil, keine Anrede „junger Kaffeefreund“, auch wenn frühere Antworten im Gespräch im Doya-Stil waren. Höchstens drei Sätze.";
 // Doya entsteht in zwei Schritten: erst die sachliche Antwort (Fakten), dann spricht Doya sie neu (doyaUmschreiben).
 const STIL_FAKTEN = "\n\nStil für diese Antwort (von der Funktion festgelegt): Schreib die Antwort sachlich im normalen Stil, ohne Anrede „junger Kaffeefreund“; " +
@@ -820,6 +827,7 @@ type Ergebnis = {
 async function beantworte(
   oeffentlich: ReturnType<typeof createClient>, admin: ReturnType<typeof createClient>,
   frage: string, verlauf: { role: "user" | "assistant"; content: string }[], lern: LernDaten, modusVorher = false,
+  gesprochen = false,
 ): Promise<Ergebnis> {
   const beginn = Date.now();
   const letzteAntwort = [...verlauf].reverse().find((m) => m.role === "assistant")?.content ?? "";
@@ -857,7 +865,7 @@ async function beantworte(
   if (wahl.art === "modus") fakten.maxSaetze = Math.max(fakten.maxSaetze, DOYA_SAETZE);
   const modusStart = wahl.art === "modus" && !modusVorher && !doyaModusAktiv(verlauf); // Modus beginnt mit dieser Nachricht
   const stil = wahl.art === "normal" ? STIL_NORMAL : STIL_FAKTEN + (modusStart ? STIL_MODUS_START : "");
-  const system = SYSTEMANWEISUNG + produkte + termine + faq + glossarText(lern.glossar) + stil;
+  const system = SYSTEMANWEISUNG + produkte + termine + faq + glossarText(lern.glossar) + stil + (gesprochen ? HINWEIS_GESPROCHEN : "");
   const nachrichten = [...verlauf, { role: "user" as const, content: frage }];
   try {
     let r;
@@ -1151,7 +1159,8 @@ Deno.serve(async (req) => {
 
   const lern = await ladeLernDaten(admin);
   const doyaVorher = daten.doya_modus === true; // nur der Sprechstil, nichts Sicherheitsrelevantes
-  const e = await beantworte(oeffentlich, admin, frage, verlauf, lern, doyaVorher);
+  const gesprochen = daten.gesprochen === true; // nur ein Hinweis an Claude, nichts Sicherheitsrelevantes
+  const e = await beantworte(oeffentlich, admin, frage, verlauf, lern, doyaVorher, gesprochen);
   const status = e.status;
   const antwortText = e.antwortText;
   const aktion = e.aktion;

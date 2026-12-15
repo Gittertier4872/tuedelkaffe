@@ -95,6 +95,21 @@ body.einwilligung-offen .tdk-chat-fenster { display: none; }
   cursor: pointer;
 }
 
+/* Ton an/aus, links neben dem Schließen-Knopf */
+.tdk-chat-ton {
+  position: absolute;
+  top: 8px;
+  right: 40px;
+  border: 0;
+  background: transparent;
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.tdk-chat-ton:hover, .tdk-chat-ton:focus-visible { opacity: 1; }
+
 .tdk-chat-hinweis {
   padding: 8px 12px;
   background: #fff4d6;

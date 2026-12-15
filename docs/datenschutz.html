@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://iocsurvjphzbouwfodtf.supabase.co" crossorigin>
 <link rel="preconnect" href="https://upload.wikimedia.org">
 <link rel="stylesheet" href="css/stil.css?v=2026-12-14">
-<link rel="stylesheet" href="css/chat-widget.css?v=2026-12-15d" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="css/chat-widget.css?v=2026-12-15d"></noscript>
+<link rel="stylesheet" href="css/chat-widget.css?v=2026-12-15f" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="css/chat-widget.css?v=2026-12-15f"></noscript>
 </head>
 <body data-stil="minimal">
 <div class="demo" role="note">Fiktiver Demo-Shop – keine echten Bestellungen.<span class="demo-lang"> Alle Produkte, Preise und Daten sind erfunden.</span></div>
@@ -74,6 +74,7 @@
   <ul>
     <li><strong>Warenkorb</strong> und die Liste abgeschlossener Demo-Bestellungen (nur Artikel und Beträge, keine Namen, Adressen oder E-Mails) im lokalen Speicher (localStorage). Löschen kannst du sie im Warenkorb.</li>
     <li><strong>Eingaben an der Kasse</strong>: nur in diesem Tab (sessionStorage), gelöscht nach der Bestellung oder beim Schließen des Tabs. Es wird nichts bestellt, bezahlt oder verschickt.</li>
+    <li><strong>Chat-Einstellungen</strong>: ob das Tassen-Geräusch an ist (<code>tdk-ton</code>) und ob der Hinweis zur Spracheingabe schon gezeigt wurde, nur in diesem Tab (sessionStorage).</li>
     <li><strong>Deine Entscheidung im Statistik-Banner</strong> („ja“ oder „nein“) und, nach einem Ja, eine zufällige Sitzungsnummer.</li>
     <li><strong>Deine Anmeldung</strong>, wenn du ein Konto nutzt, bis du dich abmeldest.</li>
   </ul>
@@ -116,7 +117,8 @@
   <dl class="dsgvo-tabelle">
     <dt>Was</dt><dd>Wenn du auf „Sprechen“ drückst und es im Browser erlaubst, nimmt dein Browser über das Mikrofon höchstens 60 Sekunden auf. Ein Sprachmodell wandelt die Aufnahme <strong>auf deinem Gerät</strong> in Text um. Die Aufnahme wird danach verworfen.</dd>
     <dt>Wohin</dt><dd>Nirgendwohin. Die Aufnahme verlässt dein Gerät nicht, wir bekommen sie nicht und speichern sie nicht. Das Sprachmodell (Whisper, Open Source) lädt dein Browser einmalig von unserer eigenen Seite (ca. 105 MB) und speichert es im Browser-Speicher, bis du ihn leerst. Es wird kein anderer Dienst eingebunden.</dd>
-    <dt>Was gesendet wird</dt><dd>Nur der erkannte Text. Er wird direkt nach „Stopp“ als deine Frage gesendet, ohne dass du ihn vorher bearbeitest. Ab dann gilt dasselbe wie für getippte Fragen (siehe oben). Die Aufnahme selbst wird nie gesendet.</dd>
+    <dt>Was gesendet wird</dt><dd>Nur der erkannte Text. Er wird direkt nach „Stopp“ als deine Frage gesendet, ohne dass du ihn vorher bearbeitest. Ab dann gilt dasselbe wie für getippte Fragen (siehe oben). Die Aufnahme selbst wird nie gesendet. Mit dem Text geht nur die Angabe „gesprochen“ an Tudèle, damit sie mit Hörfehlern rechnet.</dd>
+    <dt>Pausen</dt><dd>Dein Gerät misst in der Aufnahme, wo es still war, und schreibt längere Pausen als „…“ oder als neue Zeile in den Text. Gemessen wird nur die Lautstärke, nicht die Stimme oder Gefühle.</dd>
     <dt>Rechtsgrundlage</dt><dd>Für den gesendeten Text wie oben Art. 6 Abs. 1 lit. f DSGVO. Den Zugriff aufs Mikrofon erlaubst du selbst im Browser und kannst ihn dort jederzeit wieder entziehen.</dd>
     <dt>Stimme</dt><dd>Wir nutzen die Stimme nicht, um dich zu erkennen; es entstehen keine biometrischen Daten (Art. 9 DSGVO).</dd>
   </dl>
@@ -178,6 +180,6 @@
 <script src="js/shop.js?v=2026-12-14"></script>
 <script src="js/tudele-bilder.js?v=2026-12-10i"></script>
 <script src="js/tudele-avatar.js?v=2026-12-11a"></script>
-<script src="js/chat-widget.js?v=2026-12-15d"></script>
+<script src="js/chat-widget.js?v=2026-12-15f"></script>
 </body>
 </html>

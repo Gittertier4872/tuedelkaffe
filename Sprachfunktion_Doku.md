@@ -32,8 +32,8 @@ Kosten: 0 €. Kein neuer Dienst, kein Konto, kein Schlüssel.
 | Datei | Aufgabe |
 |---|---|
 | `docs/js/chat-widget.js` | baut den Chat; lädt am Ende `spracheingabe.js` nach (neben der eigenen Datei). Sonst unverändert. |
-| `docs/js/spracheingabe.js` | Mikrofon-Knopf, Datenschutz-Hinweis, Aufnahme (MediaRecorder), Umrechnung auf 16 kHz (OfflineAudioContext), Stille-Prüfung, Text ins Feld und direkt absenden (wartet, falls Tudèle noch antwortet) |
-| `docs/js/sprache-worker.js` | Web Worker: lädt transformers.js und das Modell, macht aus Audio Text. Nur lokale Dateien (`allowRemoteModels = false`) |
+| `docs/js/spracheingabe.js` | Mikrofon-Knopf, Datenschutz-Hinweis, Aufnahme (MediaRecorder), Umrechnung auf 16 kHz (OfflineAudioContext), Stille-Prüfung, Text ins Feld und direkt absenden (wartet, falls Tudèle noch antwortet), Kennzeichen „gesprochen“ |
+| `docs/js/sprache-worker.js` | Web Worker: lädt transformers.js und das Modell, schätzt die Sprache, macht aus Audio Text und gliedert ihn nach Pausen. Nur lokale Dateien (`allowRemoteModels = false`) |
 | `docs/js/vendor/transformers-4.3.2.min.js` | Bibliothek transformers.js (Apache-2.0, Lizenz daneben) |
 | `docs/js/vendor/onnxruntime/` | ONNX Runtime als WebAssembly (`…asyncify.wasm`, 27 MB, MIT, Lizenz im Ordner) |
 | `docs/modelle/whisper-base/` | Modell `onnx-community/whisper-base` (Apache-2.0): Encoder 23 MB + Decoder 54 MB (8-Bit „quantized“) und Tokenizer-Dateien |
@@ -84,6 +84,26 @@ vorher selbst: Whisper sagt als Erstes ein Sprach-Kürzel voraus. Wir rechnen ge
 die Werte für `de, en, fr, es, it, nl, pl, tr, ru, ar` (Liste `SPRACHEN`). Deutsch gewinnt schon ab 20 %
 (`DEUTSCH_AB`), weil der Shop deutsch ist und Rauschen die Schätzung verwirrt.
 Englische Wörter in deutschen Sätzen (Gift Card, Cold Brew) bleiben eine Schwäche: Sie werden deutsch „gehört“.
+
+## Vorgliederung: Pausen statt Gefühle
+Whisper liefert glatten Schrifttext; Zögern und Ironie gehen verloren. Deshalb gliedert `sprache-worker.js` den Text vor:
+- Whisper gibt Satzteile mit groben Zeitmarken zurück (`return_timestamps: true`).
+- `pausenFinden()` misst die Lautstärke in 20-ms-Stücken, glättet über 160 ms (gegen Stimmen im Hintergrund) und
+  sucht Stellen, die deutlich leiser sind als das Sprechen (ab 0,6 s).
+- `gliedern()`: Pause an einer Satzteil-Grenze → „…“ (nach einem Punkt erst ab 0,8 s), ab 1,8 s neue Zeile.
+  Beispiel: „Na super … Das Paket ist schon wieder nicht angekommen.“
+- Der Chat schickt `gesprochen: true` mit; die Funktion `chat` hängt dann `HINWEIS_GESPROCHEN` an die Anweisung:
+  mit Hörfehlern rechnen, „…“ = Pause, Ton und Ironie aus dem Zusammenhang deuten, bei Unklarem nachfragen.
+- Bewusst **keine** Betonung pro Wort (bräuchte ein anderes Modell) und **keine** Emotionserkennung aus der Stimme
+  (ungenau, nach EU-KI-Verordnung Hochrisiko, widerspräche „keine Biometrie“).
+- Getestet mit Pausen von 0,3 bis 2,2 s, sauber, mit Rauschen (10 dB) und Café-Gemurmel (10 und 15 dB).
+  Pausen mitten in einem Satzteil erkennt das Verfahren nicht.
+
+## Tassen-Geräusch
+Nach jeder gesendeten Frage (getippt oder gesprochen) ertönt kurz Schlürfen und eine Tasse, die auf die Untertasse
+gestellt wird. Der Ton wird im Browser erzeugt (Web Audio, `tasseAbstellen()` in `chat-widget.js`): gefiltertes
+Rauschen für das Schlürfen, mehrere hohe, schnell verklingende Töne für das Porzellan. Keine Sounddatei, keine
+Lizenz. Abschaltbar über 🔊 im Kopf des Chats (gilt für den Tab, `sessionStorage` `tdk-ton`).
 
 ## Testergebnisse (15.12.2026)
 11 Testsätze (6 Deutsch, 2 Deutsch mit englischen Wörtern, 3 Englisch), mit Windows-Sprachausgabe erzeugt, gemischt

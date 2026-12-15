@@ -210,7 +210,8 @@
   const FANTASIE = /untertitel|amara\.org|vielen dank für(s)? zuschauen|copyright|www\./i;
 
   function textUebernehmen(roh) {
-    let text = String(roh || "").replace(/\s+/g, " ").trim();
+    // Zeilenumbrüche (lange Pausen) bleiben, sonst nur einfache Leerzeichen
+    let text = String(roh || "").replace(/[ \t]+/g, " ").replace(/ *\n+ */g, "\n").trim();
     if (!text || FANTASIE.test(text) || /^[\s.,!?…-]*$/.test(text)) {
       zeigeStatus("Ich habe dich leider nicht verstanden. Versuch es noch einmal oder tipp deine Frage.");
       setzeZustand("bereit");
@@ -224,6 +225,7 @@
     zeigeStatus(text.length > MAX_ZEICHEN ? "Die Frage war sehr lang und wurde nach " + MAX_ZEICHEN + " Zeichen gekürzt." : "");
     // Direkt senden, wie ein Klick auf „Senden“. Wartet, falls Tudèle noch die vorige Frage beantwortet.
     warteBisFrei().then(function () {
+      eingabe.dataset.gesprochen = "1"; // chat-widget.js sagt Tudèle, dass die Frage gesprochen war
       formular.requestSubmit();
       setzeZustand("bereit");
     });

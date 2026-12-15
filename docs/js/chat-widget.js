@@ -75,6 +75,9 @@
   schliessen.type = "button";
   schliessen.setAttribute("aria-label", "Chat schließen");
   kopf.appendChild(schliessen);
+  const tonKnopf = el("button", "tdk-chat-ton");
+  tonKnopf.type = "button";
+  kopf.appendChild(tonKnopf);
 
   // KI-Hinweis: sichtbar, bevor die erste Frage gestellt wird
   const hinweis = el("div", "tdk-chat-hinweis");
@@ -153,14 +156,117 @@
     return e;
   }
 
+  // ------------------------------------------------------------------
+  // Geräusch nach jeder Frage: kurz geschlürft, dann wird die Tasse auf die Untertasse gestellt.
+  // Wird im Browser erzeugt (Web Audio), keine Sounddatei, nichts wird geladen oder gesendet.
+  // Abschaltbar über den Knopf im Kopf; die Wahl gilt für diesen Besuch (sessionStorage).
+  // ------------------------------------------------------------------
+  let tonAn = true;
+  try { tonAn = sessionStorage.getItem("tdk-ton") !== "aus"; } catch (e) { /* Speicher gesperrt */ }
+  let tonKontext = null;
+  function tonBereit() { // Browser erlauben Töne erst nach einem Klick; deshalb beim ersten Klick anlegen
+    const AK = window.AudioContext || window.webkitAudioContext;
+    if (!AK) return null;
+    if (!tonKontext) tonKontext = new AK();
+    if (tonKontext.state === "suspended") tonKontext.resume();
+    return tonKontext;
+  }
+  function tonKnopfZeigen() {
+    tonKnopf.textContent = tonAn ? "🔊" : "🔇";
+    tonKnopf.setAttribute("aria-pressed", tonAn ? "true" : "false");
+    tonKnopf.setAttribute("aria-label", "Tassen-Geräusch nach jeder Frage");
+    tonKnopf.title = tonAn ? "Tassen-Geräusch ausschalten" : "Tassen-Geräusch einschalten";
+  }
+  tonKnopfZeigen();
+  tonKnopf.addEventListener("click", function () {
+    tonAn = !tonAn;
+    try { sessionStorage.setItem("tdk-ton", tonAn ? "an" : "aus"); } catch (e) { /* egal */ }
+    tonKnopfZeigen();
+    if (tonAn) tasseAbstellen(); // zum Probehören
+  });
+  knopf.addEventListener("click", tonBereit);
+
+  function rauschen(ctx, sekunden) {
+    const puffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * sekunden), ctx.sampleRate);
+    const d = puffer.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    return puffer;
+  }
+  function lautVerlauf(param, t, spitze, dauer) { // schneller Anschlag, dann abklingen
+    param.setValueAtTime(0.0001, t);
+    param.exponentialRampToValueAtTime(spitze, t + 0.004);
+    param.exponentialRampToValueAtTime(0.0001, t + dauer);
+  }
+  // Porzellan: mehrere hohe Töne, die nicht zueinander passen und schnell verklingen, dazu ein kurzer Klick
+  function klirren(ctx, ziel, t, staerke) {
+    [[2150, 0.30, 0.40], [3470, 0.22, 0.28], [5230, 0.14, 0.18], [7090, 0.08, 0.10]].forEach(function (p) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = p[0] * (0.98 + Math.random() * 0.04);
+      lautVerlauf(g.gain, t, p[1] * staerke, p[2]);
+      o.connect(g); g.connect(ziel);
+      o.start(t); o.stop(t + p[2] + 0.05);
+    });
+    const klick = ctx.createBufferSource();
+    klick.buffer = rauschen(ctx, 0.04);
+    const hoch = ctx.createBiquadFilter();
+    hoch.type = "highpass"; hoch.frequency.value = 2500;
+    const kg = ctx.createGain();
+    lautVerlauf(kg.gain, t, 0.35 * staerke, 0.03);
+    klick.connect(hoch); hoch.connect(kg); kg.connect(ziel);
+    klick.start(t);
+    const dumpf = ctx.createOscillator(); // die Untertasse auf dem Tisch
+    const dg = ctx.createGain();
+    dumpf.frequency.value = 190;
+    lautVerlauf(dg.gain, t, 0.25 * staerke, 0.09);
+    dumpf.connect(dg); dg.connect(ziel);
+    dumpf.start(t); dumpf.stop(t + 0.12);
+  }
+  function tasseAbstellen() {
+    if (!tonAn) return;
+    const ctx = tonBereit();
+    if (!ctx) return;
+    try {
+      const t0 = ctx.currentTime + 0.05;
+      const gesamt = ctx.createGain();
+      gesamt.gain.value = 0.3; // dezent
+      gesamt.connect(ctx.destination);
+      // 1. Schlürfen: Rauschen durch ein Filter, das nach oben wandert; das Flattern macht die Luftblasen
+      const luft = ctx.createBufferSource();
+      luft.buffer = rauschen(ctx, 0.75);
+      const band = ctx.createBiquadFilter();
+      band.type = "bandpass"; band.Q.value = 5;
+      band.frequency.setValueAtTime(800, t0);
+      band.frequency.exponentialRampToValueAtTime(2800, t0 + 0.6);
+      const lg = ctx.createGain();
+      lg.gain.setValueAtTime(0.0001, t0);
+      lg.gain.exponentialRampToValueAtTime(0.5, t0 + 0.1);
+      lg.gain.setValueAtTime(0.5, t0 + 0.5);
+      lg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.72);
+      const flattern = ctx.createOscillator();
+      const fg = ctx.createGain();
+      flattern.frequency.value = 22;
+      fg.gain.value = 0.2;
+      flattern.connect(fg); fg.connect(lg.gain);
+      luft.connect(band); band.connect(lg); lg.connect(gesamt);
+      luft.start(t0); flattern.start(t0); flattern.stop(t0 + 0.75);
+      // 2. Tasse aufsetzen, kurz nachruckeln
+      klirren(ctx, gesamt, t0 + 1.0, 1);
+      klirren(ctx, gesamt, t0 + 1.07, 0.4);
+    } catch (e) { /* ohne Ton geht es auch */ }
+  }
+
   async function senden(text) {
     if (!text || text.length > Math.max(MAX_ZEICHEN, Math.min(eingabe.maxLength, MAX_ZEICHEN_SPRACHE)) || beschaeftigt) return;
     beschaeftigt = true;
+    const gesprochen = eingabe.dataset.gesprochen === "1"; // von spracheingabe.js gesetzt
+    delete eingabe.dataset.gesprochen;
     frageNr += 1;
     const nr = frageNr;
     eingabe.value = "";
     feldAnpassen(); // zurück auf 500 Zeichen und zwei Zeilen
     nachrichtAnzeigen("user", text);
+    tasseAbstellen();
     const platz = nachrichtAnzeigen("assistant", "…");
 
     try {
@@ -175,6 +281,7 @@
           geraet: window.innerWidth < 768 ? "handy" : "desktop",
           seite: location.pathname,
           doya_modus: doyaModus,
+          gesprochen: gesprochen,
         }),
       });
       const daten = await res.json().catch(function () { return {}; });
@@ -446,7 +553,7 @@
   // Spracheingabe (Mikrofon-Knopf) nachladen: liegt neben dieser Datei. Fehlt sie, geht der Chat ohne.
   if (EIGENE_URL) {
     const sprache = document.createElement("script");
-    sprache.src = new URL("spracheingabe.js?v=2026-12-15d", EIGENE_URL).href;
+    sprache.src = new URL("spracheingabe.js?v=2026-12-15f", EIGENE_URL).href;
     document.body.appendChild(sprache);
   }
 
