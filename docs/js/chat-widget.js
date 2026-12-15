@@ -3,6 +3,7 @@
   // Adresse der Funktion chat (Project URL von Supabase + /functions/v1/chat)
   const ENDPOINT = "https://iocsurvjphzbouwfodtf.supabase.co/functions/v1/chat";
   const MAX_ZEICHEN = 500;
+  const EIGENE_URL = document.currentScript && document.currentScript.src; // Adresse dieser Datei
   const BEGRUESSUNG = "Moin! Ich bin Tudèle, die KI-Assistentin von Tüdelkaffe. Wobei kann ich dir helfen?";
   const SCHNELLFRAGEN = [
     "Was kostet der Versand?",
@@ -371,6 +372,13 @@
     formularOffen = form;
     nachrichten.scrollTop = nachrichten.scrollHeight;
     name.focus();
+  }
+
+  // Spracheingabe (Mikrofon-Knopf) nachladen: liegt neben dieser Datei. Fehlt sie, geht der Chat ohne.
+  if (EIGENE_URL) {
+    const sprache = document.createElement("script");
+    sprache.src = new URL("spracheingabe.js?v=2026-12-15a", EIGENE_URL).href;
+    document.body.appendChild(sprache);
   }
 
   oeffnen(false);

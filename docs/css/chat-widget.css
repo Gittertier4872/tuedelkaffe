@@ -172,6 +172,44 @@ body.einwilligung-offen .tdk-chat-fenster { display: none; }
   text-align: right;
 }
 
+/* Spracheingabe (spracheingabe.js): Knopf unter „Senden“, Statuszeile darunter */
+.tdk-chat-formular .tdk-chat-senden { grid-row: 1; }
+.tdk-chat-mikro {
+  grid-column: 2 / 3;
+  grid-row: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1.5px solid var(--tdk-farbe);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--tdk-farbe);
+  font: inherit;
+  font-size: .9rem;
+  cursor: pointer;
+}
+.tdk-chat-mikro:focus-visible, .tdk-chat-senden:focus-visible { outline: 3px solid var(--tdk-farbe); outline-offset: 2px; }
+.tdk-chat-mikro:disabled { opacity: .55; cursor: wait; }
+.tdk-chat-mikro.tdk-aufnahme { background: #b3261e; border-color: #b3261e; color: #fff; }
+.tdk-chat-mikro.tdk-aufnahme .tdk-chat-mikro-symbol { animation: tdk-puls 1s ease-in-out infinite; }
+@keyframes tdk-puls { 50% { opacity: .35; } }
+.tdk-chat-sprachstatus { grid-column: 1 / -1; font-size: 12px; color: #4a2e1a; }
+.tdk-chat-sprachstatus:empty { display: none; }
+.tdk-sprach-hinweis {
+  align-self: stretch;
+  background: #fff;
+  border: 1px solid var(--tdk-farbe);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: .9rem;
+}
+.tdk-sprach-hinweis p { margin: 4px 0; }
+.tdk-sprach-hinweis-knoepfe { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .tdk-chat-mikro.tdk-aufnahme .tdk-chat-mikro-symbol { animation: none; } }
+
 /* Kontaktformular im Chat (erscheint bei der Aktion "kontaktformular") */
 .tdk-kontakt {
   align-self: stretch;

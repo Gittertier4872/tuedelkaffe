@@ -1,0 +1,99 @@
+# Spracheingabe im Chat: technische Dokumentation
+
+Stand 15.12.2026 · eingeführt an Tag 57 · Plan und Begründung: `PLAN_Sprachfunktion.md`
+
+## Kurz gesagt
+Kundinnen und Kunden drücken im Chat auf **„Sprechen“**, stellen ihre Frage und drücken **„Stopp“**. Ein Sprachmodell
+(**Whisper**) wandelt die Aufnahme **im Browser auf dem eigenen Gerät** in Text um. Der Text erscheint im Eingabefeld;
+erst mit „Senden“ geht er an Tudèle, genau wie eine getippte Frage. Das Audio verlässt das Gerät nie.
+Kosten: 0 €. Kein neuer Dienst, kein Konto, kein Schlüssel.
+
+## Ablauf
+
+```
+ Kunde              Browser (spracheingabe.js)            Web Worker (sprache-worker.js)        Supabase "chat" → Claude
+   │ klickt "Sprechen"     │                                        │                                   │
+   │──────────────────────>│ 1. Hinweis (einmal je Sitzung)         │                                   │
+   │ "Mikrofon starten"    │ 2. getUserMedia: Browser fragt         │                                   │
+   │──────────────────────>│    nach Mikrofon-Erlaubnis             │                                   │
+   │                       │ 3. Worker starten ────────────────────>│ Modell laden (erstes Mal ~105 MB, │
+   │ spricht, "Stopp"      │ 4. MediaRecorder nimmt auf (max. 30 s) │ danach aus dem Browser-Speicher)  │
+   │──────────────────────>│ 5. Mikrofon sofort freigeben           │                                   │
+   │                       │ 6. dekodieren, 16 kHz mono, Stille?    │                                   │
+   │                       │ 7. Audio ─────────────────────────────>│ Whisper: Audio → Text (Deutsch)   │
+   │                       │ 8. Text <──────────────────────────────│                                   │
+   │ prüft, "Senden"       │ 9. Text ins Eingabefeld                │                                   │
+   │──────────────────────>│ 10. senden() wie bisher ─────────────────────────────────────────────────>│ nur Text
+```
+
+## Beteiligte Dateien
+
+| Datei | Aufgabe |
+|---|---|
+| `docs/js/chat-widget.js` | baut den Chat; lädt am Ende `spracheingabe.js` nach (neben der eigenen Datei). Sonst unverändert. |
+| `docs/js/spracheingabe.js` | Mikrofon-Knopf, Datenschutz-Hinweis, Aufnahme (MediaRecorder), Umrechnung auf 16 kHz (OfflineAudioContext), Stille-Prüfung, Text ins Eingabefeld |
+| `docs/js/sprache-worker.js` | Web Worker: lädt transformers.js und das Modell, macht aus Audio Text. Nur lokale Dateien (`allowRemoteModels = false`) |
+| `docs/js/vendor/transformers-4.3.2.min.js` | Bibliothek transformers.js (Apache-2.0, Lizenz daneben) |
+| `docs/js/vendor/onnxruntime/` | ONNX Runtime als WebAssembly (`…asyncify.wasm`, 27 MB, MIT, Lizenz im Ordner) |
+| `docs/modelle/whisper-base/` | Modell `onnx-community/whisper-base` (Apache-2.0): Encoder 23 MB + Decoder 54 MB (8-Bit „quantized“) und Tokenizer-Dateien |
+| `docs/css/chat-widget.css` | Stil für Knopf, Statuszeile und Hinweis |
+| `docs/datenschutz.html` | Abschnitt 6, Unterpunkt „Spracheingabe im Chat“ |
+| `server.js` | kennt jetzt `.wasm`, `.mjs`, `.onnx` (für `npm start`; Python und GitHub Pages können das schon) |
+
+Die Supabase-Funktion `chat` und die Datenbank sind **nicht** verändert.
+
+## Wohin das Audio geht
+- **Nirgendwohin.** Aufnahme, Umrechnung und Erkennung passieren im Browser (Hauptseite + Web Worker).
+- Die Aufnahme liegt nur kurz im Arbeitsspeicher und wird nach der Erkennung verworfen; nichts wird gespeichert.
+- Das Modell lädt der Browser von **unserer eigenen Seite** (GitHub Pages bzw. localhost), nicht von Hugging Face
+  oder einem CDN. transformers.js würde sonst von `huggingface.co` bzw. `cdn.jsdelivr.net` laden; beides ist im Worker
+  abgeschaltet (`env.allowRemoteModels = false`, `env.backends.onnx.wasm.wasmPaths` auf lokale Dateien).
+- Verschickt wird nur der Text, und erst nach „Senden“. Ab da gilt alles wie bei getippten Fragen (Protokoll 30 Tage,
+  Platzhalter für E-Mail und Telefonnummern, siehe Datenschutzerklärung Abschnitt 6).
+
+## Datenschutz-Bewertung
+| Frage | Ergebnis |
+|---|---|
+| Neuer Empfänger oder Drittland? | nein: Audio bleibt auf dem Gerät, Modell kommt vom eigenen Server |
+| Information nötig (Art. 13 DSGVO)? | ja, weil das Mikrofon genutzt wird → Hinweis im Chat vor der ersten Aufnahme und Unterpunkt in der Datenschutzerklärung |
+| Einwilligung nötig? | Der Browser fragt selbst nach dem Mikrofon; die Person startet jede Aufnahme selbst. Es wird nichts gespeichert und nichts übertragen, daher keine weitere Einwilligung. |
+| Biometrie (Art. 9 DSGVO)? | nein, die Stimme wird nicht zur Erkennung von Personen genutzt |
+| Speicher im Browser | `sessionStorage` `tdk-sprache-hinweis` = Hinweis in dieser Sitzung gesehen (endet mit dem Tab). Das Modell liegt im Browser-Cache (Cache API `transformers-cache`), bis man ihn leert. Beides enthält keine Personendaten. |
+
+## Grenzen
+- **Erster Download ca. 105 MB** (Modell 77 MB + WebAssembly 27 MB). Mobil ohne WLAN unangenehm; deshalb der Hinweis.
+- **Tempo:** Am Computer im Test 3 bis 4 Sekunden für eine Frage (Modell im Speicher). Auf älteren Handys deutlich
+  langsamer. GitHub Pages schickt keine Header für mehrere Threads, daher rechnet WebAssembly mit einem Kern.
+- **Kein Live-Text:** Der Text kommt erst nach „Stopp“. Höchstens 30 Sekunden pro Aufnahme.
+- **Erkennung:** Dialekt, Nuscheln, Hintergrundlärm und Eigennamen („Tudèle“, Produktnamen) werden teils falsch
+  erkannt. Deshalb kommt der Text erst ins Feld und wird nicht sofort gesendet.
+- **Fantasietext bei Stille:** Whisper „hört“ bei Stille manchmal Abspanntexte („Untertitel …“). Abgefangen durch
+  Lautstärke-Prüfung und eine kleine Wortliste in `spracheingabe.js` (`FANTASIE`).
+- **Browser:** braucht HTTPS (oder localhost), Mikrofon, MediaRecorder, Web Worker als Modul und WebAssembly.
+  Fehlt etwas, erscheint der Knopf gar nicht und der Chat geht normal per Tastatur.
+- **Repository:** Die Modell- und WebAssembly-Dateien vergrößern das Repository um ca. 105 MB (je Datei unter
+  dem GitHub-Limit von 100 MB).
+
+## Testen
+1. `start-localhost.bat`, http://localhost:8080, Chat öffnen, „Sprechen“.
+2. Hinweis lesen, „Mikrofon starten“, Mikrofon erlauben, Frage sprechen, „Stopp“.
+3. Text steht im Feld, Zähler stimmt, „Senden“, Tudèle antwortet.
+4. Mikrofon im Browser verweigern → verständliche Meldung, Chat geht weiter.
+5. Nichts sagen, „Stopp“ → „Ich habe nichts gehört“.
+6. Entwicklerwerkzeuge, Netzwerk: Modell und `.wasm` kommen von der eigenen Adresse, kein Aufruf an
+   `huggingface.co` oder `cdn.jsdelivr.net`.
+7. Dasselbe in **Firefox** und bei 320 px Breite.
+
+Geprüft am 15.12.2026 im eingebauten Chromium-Browser: Punkte 3 bis 6 und 320 px, mit einer von Windows vorgelesenen
+Testfrage statt Mikrofon („Wie lange dauert der Versand nach Hamburg?“ wurde wortgleich erkannt, Tudèle hat
+geantwortet). **Noch offen:** echtes Mikrofon und Firefox, von Hand.
+
+## Ändern
+- Anderes Modell: Ordner unter `docs/modelle/` anlegen (gleiche Struktur, Unterordner `onnx/`), Name in
+  `sprache-worker.js` bei `pipeline(…)` ändern, Größenangabe im Hinweis (`spracheingabe.js`) und in der
+  Datenschutzerklärung anpassen.
+- Neue Version von transformers.js: Datei in `vendor/` tauschen; sie bringt eine bestimmte onnxruntime-web-Version
+  mit (Abhängigkeit in ihrer `package.json`). Die passenden `ort-wasm-simd-threaded.asyncify.*` aus genau dieser
+  Version nach `vendor/onnxruntime/` legen.
+- Nach jeder Änderung an `chat-widget.js` oder `chat-widget.css` die `?v=` in allen Seiten erhöhen; für
+  `spracheingabe.js` steht die Version in `chat-widget.js`.

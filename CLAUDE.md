@@ -64,6 +64,12 @@ stehen in `Tuedelkaffe_Konzept_und_Anweisungen.md`; daran halten.
   dieselbe Regel in `shop.js` (`grundpreis`) und im Generator.
 - `noindex` für admin, konto, anmelden, registrieren, kasse, warenkorb; alle anderen Seiten haben canonical und Open Graph.
 
+## Spracheingabe im Chat
+- Whisper läuft im Browser (`js/spracheingabe.js`, `js/sprache-worker.js`); das Audio verlässt das Gerät nie, gesendet
+  wird nur der Text nach „Senden“. Doku: `Sprachfunktion_Doku.md`.
+- Modell (`docs/modelle/`), transformers.js und onnxruntime-web (`docs/js/vendor/`) liegen lokal; nie von Hugging Face
+  oder CDN laden (`allowRemoteModels = false`). Kein bezahlter Speech-to-Text-Dienst.
+
 ## Tracking und Einwilligung
 - Nur die 6 Ereignisse `page_view`, `view_item`, `add_to_cart`, `remove_from_cart`, `view_cart`, `purchase`
   (Tabelle `tracking_events`, `datenmodell.md` Abschnitt 2.9). Der ganze Tracking-Code steht in `docs/js/tracking.js`;
