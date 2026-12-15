@@ -235,21 +235,33 @@
       const luft = ctx.createBufferSource();
       luft.buffer = rauschen(ctx, 0.75);
       const band = ctx.createBiquadFilter();
-      band.type = "bandpass"; band.Q.value = 5;
-      band.frequency.setValueAtTime(800, t0);
-      band.frequency.exponentialRampToValueAtTime(2800, t0 + 0.6);
+      band.type = "bandpass"; band.Q.value = 3;
+      band.frequency.setValueAtTime(550, t0);
+      band.frequency.exponentialRampToValueAtTime(1800, t0 + 0.6);
       const lg = ctx.createGain();
       lg.gain.setValueAtTime(0.0001, t0);
-      lg.gain.exponentialRampToValueAtTime(0.5, t0 + 0.1);
-      lg.gain.setValueAtTime(0.5, t0 + 0.5);
+      lg.gain.exponentialRampToValueAtTime(0.35, t0 + 0.1);
+      lg.gain.setValueAtTime(0.35, t0 + 0.5);
       lg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.72);
       const flattern = ctx.createOscillator();
       const fg = ctx.createGain();
-      flattern.frequency.value = 22;
-      fg.gain.value = 0.2;
+      flattern.frequency.value = 15;
+      fg.gain.value = 0.18;
       flattern.connect(fg); fg.connect(lg.gain);
       luft.connect(band); band.connect(lg); lg.connect(gesamt);
       luft.start(t0); flattern.start(t0); flattern.stop(t0 + 0.75);
+      // Wasser: kleine Luftblasen, je ein kurzer Ton, der schnell nach oben rutscht („blubb“)
+      for (let i = 0; i < 16; i++) {
+        const tb = t0 + 0.05 + Math.random() * 0.6;
+        const f = 320 + Math.random() * 650;
+        const blase = ctx.createOscillator();
+        const bg = ctx.createGain();
+        blase.frequency.setValueAtTime(f, tb);
+        blase.frequency.exponentialRampToValueAtTime(f * 1.9, tb + 0.04);
+        lautVerlauf(bg.gain, tb, 0.08 + Math.random() * 0.1, 0.06);
+        blase.connect(bg); bg.connect(gesamt);
+        blase.start(tb); blase.stop(tb + 0.08);
+      }
       // 2. Tasse aufsetzen, kurz nachruckeln
       klirren(ctx, gesamt, t0 + 1.0, 1);
       klirren(ctx, gesamt, t0 + 1.07, 0.4);
@@ -553,7 +565,7 @@
   // Spracheingabe (Mikrofon-Knopf) nachladen: liegt neben dieser Datei. Fehlt sie, geht der Chat ohne.
   if (EIGENE_URL) {
     const sprache = document.createElement("script");
-    sprache.src = new URL("spracheingabe.js?v=2026-12-15g", EIGENE_URL).href;
+    sprache.src = new URL("spracheingabe.js?v=2026-12-15h", EIGENE_URL).href;
     document.body.appendChild(sprache);
   }
 
