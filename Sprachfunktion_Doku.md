@@ -4,8 +4,9 @@ Stand 15.12.2026 · eingeführt an Tag 57 · Plan und Begründung: `PLAN_Sprachf
 
 ## Kurz gesagt
 Kundinnen und Kunden drücken im Chat auf **„Sprechen“**, stellen ihre Frage und drücken **„Stopp“**. Ein Sprachmodell
-(**Whisper**) wandelt die Aufnahme **im Browser auf dem eigenen Gerät** in Text um. Der Text erscheint im Eingabefeld;
-erst mit „Senden“ geht er an Tudèle, genau wie eine getippte Frage. Das Audio verlässt das Gerät nie.
+(**Whisper**) erkennt die Sprache und wandelt die Aufnahme **im Browser auf dem eigenen Gerät** in Text um. Der Text wird
+**direkt als Frage gesendet**, genau wie eine getippte Frage (Wunsch der Geschäftsführung nach dem ersten Test).
+Das Audio verlässt das Gerät nie.
 Kosten: 0 €. Kein neuer Dienst, kein Konto, kein Schlüssel.
 
 ## Ablauf
@@ -20,9 +21,9 @@ Kosten: 0 €. Kein neuer Dienst, kein Konto, kein Schlüssel.
    │ spricht, "Stopp"      │ 4. MediaRecorder nimmt auf (max. 60 s) │ danach aus dem Browser-Speicher)  │
    │──────────────────────>│ 5. Mikrofon sofort freigeben           │                                   │
    │                       │ 6. dekodieren, 16 kHz mono, Stille?    │                                   │
-   │                       │ 7. Audio ─────────────────────────────>│ Whisper: Audio → Text (Deutsch)   │
+   │                       │ 7. Audio ─────────────────────────────>│ Sprache schätzen, dann Audio→Text │
    │                       │ 8. Text <──────────────────────────────│                                   │
-   │ prüft, "Senden"       │ 9. Text ins Eingabefeld                │                                   │
+   │                       │ 9. Text ins Feld, sofort absenden      │                                   │
    │──────────────────────>│ 10. senden() wie bisher ─────────────────────────────────────────────────>│ nur Text
 ```
 
@@ -31,7 +32,7 @@ Kosten: 0 €. Kein neuer Dienst, kein Konto, kein Schlüssel.
 | Datei | Aufgabe |
 |---|---|
 | `docs/js/chat-widget.js` | baut den Chat; lädt am Ende `spracheingabe.js` nach (neben der eigenen Datei). Sonst unverändert. |
-| `docs/js/spracheingabe.js` | Mikrofon-Knopf, Datenschutz-Hinweis, Aufnahme (MediaRecorder), Umrechnung auf 16 kHz (OfflineAudioContext), Stille-Prüfung, Text ins Eingabefeld |
+| `docs/js/spracheingabe.js` | Mikrofon-Knopf, Datenschutz-Hinweis, Aufnahme (MediaRecorder), Umrechnung auf 16 kHz (OfflineAudioContext), Stille-Prüfung, Text ins Feld und direkt absenden (wartet, falls Tudèle noch antwortet) |
 | `docs/js/sprache-worker.js` | Web Worker: lädt transformers.js und das Modell, macht aus Audio Text. Nur lokale Dateien (`allowRemoteModels = false`) |
 | `docs/js/vendor/transformers-4.3.2.min.js` | Bibliothek transformers.js (Apache-2.0, Lizenz daneben) |
 | `docs/js/vendor/onnxruntime/` | ONNX Runtime als WebAssembly (`…asyncify.wasm`, 27 MB, MIT, Lizenz im Ordner) |
@@ -64,7 +65,7 @@ höchstens Bildschirm minus 24 Pixel (`100dvh` berücksichtigt die Adressleiste 
 - Das Modell lädt der Browser von **unserer eigenen Seite** (GitHub Pages bzw. localhost), nicht von Hugging Face
   oder einem CDN. transformers.js würde sonst von `huggingface.co` bzw. `cdn.jsdelivr.net` laden; beides ist im Worker
   abgeschaltet (`env.allowRemoteModels = false`, `env.backends.onnx.wasm.wasmPaths` auf lokale Dateien).
-- Verschickt wird nur der Text, und erst nach „Senden“. Ab da gilt alles wie bei getippten Fragen (Protokoll 30 Tage,
+- Verschickt wird nur der erkannte Text, direkt nach „Stopp“. Ab da gilt alles wie bei getippten Fragen (Protokoll 30 Tage,
   Platzhalter für E-Mail und Telefonnummern, siehe Datenschutzerklärung Abschnitt 6).
 
 ## Datenschutz-Bewertung
@@ -76,6 +77,35 @@ höchstens Bildschirm minus 24 Pixel (`100dvh` berücksichtigt die Adressleiste 
 | Biometrie (Art. 9 DSGVO)? | nein, die Stimme wird nicht zur Erkennung von Personen genutzt |
 | Speicher im Browser | `sessionStorage` `tdk-sprache-hinweis` = Hinweis in dieser Sitzung gesehen (endet mit dem Tab). Das Modell liegt im Browser-Cache (Cache API `transformers-cache`), bis man ihn leert. Beides enthält keine Personendaten. |
 
+## Sprache erkennen (Deutsch, Englisch und mehr)
+Ohne Angabe nimmt transformers.js immer Englisch an. Deutsche Fragen wurden dann ins Englische „übersetzt“; mit
+fester Einstellung Deutsch gingen dagegen englische Fragen unter. Deshalb schätzt `sprache-worker.js` die Sprache
+vorher selbst: Whisper sagt als Erstes ein Sprach-Kürzel voraus. Wir rechnen genau diesen einen Schritt und vergleichen
+die Werte für `de, en, fr, es, it, nl, pl, tr, ru, ar` (Liste `SPRACHEN`). Deutsch gewinnt schon ab 20 %
+(`DEUTSCH_AB`), weil der Shop deutsch ist und Rauschen die Schätzung verwirrt.
+Englische Wörter in deutschen Sätzen (Gift Card, Cold Brew) bleiben eine Schwäche: Sie werden deutsch „gehört“.
+
+## Testergebnisse (15.12.2026)
+11 Testsätze (6 Deutsch, 2 Deutsch mit englischen Wörtern, 3 Englisch), mit Windows-Sprachausgabe erzeugt, gemischt
+mit weißem Rauschen und mit Café-Gemurmel (zwei Stimmen im Hintergrund). Gemessen: Wortfehlerrate (WER, Anteil
+falscher Wörter), falsch erkannte Sprache, Zeit pro Satz am Laptop. 154 Durchläufe.
+
+| Bedingung | base: WER | small: WER | base: Sprache falsch | small: Sprache falsch |
+|---|---|---|---|---|
+| sauber | 9 % | 7 % | 0/11 | 0/11 |
+| Rauschen 20 dB (leise) | 9 % | 7 % | 0/11 | 0/11 |
+| Rauschen 10 dB | 12 % | 7 % | 0/11 | 0/11 |
+| Rauschen 5 dB (laut) | 25 % | 10 % | 0/11 | 0/11 |
+| Café 10 dB | 10 % | 7 % | 0/11 | 0/11 |
+| Café 5 dB | 41 % | 42 % | 1/11 | 0/11 |
+| Café 0 dB (so laut wie die Stimme) | 92 % | 80 % | 1/11 | 0/11 |
+| **Zeit pro Satz** | **3,7 s** | **12 s** | | |
+
+Englisch allein: 0 % Fehler bis 5 dB Rauschen. Entscheidung: **whisper-base bleibt.** small ist nur bei starkem
+gleichmäßigem Rauschen klar besser, bei Stimmen im Hintergrund genauso schlecht, dreimal langsamer, lädt ca. 250 MB
+statt 77 MB und passt nicht auf GitHub (eine Datei 157 MB, Limit 100 MB). Tipp für Kunden: nah ans Mikrofon,
+in ruhiger Umgebung sprechen.
+
 ## Grenzen
 - **Erster Download ca. 105 MB** (Modell 77 MB + WebAssembly 27 MB). Mobil ohne WLAN unangenehm; deshalb der Hinweis.
 - **Tempo:** Am Computer im Test 3 bis 4 Sekunden für eine Frage (Modell im Speicher). Auf älteren Handys deutlich
@@ -84,7 +114,7 @@ höchstens Bildschirm minus 24 Pixel (`100dvh` berücksichtigt die Adressleiste 
   der Worker das Audio in überlappende Stücke (`chunk_length_s: 30`, `stride_length_s: 5`). Im Test: 38 Sekunden
   Sprache in 8 Sekunden erkannt.
 - **Erkennung:** Dialekt, Nuscheln, Hintergrundlärm und Eigennamen („Tudèle“, Produktnamen) werden teils falsch
-  erkannt. Deshalb kommt der Text erst ins Feld und wird nicht sofort gesendet.
+  erkannt. Weil der Text direkt gesendet wird, kann man ihn vorher nicht korrigieren; Tudèle fragt bei Unklarem nach.
 - **Fantasietext bei Stille:** Whisper „hört“ bei Stille manchmal Abspanntexte („Untertitel …“). Abgefangen durch
   Lautstärke-Prüfung und eine kleine Wortliste in `spracheingabe.js` (`FANTASIE`).
 - **Browser:** braucht HTTPS (oder localhost), Mikrofon, MediaRecorder, Web Worker als Modul und WebAssembly.
@@ -95,7 +125,7 @@ höchstens Bildschirm minus 24 Pixel (`100dvh` berücksichtigt die Adressleiste 
 ## Testen
 1. `start-localhost.bat`, http://localhost:8080, Chat öffnen, „Sprechen“.
 2. Hinweis lesen, „Mikrofon starten“, Mikrofon erlauben, Frage sprechen, „Stopp“.
-3. Text steht im Feld, Zähler stimmt, „Senden“, Tudèle antwortet.
+3. Nach „Stopp“ erscheint die Frage direkt im Chat und Tudèle antwortet (kein Klick auf „Senden“ nötig).
 4. Mikrofon im Browser verweigern → verständliche Meldung, Chat geht weiter.
 5. Nichts sagen, „Stopp“ → „Ich habe nichts gehört“.
 6. Entwicklerwerkzeuge, Netzwerk: Modell und `.wasm` kommen von der eigenen Adresse, kein Aufruf an

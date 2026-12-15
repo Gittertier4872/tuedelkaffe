@@ -1,6 +1,6 @@
 // Spracheingabe für den Chat: Mikrofon-Knopf, Hinweis, Aufnahme. Wird von chat-widget.js nachgeladen.
 // Die Erkennung (Sprache → Text) macht sprache-worker.js im Browser. Das Audio verlässt das Gerät nie;
-// der erkannte Text landet im Eingabefeld und wird erst mit „Senden“ verschickt, wie eine getippte Frage.
+// der erkannte Text wird nach „Stopp“ direkt als Frage gesendet, wie eine getippte Frage.
 (function () {
   "use strict";
   const MAX_SEKUNDEN = 60;          // längere Aufnahmen teilt der Worker in Stücke zu 30 Sekunden
@@ -77,7 +77,7 @@
     hinweisBox.setAttribute("aria-label", "Hinweis zur Spracheingabe");
     hinweisBox.appendChild(el("strong", null, "Spracheingabe"));
     hinweisBox.appendChild(el("p", null, "Deine Aufnahme wird nur auf deinem Gerät in Text umgewandelt. Sie wird nicht gespeichert und nicht gesendet, auch nicht an uns."));
-    hinweisBox.appendChild(el("p", null, "Der Text erscheint im Eingabefeld. Erst wenn du auf „Senden“ drückst, geht er an Tudèle, wie eine getippte Frage."));
+    hinweisBox.appendChild(el("p", null, "Sobald du auf „Stopp“ drückst, wird der erkannte Text direkt als deine Frage an Tudèle gesendet, wie eine getippte Frage."));
     hinweisBox.appendChild(el("p", null, "Beim ersten Mal lädt dein Browser einmalig ein Sprachmodell von unserer Seite (ca. 105 MB, im WLAN empfohlen)."));
     const zeile = el("div", "tdk-sprach-hinweis-knoepfe");
     const ja = el("button", "tdk-chat-senden", "Mikrofon starten");
@@ -216,16 +216,30 @@
       setzeZustand("bereit");
       return;
     }
-    const vorher = eingabe.value.trim();
+    const vorher = eingabe.value.trim(); // schon Getipptes kommt mit in die Frage
     text = (vorher ? vorher + " " : "") + text;
-    eingabe.maxLength = MAX_ZEICHEN; // gesprochene Frage: höheres Limit, bis sie gesendet oder gelöscht ist
+    eingabe.maxLength = MAX_ZEICHEN; // gesprochene Frage: höheres Limit (chat-widget.js prüft maxLength)
     eingabe.value = text.slice(0, MAX_ZEICHEN);
-    eingabe.dispatchEvent(new Event("input", { bubbles: true })); // Zeichenzähler aktualisieren
-    zeigeStatus(text.length > MAX_ZEICHEN
-      ? "Die Frage war sehr lang und wurde nach " + MAX_ZEICHEN + " Zeichen abgeschnitten. Bitte prüfen und dann „Senden“ drücken."
-      : "Bitte prüfen und dann „Senden“ drücken. Gesendet wird erst mit deinem Klick."),
-    setzeZustand("bereit");
-    eingabe.focus();
+    eingabe.dispatchEvent(new Event("input", { bubbles: true }));
+    zeigeStatus(text.length > MAX_ZEICHEN ? "Die Frage war sehr lang und wurde nach " + MAX_ZEICHEN + " Zeichen gekürzt." : "");
+    // Direkt senden, wie ein Klick auf „Senden“. Wartet, falls Tudèle noch die vorige Frage beantwortet.
+    warteBisFrei().then(function () {
+      formular.requestSubmit();
+      setzeZustand("bereit");
+    });
+  }
+
+  // Solange die letzte Antwort noch „…“ ist, nimmt der Chat keine neue Frage an (höchstens 30 s warten).
+  function warteBisFrei() {
+    return new Promise(function (fertig) {
+      let versuche = 0;
+      (function pruefen() {
+        const antworten = nachrichten.querySelectorAll(".tdk-chat-bot");
+        const letzte = antworten[antworten.length - 1];
+        if (!letzte || letzte.textContent !== "…" || versuche++ > 60) fertig();
+        else setTimeout(pruefen, 500);
+      })();
+    });
   }
 
   knopf.addEventListener("click", function () {

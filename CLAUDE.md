@@ -66,7 +66,7 @@ stehen in `Tuedelkaffe_Konzept_und_Anweisungen.md`; daran halten.
 
 ## Spracheingabe im Chat
 - Whisper läuft im Browser (`js/spracheingabe.js`, `js/sprache-worker.js`); das Audio verlässt das Gerät nie, gesendet
-  wird nur der Text nach „Senden“. Doku: `Sprachfunktion_Doku.md`.
+  wird nur der erkannte Text, direkt nach „Stopp“. Doku: `Sprachfunktion_Doku.md`.
 - Modell (`docs/modelle/`), transformers.js und onnxruntime-web (`docs/js/vendor/`) liegen lokal; nie von Hugging Face
   oder CDN laden (`allowRemoteModels = false`). Kein bezahlter Speech-to-Text-Dienst.
 

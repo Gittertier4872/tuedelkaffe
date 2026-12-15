@@ -223,9 +223,59 @@
     }).then(function (r) { return r.ok; }, function () { return false; });
   }
 
+  // Tudèle kommentiert die Rückmeldung mit einer eigenen Sprechblase. Feste Texte (kein Aufruf von Claude,
+  // also keine Kosten). Sprache wie die Antwort, im Doya-Modus in Doyas Ton.
+  const REAKTIONEN = {
+    de: {
+      gut: [
+        "Wie schön, das freut mich! Wenn noch was ist, frag einfach.",
+        "Da geht mir glatt das Herz auf. Danke dir!",
+        "Prima, dann hat sich das Tüdeln gelohnt. Ich bin weiter für dich da.",
+        "Juhu! Danke fürs Bescheidsagen. Noch eine Frage?",
+      ],
+      schlecht: [
+        "Oh, das tut mir leid. Magst du mir sagen, was los war? Tipp einfach unten einen Grund an.",
+        "Schade, da habe ich wohl danebengelegen. Was war nicht in Ordnung? Unten kannst du es mir sagen.",
+      ],
+      stimmt_nicht: "Danke, dass du es mir sagst! Verbindlich sind immer die Angaben im Shop. Frag gern noch einmal anders, oder wir klären es persönlich: Schreib einfach „Kontakt“.",
+      hilft_nicht: "Schade! Magst du deine Frage noch etwas genauer stellen? Dann versuche ich es gleich noch einmal.",
+      zu_lang: "Verstanden, das war zu viel auf einmal. Frag gern gezielt nach dem Punkt, der dich interessiert, dann antworte ich knapper.",
+      anderes: "Danke für deine Rückmeldung! Wenn ich dir anders helfen kann, frag einfach weiter.",
+    },
+    en: {
+      gut: ["Lovely, that makes me happy! Just ask if there is anything else.", "Yay, thanks for letting me know!"],
+      schlecht: ["Oh, I am sorry. What went wrong? Just pick a reason below."],
+      stimmt_nicht: "Thanks for telling me! The details in the shop are always binding. Feel free to ask again, or type “contact” and a human will help.",
+      hilft_nicht: "What a pity! Could you ask your question in a bit more detail? I will gladly try again.",
+      zu_lang: "Got it, that was a lot at once. Ask me about the one point you care about and I will keep it short.",
+      anderes: "Thanks for your feedback! Just keep asking if I can help in another way.",
+    },
+    doya: {
+      gut: ["Freude mir das bereitet, junger Kaffeefreund. Weiter fragen du kannst.", "Gut das ist. Stark im Kaffee du bist."],
+      schlecht: ["Getrübt mein Blick war, hm. Was los war, verraten du mir musst. Unten einen Grund du wählst."],
+      stimmt_nicht: "Danken ich dir muss. Verbindlich die Angaben im Shop sind. Noch einmal fragen du darfst.",
+      hilft_nicht: "Genauer fragen du musst, junger Kaffeefreund. Dann erneut versuchen ich werde.",
+      zu_lang: "Zu viele Worte, hm? Kürzer fragen du sollst, kürzer antworten ich werde.",
+      anderes: "Danke, junger Kaffeefreund. Weiter helfen ich will.",
+    },
+  };
+  let reaktionNr = 0;
+  function reaktionText(antwortEl, schluessel, adminDanke) {
+    const antwort = antwortEl.textContent || "";
+    const art = doyaModus ? "doya"
+      : (/\b(the|you|your|and|is|we)\b/i.test(antwort) && !/[äöüß]|\b(und|der|die|das|ist|wir)\b/i.test(antwort)) ? "en" : "de";
+    // Eigene Danke-Texte aus der Verwaltung (Tab „Texte“) haben bei „gut“ Vorrang vor den festen Texten
+    const eigene = Array.isArray(adminDanke) ? adminDanke.filter(function (x) {
+      return typeof x === "string" && x.trim() && !/^(danke|thank you)!?$/i.test(x.trim());
+    }).map(function (x) { return x.trim().slice(0, 200); }) : [];
+    const t = schluessel === "gut" && eigene.length && art !== "doya" ? eigene : REAKTIONEN[art][schluessel];
+    if (!Array.isArray(t)) return t;
+    reaktionNr += 1;
+    return t[(Math.floor(Math.random() * t.length) + reaktionNr) % t.length];
+  }
+
   function feedbackZeigen(antwortEl, nr, k) {
     const text = function (t, ersatz) { return typeof t === "string" && t.trim() ? t.trim().slice(0, 40) : ersatz; };
-    const danke = Array.isArray(k.danke) && k.danke.length ? k.danke : ["Danke!"];
     const zeile = el("div", "tdk-feedback");
     const knoepfe = [];
     [["gut", 1, text(k.gut, "Hilft"), "Antwort hilft"], ["schlecht", -1, text(k.schlecht, "Hilft nicht"), "Antwort hilft nicht"]].forEach(function (d) {
@@ -250,9 +300,10 @@
       const c = el("button", "tdk-fb-grund", g[1]);
       c.type = "button";
       c.addEventListener("click", function () {
+        gruende.hidden = true;
+        reagieren(reaktionText(antwortEl, g[0], k.danke));
         feedbackSenden(nr, -1, g[0]).then(function (ok) {
-          gruende.hidden = true;
-          status.textContent = ok ? danke[Math.floor(Math.random() * danke.length)] : "Ging gerade nicht, sorry.";
+          status.textContent = ok ? "" : "Speichern ging gerade nicht, sorry.";
         });
       });
       gruende.appendChild(c);
@@ -263,12 +314,23 @@
       void b.offsetWidth; // Animation neu starten
       b.classList.add("tdk-an");
       b.setAttribute("aria-pressed", "true");
+      // Tudèle reagiert sofort; gespeichert wird im Hintergrund
+      gruende.hidden = wert !== -1;
+      reagieren(reaktionText(antwortEl, wert === 1 ? "gut" : "schlecht", k.danke));
       feedbackSenden(nr, wert, null).then(function (ok) {
-        if (!ok) { status.textContent = "Ging gerade nicht, sorry."; return; }
-        status.textContent = danke[Math.floor(Math.random() * danke.length)];
-        gruende.hidden = wert !== -1;
-        nachrichten.scrollTop = nachrichten.scrollHeight;
+        status.textContent = ok ? "" : "Speichern ging gerade nicht, sorry.";
       });
+    }
+
+    // Eine Reaktion je Antwort: Wer umentscheidet, bekommt eine neue statt einer zusätzlichen Blase.
+    let blase = null;
+    function reagieren(text) {
+      if (!blase) {
+        blase = el("div", "tdk-chat-bot tdk-chat-reaktion");
+        gruende.insertAdjacentElement("beforebegin", blase); // über den Gründen: „unten einen Grund antippen“
+      }
+      blase.textContent = text; // textContent: nie HTML
+      nachrichten.scrollTop = nachrichten.scrollHeight;
     }
 
     antwortEl.insertAdjacentElement("afterend", zeile);
@@ -384,7 +446,7 @@
   // Spracheingabe (Mikrofon-Knopf) nachladen: liegt neben dieser Datei. Fehlt sie, geht der Chat ohne.
   if (EIGENE_URL) {
     const sprache = document.createElement("script");
-    sprache.src = new URL("spracheingabe.js?v=2026-12-15b", EIGENE_URL).href;
+    sprache.src = new URL("spracheingabe.js?v=2026-12-15d", EIGENE_URL).href;
     document.body.appendChild(sprache);
   }
 

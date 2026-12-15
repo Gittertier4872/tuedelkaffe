@@ -7,7 +7,7 @@ im Chat an und wird normal beantwortet. Möglichst kostenlos, Datenschutz prüfe
 | Muss | Woran wir es messen |
 |---|---|
 | Frage einsprechen statt tippen | Mikrofon-Knopf im Chatfenster |
-| Gesprochenes kommt als Text an | Text steht im Eingabefeld, nach „Senden“ antwortet Tudèle wie immer |
+| Gesprochenes kommt als Text an | Text wird direkt als Frage gesendet, Tudèle antwortet wie immer |
 | kostenlos | kein neuer Dienst, kein Konto, kein Schlüssel |
 | in allen gängigen Browsern, **auch Firefox** | Test in Chrome und Firefox |
 | Datenschutz geprüft | Hinweis im Chat + Abschnitt in `datenschutz.html` |
@@ -36,10 +36,10 @@ Datenschutzerklärung). Claude bekommt weiterhin nur Text; die Funktion `chat` i
    starten“ oder „Abbrechen“.
 3. Browser fragt nach Mikrofon-Erlaubnis. Aufnahme läuft, bis „Stopp“ gedrückt wird, höchstens 60 Sekunden (ab 30 s in Stücken erkannt).
 4. Mikrofon wird sofort freigegeben; Audio wird auf 16 kHz Mono umgerechnet und an einen Web Worker gegeben.
-5. Worker lädt (beim ersten Mal) das Modell und schreibt das Audio in Text (Sprache Deutsch).
-6. Text kommt **ins Eingabefeld** (nie automatisch gesendet), damit Fehler korrigiert werden können. Für
+5. Worker lädt (beim ersten Mal) das Modell, schätzt die Sprache (Deutsch bevorzugt) und schreibt das Audio in Text.
+6. Text wird **direkt gesendet** (Änderung nach dem ersten Test, Wunsch der Geschäftsführung). Für
    gesprochene Fragen gilt ein Limit von 1000 statt 500 Zeichen (Nachtrag 15.12.2026), das Feld wächst mit.
-7. „Senden“: wie eine getippte Frage. Audio wird nirgends gespeichert.
+7. Ab dann wie eine getippte Frage. Audio wird nirgends gespeichert.
 
 ## 5. Dateien
 - neu: `docs/js/spracheingabe.js` (Knopf, Hinweis, Aufnahme), `docs/js/sprache-worker.js` (Erkennung)
@@ -65,3 +65,6 @@ Text, den die Person selbst abschickt (wie bisher, Abschnitt 6).
 ## 8. Grenzen (bekannt)
 Erster Download groß (mobil!), Erkennung auf alten Handys langsam, kein Live-Text beim Sprechen, max. 60 Sekunden,
 Dialekt und Fachwörter („Tudèle“) werden teils falsch erkannt.
+Nach dem ersten Test: Text wird direkt gesendet; Sprache wird vorher geschätzt (Deutsch bevorzugt), weil feste
+Einstellung Deutsch englische Fragen verdarb. Vergleich base/small mit Rauschen: base bleibt (Details und Zahlen in
+`Sprachfunktion_Doku.md`, „Testergebnisse“).
