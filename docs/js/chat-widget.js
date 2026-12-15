@@ -199,7 +199,8 @@
   }
   // Porzellan: mehrere hohe Töne, die nicht zueinander passen und schnell verklingen, dazu ein kurzer Klick
   function klirren(ctx, ziel, t, staerke) {
-    [[1180, 0.30, 0.55], [1930, 0.22, 0.42], [2870, 0.12, 0.26], [4100, 0.05, 0.14]] // tiefer: dickes Porzellan.forEach(function (p) {
+    // tiefe Töne um 1,2 kHz klingen nach dickem Porzellan
+    [[1180, 0.30, 0.55], [1930, 0.22, 0.42], [2870, 0.12, 0.26], [4100, 0.05, 0.14]].forEach(function (p) {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
       o.frequency.value = p[0] * (0.98 + Math.random() * 0.04);
@@ -565,7 +566,7 @@
   // Spracheingabe (Mikrofon-Knopf) nachladen: liegt neben dieser Datei. Fehlt sie, geht der Chat ohne.
   if (EIGENE_URL) {
     const sprache = document.createElement("script");
-    sprache.src = new URL("spracheingabe.js?v=2026-12-15h", EIGENE_URL).href;
+    sprache.src = new URL("spracheingabe.js?v=2026-12-15i", EIGENE_URL).href;
     document.body.appendChild(sprache);
   }
 
