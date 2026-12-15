@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tüdelkaffe – Technische Dokumentation</title>
+<style>
+  :root {
+    --orange: #e0662b; --orange-hell: #fbe6d9; --tinte: #2b2420; --grau: #6b625c; --linie: #e7ddd5;
+    --papier: #fffaf6; --blau: #2f6f8f; --blau-hell: #e2eff5; --gruen: #3d7a4d; --gruen-hell: #e3f1e6;
+    --rot: #b23b2e; --rot-hell: #f8e1de;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.6 system-ui, "Segoe UI", Roboto, sans-serif; color: var(--tinte); background: var(--papier); }
+  header.titel { background: linear-gradient(120deg, #e0662b, #c94f1f 60%, #8f3a18); color: #fff; padding: 48px 24px 40px; }
+  header.titel .innen, main, footer { max-width: 1060px; margin: 0 auto; }
+  header.titel h1 { margin: 0 0 6px; font-size: clamp(28px, 5vw, 44px); line-height: 1.15; }
+  header.titel p { margin: 4px 0; opacity: .95; }
+  .marken { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .marken span { background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.35); padding: 3px 10px; border-radius: 99px; font-size: 13px; }
+  main { padding: 8px 24px 40px; }
+  nav.inhalt { background: #fff; border: 1px solid var(--linie); border-radius: 12px; padding: 16px 22px; margin: 24px 0; columns: 2 260px; }
+  nav.inhalt h2 { margin: 0 0 8px; font-size: 16px; column-span: all; }
+  nav.inhalt a { display: block; color: var(--tinte); text-decoration: none; padding: 2px 0; font-size: 15px; }
+  nav.inhalt a:hover { color: var(--orange); }
+  section { margin: 40px 0; }
+  h2 { font-size: 26px; border-bottom: 3px solid var(--orange); padding-bottom: 4px; margin: 0 0 16px; }
+  h2 .nr { color: var(--orange); margin-right: 8px; }
+  h3 { font-size: 19px; margin: 26px 0 8px; }
+  p, li { max-width: 78ch; }
+  code { font: 13.5px/1.4 Consolas, "Cascadia Mono", monospace; background: #f3ece6; padding: 1px 5px; border-radius: 4px; }
+  pre { background: #2b2420; color: #f6ede6; padding: 14px 16px; border-radius: 10px; overflow-x: auto; font: 13.5px/1.5 Consolas, monospace; }
+  pre code { background: none; padding: 0; color: inherit; }
+  table { border-collapse: collapse; width: 100%; margin: 10px 0 18px; background: #fff; font-size: 14.5px; }
+  th, td { border: 1px solid var(--linie); padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: var(--orange-hell); }
+  .tabelle { overflow-x: auto; }
+  .kasten { border-radius: 10px; padding: 12px 16px; margin: 14px 0; border-left: 5px solid; }
+  .kasten.info { background: var(--blau-hell); border-color: var(--blau); }
+  .kasten.gut { background: var(--gruen-hell); border-color: var(--gruen); }
+  .kasten.achtung { background: var(--rot-hell); border-color: var(--rot); }
+  .kasten strong:first-child { display: block; margin-bottom: 2px; }
+  /* Architektur-Bild */
+  .architektur { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin: 16px 0; }
+  .block { background: #fff; border: 2px solid var(--linie); border-radius: 12px; padding: 12px 14px; }
+  .block h4 { margin: 0 0 6px; font-size: 15px; }
+  .block ul { margin: 0; padding-left: 18px; font-size: 14px; }
+  .block.browser { border-color: var(--orange); }
+  .block.supabase { border-color: var(--gruen); }
+  .block.extern { border-color: var(--blau); }
+  .pfeile { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; font-size: 13px; color: var(--grau); }
+  .pfeile div { background: #fff; border: 1px dashed var(--linie); border-radius: 8px; padding: 6px 10px; }
+  .ablauf { counter-reset: schritt; list-style: none; padding: 0; }
+  .ablauf li { counter-increment: schritt; position: relative; padding: 6px 0 6px 42px; }
+  .ablauf li::before { content: counter(schritt); position: absolute; left: 0; top: 5px; width: 28px; height: 28px; border-radius: 50%; background: var(--orange); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 14px; }
+  footer { color: var(--grau); font-size: 13px; padding: 20px 24px 40px; border-top: 1px solid var(--linie); }
+  @media (max-width: 760px) { .architektur, .pfeile { grid-template-columns: 1fr; } }
+  @media print {
+    header.titel { background: none; color: var(--tinte); border-bottom: 3px solid var(--orange); padding: 12px 0; }
+    .marken span { border-color: var(--linie); }
+    nav.inhalt { break-after: page; }
+    section { break-inside: avoid-page; }
+    pre { white-space: pre-wrap; }
+  }
+</style>
+</head>
+<body>
+
+<header class="titel">
+  <div class="innen">
+    <h1>Tüdelkaffe – Technische Dokumentation</h1>
+    <p>Fiktiver Demo-Shop der Weiterbildung „KI-Manager“ (DSP Academy, Baustein 3: KI-gestützte Webentwicklung)</p>
+    <p>Stand: 15.12.2026 (Tag 57) · Branch <code style="background:rgba(255,255,255,.2);color:#fff">develop</code> · alle Daten, Personen und Preise erfunden</p>
+    <div class="marken">
+      <span>HTML · CSS · JavaScript ohne Framework</span><span>GitHub Pages</span><span>Supabase (PostgreSQL, Auth, Edge Function)</span>
+      <span>Claude Haiku 5.5</span><span>Whisper im Browser</span><span>Row Level Security</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<nav class="inhalt" aria-label="Inhalt">
+  <h2>Inhalt</h2>
+  <a href="#ueberblick">1. Überblick</a>
+  <a href="#architektur">2. Architektur</a>
+  <a href="#ordner">3. Ordner und Dateien</a>
+  <a href="#frontend">4. Website (Frontend)</a>
+  <a href="#datenbank">5. Datenbank</a>
+  <a href="#rechte">6. Konten, Rollen und Rechte</a>
+  <a href="#chatbot">7. Chatbot Tudèle</a>
+  <a href="#sprache">8. Spracheingabe</a>
+  <a href="#ton">9. Tassen-Geräusch</a>
+  <a href="#tracking">10. Tracking und Einwilligung</a>
+  <a href="#cms">11. Mini-CMS, SEO und Seitengenerator</a>
+  <a href="#verwaltung">12. Verwaltung (Admin)</a>
+  <a href="#sicherheit">13. Sicherheit und Datenschutz</a>
+  <a href="#betrieb">14. Entwickeln, Testen, Veröffentlichen</a>
+  <a href="#grenzen">15. Grenzen und offene Punkte</a>
+  <a href="#glossar">16. Kleines Glossar</a>
+</nav>
+
+<!-- ================================================================== -->
+<section id="ueberblick">
+  <h2><span class="nr">1</span>Überblick</h2>
+  <p><strong>Tüdelkaffe</strong> ist ein fiktiver Online-Shop für kreative Auszeiten: Kreativkisten mit Getränk,
+  Getränkeboxen für Events, Zubehör und Geschenke, Überraschungskisten und buchbare Workshops. Es wird nichts verkauft;
+  der Shop dient als Übungsprojekt.</p>
+  <p>Die Startseite ist eine durchgehende 3D-Kamerafahrt durch gemalte Welten (Gemälde von Wikimedia Commons mit
+  gezeichneten, animierten SVG-Elementen davor). Dahinter liegt ein vollständiger Shop mit Warenkorb und Kasse, Konten
+  mit Rollen, einer Verwaltung, einem KI-Chatbot („Tudèle“) mit Spracheingabe, einem Mini-CMS für häufige Fragen und
+  einer datenschutzfreundlichen Statistik.</p>
+
+  <div class="tabelle"><table>
+    <tr><th>Baustein</th><th>Technik</th><th>Wo</th></tr>
+    <tr><td>Website</td><td>statisches HTML, CSS, JavaScript (kein Framework, kein Build-Schritt)</td><td><code>docs/</code>, GitHub Pages</td></tr>
+    <tr><td>Datenbank</td><td>Supabase PostgreSQL mit Row Level Security (RLS), 20 Tabellen</td><td><code>supabase/01…10_*.sql</code></td></tr>
+    <tr><td>Konten</td><td>Supabase Auth (E-Mail + Passwort), Rollen <code>kunde</code> / <code>admin</code></td><td><code>js/konto.js</code></td></tr>
+    <tr><td>Chatbot</td><td>Supabase Edge Function <code>chat</code> (Deno/TypeScript) + Claude Haiku 5.5 (Anthropic API)</td><td><code>supabase/functions/chat/index.ts</code></td></tr>
+    <tr><td>Spracheingabe</td><td>Whisper (base, q8) über transformers.js + onnxruntime-web (WebAssembly), im Browser</td><td><code>js/spracheingabe.js</code>, <code>js/sprache-worker.js</code></td></tr>
+    <tr><td>Bibliothek Datenbank</td><td>supabase-js 2.120.0, lokal (kein CDN)</td><td><code>js/vendor/</code></td></tr>
+    <tr><td>Seitengenerator</td><td>Python-Skript, schreibt Produktseiten, FAQ und Sitemap fest ins HTML</td><td><code>werkzeuge/seiten_erzeugen.py</code></td></tr>
+    <tr><td>Zeitgesteuerte Aufgaben</td><td>pg_cron in der Datenbank (Löschfristen)</td><td>SQL-Dateien 03, 06–09</td></tr>
+  </table></div>
+
+  <p>Umfang: 18 Hauptseiten und 61 erzeugte Produktseiten, 20 eigene JavaScript-Dateien (ca. 9.500 Zeilen inkl.
+  Edge Function), 57 Produkte und 24 Workshop-Termine (fiktiv).</p>
+</section>
+
+<!-- ================================================================== -->
+<section id="architektur">
+  <h2><span class="nr">2</span>Architektur</h2>
+  <div class="architektur">
+    <div class="block browser">
+      <h4>🖥️ Browser des Besuchers</h4>
+      <ul>
+        <li>Seiten von GitHub Pages (<code>docs/</code>)</li>
+        <li>Warenkorb und Kasse im Browser (<code>localStorage</code>)</li>
+        <li>Whisper-Spracherkennung im Web Worker</li>
+        <li>Tassen-Geräusch per Web Audio</li>
+        <li>Publishable Key (öffentlich) für die Datenbank</li>
+      </ul>
+    </div>
+    <div class="block supabase">
+      <h4>🗄️ Supabase (Projekt <code>iocsurvjphzbouwfodtf</code>, eu-central-1)</h4>
+      <ul>
+        <li>PostgreSQL mit RLS: Produkte, Workshops, Profile, Bestellungen, Statistik, Chat, FAQ …</li>
+        <li>Auth: Konten und Anmeldung</li>
+        <li>Edge Function <code>chat</code> (Service-Rolle nur auf dem Server)</li>
+        <li>pg_cron: automatisches Löschen nach Fristen</li>
+      </ul>
+    </div>
+    <div class="block extern">
+      <h4>🌐 Externe Dienste</h4>
+      <ul>
+        <li>Anthropic API (Claude Haiku 5.5), nur von der Edge Function aus, Schlüssel als Secret</li>
+        <li>Wikimedia Commons: Gemälde und Produktfotos</li>
+        <li><em>kein</em> Speech-to-Text-Dienst, <em>kein</em> CDN, <em>kein</em> Analytics-Anbieter</li>
+      </ul>
+    </div>
+    <div class="pfeile">
+      <div>Browser → Supabase: lesen (Produkte, FAQ), Konto, Statistik-Ereignisse; alles geprüft durch RLS</div>
+      <div>Browser → Edge Function <code>chat</code>: Frage als Text (nie Audio), Feedback, Kontaktformular</div>
+      <div>Edge Function → Claude: Systemanweisung + aktuelle Produkte, Termine, FAQ + Frage</div>
+    </div>
+  </div>
+  <div class="kasten info"><strong>Grundprinzip</strong>Die Website ist rein statisch. Alles, was geschützt sein muss,
+  schützt die Datenbank selbst (Row Level Security). Geheimnisse (Claude-Schlüssel, Service-Rolle) gibt es nur auf dem
+  Server in der Edge Function, nie im Browser und nie im Repository.</div>
+</section>
+
+<!-- ================================================================== -->
+<section id="ordner">
+  <h2><span class="nr">3</span>Ordner und Dateien</h2>
+  <pre><code>Tüdelkaffe/
+├── docs/                     Website (GitHub Pages)
+│   ├── *.html                18 Seiten + produkt-&lt;id&gt;.html (erzeugt)
+│   ├── css/                  stil.css, galerie.css, chat-widget.css
+│   ├── js/                   Logik (siehe Abschnitt 4)
+│   │   └── vendor/           supabase-js, transformers.js, onnxruntime (lokal, mit Lizenz)
+│   ├── modelle/whisper-base/ Sprachmodell (ca. 77 MB)
+│   ├── archiv/               alte Stände
+│   └── sitemap.xml           erzeugt
+├── supabase/
+│   ├── 01_schema.sql … 10_feedback_rechte.sql   in dieser Reihenfolge im SQL Editor
+│   └── functions/chat/index.ts                  Edge Function (Chatbot)
+├── datenmodell.md            Bauplan der Datenbank (zuerst hier ändern!)
+├── datenmodell/index.html    ER-Diagramm (nicht Teil der Website)
+├── chatbot/                  Regeln, Kundenfragen, Testskripte für Tudèle
+├── werkzeuge/seiten_erzeugen.py
+├── server.js, start-localhost.bat, package.json   lokaler Webserver
+├── CLAUDE.md                 Regeln für die Arbeit mit Claude Code
+├── Tuedelkaffe_Konzept_und_Anweisungen.md
+├── PLAN_Sprachfunktion.md, Sprachfunktion_Doku.md
+└── README.md</code></pre>
+</section>
+
+<!-- ================================================================== -->
+<section id="frontend">
+  <h2><span class="nr">4</span>Website (Frontend)</h2>
+  <h3>Seiten</h3>
+  <div class="tabelle"><table>
+    <tr><th>Seite</th><th>Inhalt</th><th>Suchmaschinen</th></tr>
+    <tr><td><code>index.html</code></td><td>Galerie: Kamerafahrt durch die Welten, schwebende Produktkarten</td><td>indexiert</td></tr>
+    <tr><td><code>welten.html</code>, <code>shop.html</code>, 4 Kategorien, <code>workshops.html</code></td><td>Katalog mit Filtern (Welt, Art)</td><td>indexiert</td></tr>
+    <tr><td><code>produkt-&lt;id&gt;.html</code></td><td>eine Seite je aktivem Produkt, mit JSON-LD und Grundpreis</td><td>indexiert, erzeugt</td></tr>
+    <tr><td><code>faq.html</code></td><td>häufige Fragen aus dem CMS (vorab im HTML + live nachgeladen)</td><td>indexiert, FAQPage-JSON-LD</td></tr>
+    <tr><td><code>ueber-uns.html</code>, <code>impressum.html</code>, <code>datenschutz.html</code></td><td>Team-Steckbriefe, Bildnachweise, Datenschutzerklärung</td><td>indexiert</td></tr>
+    <tr><td><code>warenkorb.html</code>, <code>kasse.html</code></td><td>Warenkorb und Bestellablauf (Demo)</td><td><code>noindex</code></td></tr>
+    <tr><td><code>anmelden.html</code>, <code>registrieren.html</code>, <code>konto.html</code></td><td>Konto über Supabase Auth</td><td><code>noindex</code></td></tr>
+    <tr><td><code>admin.html</code></td><td>Verwaltung, nicht im Menü</td><td><code>noindex</code></td></tr>
+  </table></div>
+
+  <h3>JavaScript-Dateien</h3>
+  <div class="tabelle"><table>
+    <tr><th>Datei</th><th>Aufgabe</th></tr>
+    <tr><td><code>galerie.js</code>, <code>raeume.js</code>, <code>landschaften.js</code>, <code>elemente.js</code></td><td>3D-Kamerafahrt, Welten, Kulissen, gezeichnete und animierte SVG-Elemente; automatische Sparstufe unter 28 Bildern/s</td></tr>
+    <tr><td><code>produkte.js</code></td><td>Vorlage des Katalogs (Bilder, Texte, Welten); Ersatz, wenn die Datenbank nicht antwortet</td></tr>
+    <tr><td><code>datenbank.js</code></td><td>lädt Name, Kurztext, Preis und „im Shop“ aus <code>products</code> und überschreibt die Vorlage</td></tr>
+    <tr><td><code>shop.js</code></td><td>Warenkorb, Kategorie- und Produktseiten, Versandregel, Grundpreis</td></tr>
+    <tr><td><code>kasse.js</code></td><td>Bestellablauf: Daten → Versand &amp; Zahlung → Prüfen → Bestätigung; Demo-Gutscheine</td></tr>
+    <tr><td><code>konto.js</code></td><td>Registrieren, Anmelden, Profil, eigene Bestellungen</td></tr>
+    <tr><td><code>admin.js</code></td><td>Verwaltung (Abschnitt 12)</td></tr>
+    <tr><td><code>faq.js</code></td><td>FAQ-Seite, sichere Markdown-Anzeige (<code>window.tuedelMarkdown()</code>)</td></tr>
+    <tr><td><code>tracking.js</code></td><td>Einwilligungs-Banner und die 6 Statistik-Ereignisse</td></tr>
+    <tr><td><code>supabase-config.js</code>, <code>supabase-client.js</code></td><td>Project URL + Publishable Key (öffentlich), gemeinsamer Datenbank-Client</td></tr>
+    <tr><td><code>chat-widget.js</code></td><td>Chatfenster, Feedback-Knöpfe mit Reaktion, Kontaktformular, Tassen-Geräusch</td></tr>
+    <tr><td><code>tudele-avatar.js</code>, <code>tudele-bilder.js</code></td><td>Bild von Tudèle (zufällig je Besuch)</td></tr>
+    <tr><td><code>spracheingabe.js</code>, <code>sprache-worker.js</code></td><td>Mikrofon-Knopf, Aufnahme, Whisper im Hintergrund-Thread (Abschnitt 8)</td></tr>
+  </table></div>
+
+  <h3>Ladereihenfolge auf jeder Seite</h3>
+  <ol class="ablauf">
+    <li><code>vendor/supabase-2.120.0.js</code></li>
+    <li><code>supabase-config.js</code> → <code>supabase-client.js</code></li>
+    <li><code>tracking.js</code></li>
+    <li>die Seitenskripte; <code>datenbank.js</code> direkt nach <code>produkte.js</code>, vor <code>shop.js</code></li>
+    <li><code>chat-widget.js</code> (lädt <code>spracheingabe.js</code> selbst nach)</li>
+  </ol>
+  <div class="kasten info"><strong>Cache-Versionen</strong>Skripte und Stile werden mit <code>?v=Datum+Buchstabe</code>
+  eingebunden (z. B. <code>chat-widget.js?v=2026-12-15n</code>). Nach jeder Änderung die Version auf allen Seiten
+  erhöhen, sonst laden Browser den alten Stand aus dem Zwischenspeicher.</div>
+
+  <h3>Gestaltung und Barrierefreiheit</h3>
+  <ul>
+    <li>Kein seitliches Scrollen bei 320 px, Tippflächen mindestens 24 × 24 px, guter Kontrast.</li>
+    <li>„Bewegung reduzieren“ (<code>prefers-reduced-motion</code>) wird beachtet; Kamerafahrt anhaltbar.</li>
+    <li>Leistung: höchstens drei Kulissen-Ebenen, 48 Elemente je Welt (Handy 24), Animationen nur in der aktiven Welt,
+    keine CSS-Filter über der bewegten Szene.</li>
+  </ul>
+</section>
+
+<!-- ================================================================== -->
+<section id="datenbank">
+  <h2><span class="nr">5</span>Datenbank</h2>
+  <p>Vollständiger Bauplan: <code>datenmodell.md</code> (Tabellen, Spalten, Beziehungen, ER-Diagramm, Normalisierung).
+  Regeln: Geld in Cent (<code>integer</code>), Zeit mit Zeitzone (<code>timestamptz</code>), Postleitzahl als Text,
+  keine Passwörter oder Zahlungsdaten in Tabellen.</p>
+  <div class="tabelle"><table>
+    <tr><th>Bereich</th><th>Tabellen</th></tr>
+    <tr><td>Katalog</td><td><code>categories</code>, <code>worlds</code>, <code>products</code>, <code>workshops</code></td></tr>
+    <tr><td>Kunden und Bestellungen</td><td><code>profiles</code> (an <code>auth.users</code>), <code>coupons</code>, <code>orders</code>, <code>order_items</code></td></tr>
+    <tr><td>Statistik</td><td><code>tracking_events</code></td></tr>
+    <tr><td>Chatbot</td><td><code>chat_logs</code>, <code>contact_requests</code>, <code>chat_settings</code>, <code>chat_fixed_answers</code>, <code>chat_glossary</code>, <code>chat_search_words</code>, <code>chat_tests</code>, <code>chat_texts</code>, <code>chat_ignored_conversations</code></td></tr>
+    <tr><td>Mini-CMS</td><td><code>faqs</code>, <code>content_revisions</code></td></tr>
+  </table></div>
+
+  <h3>SQL-Dateien (Reihenfolge im SQL Editor)</h3>
+  <div class="tabelle"><table>
+    <tr><th>Datei</th><th>Inhalt</th></tr>
+    <tr><td><code>01_schema.sql</code></td><td>Grundtabellen, Schlüssel, Prüfregeln</td></tr>
+    <tr><td><code>02_seed.sql</code></td><td>Beispieldaten (erfunden)</td></tr>
+    <tr><td><code>03_tracking.sql</code></td><td>Statistik-Tabelle, Prüfregeln, Funktion <code>tracking_statistik()</code>, Löschen nach 30 Tagen</td></tr>
+    <tr><td><code>04_admin.sql</code></td><td>Rolle <code>admin</code> vergeben (E-Mail nur im Editor eintragen, nie speichern)</td></tr>
+    <tr><td><code>05_statistik_leeren.sql</code></td><td>bei Bedarf: alle Statistik-Ereignisse löschen</td></tr>
+    <tr><td><code>06_chat_logs.sql</code></td><td>Chat-Protokoll, Texte nach 30 Tagen leeren</td></tr>
+    <tr><td><code>07_chatbot_schaerfen.sql</code></td><td>Kontaktanfragen, Lesen für den Admin, <code>chat_statistik()</code></td></tr>
+    <tr><td><code>08_chatbot_lernen.sql</code></td><td>Lern-System, Feedback-Spalten, <code>chat_probleme()</code>, <code>chat_feedback()</code></td></tr>
+    <tr><td><code>09_cms_faq.sql</code></td><td>FAQ und Änderungsprotokoll mit Trigger</td></tr>
+    <tr><td><code>10_feedback_rechte.sql</code></td><td>Feedback-Rechte der Funktion <code>chat</code> wiederherstellen</td></tr>
+  </table></div>
+  <div class="kasten achtung"><strong>Falle: „erst alles entziehen“</strong><code>06</code> und <code>07</code> beginnen
+  mit <code>revoke all</code> auf <code>chat_logs</code>. Wer eine davon erneut ausführt, löscht die später vergebenen
+  Rechte. Danach immer <code>08</code> und <code>10</code> nachziehen (so entstand am 15.12. der Fehler 42501 beim Feedback).</div>
+
+  <h3>Automatisches Löschen (pg_cron)</h3>
+  <div class="tabelle"><table>
+    <tr><th>Auftrag</th><th>Was</th><th>Frist</th></tr>
+    <tr><td><code>tracking-events-30-tage</code></td><td>Statistik-Ereignisse</td><td>30 Tage</td></tr>
+    <tr><td><code>chat-logs-texte-30-tage</code></td><td>Frage- und Antworttexte im Chat-Protokoll (Zahlen bleiben)</td><td>30 Tage</td></tr>
+    <tr><td><code>kontaktanfragen-30-tage</code></td><td>Kontaktanfragen aus dem Chat</td><td>30 Tage</td></tr>
+    <tr><td><code>chat-ausgeschlossen-30-tage</code></td><td>ausgeschlossene Gespräche</td><td>30 Tage</td></tr>
+    <tr><td><code>cms-protokoll-365-tage</code></td><td>Änderungsprotokoll des CMS</td><td>365 Tage</td></tr>
+  </table></div>
+</section>
+
+<!-- ================================================================== -->
+<section id="rechte">
+  <h2><span class="nr">6</span>Konten, Rollen und Rechte</h2>
+  <ul>
+    <li><strong>Supabase Auth</strong> verwaltet Konten und Passwörter (mindestens 8 Zeichen). Der Shop sieht und
+    speichert nie ein Passwort.</li>
+    <li>Rollen in <code>profiles.role</code>: <code>kunde</code> (Standard) und <code>admin</code>. Admin wird
+    <strong>nur im SQL Editor</strong> vergeben.</li>
+    <li>Jede Tabelle hat RLS an. Neue Tabellen: erst alle Rechte entziehen, dann gezielt vergeben.</li>
+    <li>Prüffunktion <code>private.is_admin()</code> ist Grundlage aller Admin-Regeln.</li>
+  </ul>
+  <div class="tabelle"><table>
+    <tr><th>Tabelle</th><th>Besucher</th><th>Kunde</th><th>Admin</th></tr>
+    <tr><td><code>products</code>, <code>workshops</code></td><td>aktive lesen</td><td>aktive lesen</td><td>alle lesen, anlegen, ändern</td></tr>
+    <tr><td><code>profiles</code></td><td>–</td><td>eigenes lesen/ändern (ohne Rolle)</td><td>alle lesen</td></tr>
+    <tr><td><code>orders</code>, <code>order_items</code></td><td>–</td><td>eigene lesen</td><td>alle lesen, Status ändern</td></tr>
+    <tr><td><code>tracking_events</code></td><td>eintragen</td><td>eintragen</td><td>lesen, löschen</td></tr>
+    <tr><td><code>chat_logs</code></td><td>–</td><td>–</td><td>lesen</td></tr>
+    <tr><td>Chatbot-Einstellungen und -Listen</td><td>–</td><td>–</td><td>lesen, anlegen, ändern, löschen</td></tr>
+    <tr><td><code>faqs</code></td><td>veröffentlichte lesen</td><td>veröffentlichte lesen</td><td>alles inkl. Entwürfe</td></tr>
+    <tr><td><code>content_revisions</code></td><td>–</td><td>–</td><td>lesen (schreibt nur der Trigger)</td></tr>
+  </table></div>
+  <p><strong>Edge Function <code>chat</code>:</strong> liest Katalog und FAQ mit dem öffentlichen Schlüssel (sieht also
+  nur, was Besucher sehen). Mit der Service-Rolle darf sie nur: <code>chat_logs</code> und <code>contact_requests</code>
+  eintragen, wenige Spalten zum Bremsen und Zuordnen lesen und in <code>chat_logs</code> nur die drei Feedback-Spalten
+  ändern.</p>
+  <div class="kasten info"><strong>Zwei Prüfregeln aus der Praxis</strong>
+  1. Nach jedem Speichern prüfen, ob genau eine Zeile geändert wurde: RLS blockiert leise mit 0 Zeilen.
+  2. Der SQL Editor umgeht alle Rechte. Ob Besucher und Kunden nur dürfen, was sie sollen, zeigt nur ein Test über die
+  Website (mit zwei Konten <code>+admin</code> / <code>+kunde</code> und ohne Login).</div>
+</section>
+
+<!-- ================================================================== -->
+<section id="chatbot">
+  <h2><span class="nr">7</span>Chatbot Tudèle</h2>
+  <p>„Kaffeekränzchen mit Tudèle“: Chatfenster auf allen Seiten außer der Verwaltung. Die Regeln stehen in
+  <code>chatbot/chatbot-regeln.md</code> und identisch als <code>SYSTEMANWEISUNG</code> in der Edge Function
+  (Version 4.8).</p>
+
+  <h3>Ablauf einer Frage</h3>
+  <ol class="ablauf">
+    <li>Browser sendet Frage, letzten Verlauf (max. 10 Nachrichten), Gesprächs-ID, Fragenummer, Seite, Gerät und
+    ggf. <code>gesprochen: true</code> an die Edge Function.</li>
+    <li>Prüfung: erlaubte Herkunft (GitHub Pages, localhost), Größe (max. 20 KB), Länge (max. 1000 Zeichen),
+    Bremsen (10 Fragen/Minute je Gespräch, 1000/Tag insgesamt).</li>
+    <li><strong>Feste Antwort?</strong> Passt die Frage zu einer festen Antwort aus <code>chat_fixed_answers</code>,
+    antwortet die Funktion ohne Claude (keine Kosten).</li>
+    <li>Sonst: aktuelle Produkte (passende mit Beschreibung), freie Workshop-Termine, veröffentlichte FAQ und Glossar
+    werden live geladen und mit der Systemanweisung an <strong>Claude Haiku 5.5</strong> geschickt (Structured
+    Outputs: <code>{antwort, aktion}</code>).</li>
+    <li>Stil: normal oder „Doya-Stil“ (verdrehte Satzstellung, Kurzauftritt oder Gesprächsmodus), festgelegt vom Code;
+    Doya-Fassungen werden auf fehlende Fakten geprüft.</li>
+    <li>Kürzen auf die Satzgrenze, Problemarten erkennen, Protokoll in <code>chat_logs</code> (Texte maskiert:
+    E-Mail, Telefon u. Ä.), Kosten in Millionstel US-Dollar.</li>
+    <li>Antwort mit Feedback-Knöpfen; bei <code>aktion = kontaktformular</code> erscheint das Formular.</li>
+  </ol>
+
+  <h3>Weitere Aufgaben der Funktion (Feld <code>typ</code>)</h3>
+  <div class="tabelle"><table>
+    <tr><th>typ</th><th>Aufgabe</th><th>Schutz</th></tr>
+    <tr><td>(leer)</td><td>Frage beantworten</td><td>Herkunft, Bremsen</td></tr>
+    <tr><td><code>feedback</code></td><td>👍/👎 und Grund (<code>stimmt_nicht</code>, <code>hilft_nicht</code>, <code>zu_lang</code>, <code>anderes</code>) speichern; zählt die geänderten Zeilen</td><td>nur eigenes Gespräch, 24 h</td></tr>
+    <tr><td><code>kontakt</code></td><td>Kontaktformular speichern</td><td>3/Stunde je Gespräch, 50/Tag</td></tr>
+    <tr><td><code>entwurf</code></td><td>Antwortentwurf für eine Kontaktanfrage</td><td>nur Admin (Anmeldung)</td></tr>
+    <tr><td><code>testlauf</code></td><td>Testfragen aus der Verwaltung prüfen (6 je Aufruf)</td><td>nur Admin</td></tr>
+  </table></div>
+
+  <h3>Reaktion auf Feedback</h3>
+  <p>Klickt jemand 👍 oder 👎 oder wählt einen Grund, antwortet Tudèle mit einer eigenen Sprechblase (feste Texte in
+  <code>chat-widget.js</code>: Deutsch, Englisch, Doya-Ton; bei 👍 haben Danke-Texte aus der Verwaltung Vorrang). Kein
+  Claude-Aufruf, also keine Kosten. Gespeichert wird im Hintergrund.</p>
+
+  <div class="kasten gut"><strong>Was Tudèle sieht – und was nie</strong>Sieht: aktive Produkte mit Preis und
+  Kurztext, kommende Workshop-Termine mit freien Plätzen, veröffentlichte FAQ. Sieht nie: Kunden, Profile,
+  Bestellungen, Gutscheincodes, inaktive Produkte, Protokoll, Kontaktanfragen.</div>
+</section>
+
+<!-- ================================================================== -->
+<section id="sprache">
+  <h2><span class="nr">8</span>Spracheingabe</h2>
+  <p>Kostenlos, in allen modernen Browsern (auch Firefox), Audio verlässt nie das Gerät. Ausführlich:
+  <code>Sprachfunktion_Doku.md</code>.</p>
+  <ol class="ablauf">
+    <li>Klick auf 🎤: einmal je Besuch ein Hinweis (Datenschutz, Download ca. 105 MB beim ersten Mal).</li>
+    <li>Aufnahme mit MediaRecorder, höchstens 60 Sekunden; Mikrofon wird bei „Stopp“ sofort freigegeben.</li>
+    <li>Umrechnen auf 16 kHz mono, Stille-Prüfung.</li>
+    <li>Web Worker: <strong>Sprache schätzen</strong> (ein Decoder-Schritt, Auswahl aus 10 Sprachen, Deutsch ab 20 %
+    bevorzugt), dann Whisper <code>whisper-base</code> (q8) mit Zeitmarken; ab 30 s in überlappenden Stücken.</li>
+    <li><strong>Vorgliederung:</strong> Pausen aus der Lautstärke (20-ms-Stücke, über 160 ms geglättet) → „…“ (nach
+    Punkt ab 0,8 s), neue Zeile ab 1,8 s.</li>
+    <li>Fantasietext-Filter, dann wird der Text <strong>direkt als Frage gesendet</strong> (Limit 1000 statt 500
+    Zeichen), mit dem Kennzeichen <code>gesprochen</code>. Die Funktion ergänzt dann einen Hinweis an Claude: mit
+    Hörfehlern rechnen, Pausen und Ironie aus dem Zusammenhang deuten.</li>
+  </ol>
+  <div class="tabelle"><table>
+    <tr><th>Messung (11 Sätze, 154 Durchläufe)</th><th>whisper-base (gewählt)</th><th>whisper-small</th></tr>
+    <tr><td>Wortfehler sauber / Rauschen 10 dB</td><td>9 % / 12 %</td><td>7 % / 7 %</td></tr>
+    <tr><td>Wortfehler Café-Gemurmel 5 dB</td><td>41 %</td><td>42 %</td></tr>
+    <tr><td>Zeit pro Satz (Laptop)</td><td>3,7 s</td><td>12 s</td></tr>
+    <tr><td>Download</td><td>ca. 77 MB</td><td>ca. 250 MB, Datei über GitHub-Limit</td></tr>
+  </table></div>
+  <p>Lokal und mit fester Version: Modell in <code>docs/modelle/</code>, transformers.js 4.3.2 und onnxruntime-web
+  in <code>docs/js/vendor/</code>; <code>allowRemoteModels = false</code>, nie Hugging Face oder CDN. Keine
+  Emotionserkennung aus der Stimme (ungenau, nach EU-KI-Verordnung Hochrisiko, keine Biometrie).</p>
+</section>
+
+<!-- ================================================================== -->
+<section id="ton">
+  <h2><span class="nr">9</span>Tassen-Geräusch</h2>
+  <p>Nach jeder gesendeten Nachricht (getippt, gesprochen, Vorschlag, Kontaktformular): Schlürfen, dann wird eine
+  Kaffeetasse mit Teelöffel auf die Untertasse gestellt. Komplett per <strong>Web Audio</strong> erzeugt
+  (<code>tasseAbstellen()</code> in <code>chat-widget.js</code>), keine Sounddatei, keine Lizenz.</p>
+  <ul>
+    <li><strong>Schlürfen:</strong> Rauschen in 4-ms-Stückchen ungleicher Lautstärke (nass), zwei nach oben wandernde
+    Bandpass-Filter (Mundraum), leise Luft, einige Bläschen.</li>
+    <li><strong>Tasse:</strong> unharmonische Töne für Tasse (ab 1,9 kHz) und Untertasse (ab 2,5 kHz), fünf
+    schnelle, leiser werdende Anschläge (Nachklappern), kurzes „Klack“.</li>
+    <li><strong>Löffel:</strong> Metallton 2,65 kHz mit Oberton beim 2,76-fachen, schwingt länger, vier Anschläge.</li>
+    <li>Abschaltbar mit 🔊 im Chat-Kopf (gilt für den Tab, <code>sessionStorage</code> <code>tdk-ton</code>).
+    Der AudioContext entsteht erst nach einem Klick (Vorgabe der Browser).</li>
+  </ul>
+</section>
+
+<!-- ================================================================== -->
+<section id="tracking">
+  <h2><span class="nr">10</span>Tracking und Einwilligung</h2>
+  <ul>
+    <li>Nur 6 Ereignisse: <code>page_view</code>, <code>view_item</code>, <code>add_to_cart</code>,
+    <code>remove_from_cart</code>, <code>view_cart</code>, <code>purchase</code> (Tabelle <code>tracking_events</code>).
+    Der ganze Code steht in <code>tracking.js</code>; neue Ereignisse nur über
+    <code>window.tuedelTracking.ereignis()</code> und erst nach Änderung von <code>datenmodell.md</code> und
+    <code>03_tracking.sql</code>.</li>
+    <li>Vor dem „Ja“ im Banner wird nichts gezählt, gesendet oder gespeichert außer der Entscheidung
+    (<code>localStorage</code> <code>tuedelkaffe-einwilligung</code>). Ablehnen und Annehmen gleich groß, per
+    Tastatur bedienbar, auch bei 320 px. Widerruf über „Datenschutz-Einstellungen“ im Fuß jeder Seite.</li>
+    <li>Keine Namen, E-Mail, IP, Konto-ID, Eingaben oder Bestellnummer; vom Pfad nur die Datei ohne <code>?…</code>
+    und <code>#…</code>. Ein angemeldeter Admin wird nicht gezählt.</li>
+    <li>Ausgewertet wird in der Datenbank (<code>tracking_statistik()</code>, nur Admin), gelöscht nach 30 Tagen.</li>
+  </ul>
+</section>
+
+<!-- ================================================================== -->
+<section id="cms">
+  <h2><span class="nr">11</span>Mini-CMS, SEO und Seitengenerator</h2>
+  <ul>
+    <li>Häufige Fragen in <code>faqs</code> (Entwurf / veröffentlicht), gepflegt im Tab „FAQ“ der Verwaltung. Jede
+    Änderung schreibt ein Trigger in <code>content_revisions</code>.</li>
+    <li>Antworten sind einfaches Markdown, angezeigt nur über <code>window.tuedelMarkdown()</code>: baut Elemente mit
+    <code>textContent</code>, nie <code>innerHTML</code>; Links nur <code>https://</code> oder eigene
+    <code>.html</code>-Seiten.</li>
+    <li>Dieselben FAQ nutzt Tudèle als Wissen.</li>
+    <li><code>py werkzeuge/seiten_erzeugen.py</code> schreibt <code>produkt-&lt;id&gt;.html</code>, die vorab erzeugte
+    FAQ in <code>faq.html</code> und <code>sitemap.xml</code> (liest mit dem öffentlichen Schlüssel). Nach Änderungen
+    an Produkten, FAQ, Kopf oder Fuß (Vorlage <code>ueber-uns.html</code>) neu ausführen; diese Dateien nie von Hand
+    ändern.</li>
+    <li>Grundpreis je 1 kg / 1 l, wenn der Name mit einer Menge endet (gleiche Regel in <code>shop.js</code> und im
+    Generator). Canonical und Open Graph auf allen indexierten Seiten.</li>
+  </ul>
+</section>
+
+<!-- ================================================================== -->
+<section id="verwaltung">
+  <h2><span class="nr">12</span>Verwaltung (Admin)</h2>
+  <p><code>admin.html</code> ist nicht im Menü und <code>noindex</code>. Sie blendet nur die Oberfläche ein;
+  geschützt sind die Daten durch RLS („versteckt ist nicht geschützt“).</p>
+  <ul>
+    <li><strong>Produkte:</strong> Name, Kurztext, Preis, aktiv; Speichern mit Prüfung auf genau eine Zeile.</li>
+    <li><strong>Kunden</strong> und <strong>Statistik</strong> (aus <code>tracking_statistik()</code>).</li>
+    <li><strong>Chatbot:</strong> Kosten, Tokens, Fehler, Problemarten, Feedback-Auswertung, Kontaktanfragen mit
+    Antwortentwurf, feste Antworten, Glossar, Suchwörter, Texte, Einstellungen, Testlauf.</li>
+    <li><strong>FAQ:</strong> Entwürfe, Veröffentlichen, Änderungsprotokoll.</li>
+  </ul>
+</section>
+
+<!-- ================================================================== -->
+<section id="sicherheit">
+  <h2><span class="nr">13</span>Sicherheit und Datenschutz</h2>
+  <div class="tabelle"><table>
+    <tr><th>Regel</th><th>Umsetzung</th></tr>
+    <tr><td>Keine Geheimnisse im Code</td><td>Öffentlich erlaubt: Project URL und Publishable Key. Claude-Schlüssel als Supabase-Secret, Service-Rolle nur in der Edge Function. Nie im Repo: Secret Key, <code>service_role</code>, DB-Passwort. Geratene Schlüssel sofort in Supabase erneuern.</td></tr>
+    <tr><td>Schutz in der Datenbank</td><td>RLS auf jeder Tabelle, ausdrückliche Rechte, Admin-Rolle nur per SQL Editor</td></tr>
+    <tr><td>Keine Fremdinhalte als Code</td><td>Texte aus Datenbank und Claude nur mit <code>textContent</code>; Markdown nur über den sicheren Renderer</td></tr>
+    <tr><td>Keine Drittanbieter-Skripte</td><td>supabase-js, transformers.js, onnxruntime und Modell lokal mit fester Version und Lizenz</td></tr>
+    <tr><td>Chat-Missbrauch</td><td>erlaubte Herkunft, Größen- und Längengrenzen, Bremsen je Minute/Stunde/Tag, Kostenbremse</td></tr>
+    <tr><td>Datensparsamkeit</td><td>Chat-Texte maskiert, Löschfristen per pg_cron, Statistik ohne Personenbezug, Audio bleibt auf dem Gerät</td></tr>
+    <tr><td>Testdaten</td><td>nur erfundene Daten; Kontaktadresse <code>…@tuedelkaffe.example</code> vor einem echten Betrieb ersetzen</td></tr>
+  </table></div>
+</section>
+
+<!-- ================================================================== -->
+<section id="betrieb">
+  <h2><span class="nr">14</span>Entwickeln, Testen, Veröffentlichen</h2>
+  <h3>Lokal starten</h3>
+  <pre><code>start-localhost.bat          # Doppelklick, oder:
+npm start                     # Node.js (server.js), oder:
+py -m http.server 8080 --directory docs
+# dann http://localhost:8080</code></pre>
+  <p>Ein Server ist nötig, weil Browser unter <code>file://</code> jede Datei als eigene Herkunft behandeln
+  (Warenkorb, Module, Web Worker und WebAssembly funktionieren dann nicht zuverlässig).</p>
+
+  <h3>Git-Arbeitsweise</h3>
+  <ul>
+    <li>Neue Arbeit auf einem eigenen Branch (zurzeit <code>develop</code>), nach <code>main</code> nur Geprüftes.</li>
+    <li>Kein <code>git push --force</code>. Arbeitsstände regelmäßig committen.</li>
+  </ul>
+
+  <h3>Veröffentlichen</h3>
+  <ol class="ablauf">
+    <li><strong>Website:</strong> Merge nach <code>main</code> und Push → GitHub Pages veröffentlicht den Ordner
+    <code>docs/</code>.</li>
+    <li><strong>Datenbank:</strong> neue SQL-Datei (nächste Nummer) im Supabase SQL Editor ausführen; das erwartete
+    Ergebnis steht in der Datei.</li>
+    <li><strong>Edge Function:</strong> Supabase → Edge Functions → <code>chat</code> → Inhalt von
+    <code>index.ts</code> einfügen → „Deploy updates“. Fehler zeigt der Reiter „Logs“.</li>
+    <li><strong>Seitengenerator</strong> ausführen, wenn sich Produkte oder FAQ geändert haben.</li>
+  </ol>
+
+  <h3>Tests vor dem Veröffentlichen</h3>
+  <ul>
+    <li>Die 7 Tests (Tag 49): erster Besuch, Ablehnen, Annehmen, Widerruf, Nachzählen, Rechte, online (auch 320 px
+    und mit Webbkoll).</li>
+    <li>Rechte mit zwei Konten (<code>+admin</code>, <code>+kunde</code>) und ohne Login.</li>
+    <li>Chatbot: Testfragen aus <code>chatbot-regeln.md</code>, Testlauf in der Verwaltung oder
+    <code>chatbot/testlauf.ps1</code>.</li>
+    <li>Spracheingabe: echtes Mikrofon in Chrome und Firefox, Ablehnen des Mikrofons, Stille, lange Frage.</li>
+  </ul>
+</section>
+
+<!-- ================================================================== -->
+<section id="grenzen">
+  <h2><span class="nr">15</span>Grenzen und offene Punkte</h2>
+  <ul>
+    <li>Bestellungen werden nur im Browser gespeichert. Für echte Bestellungen bräuchte es eine Datenbank-Funktion,
+    die Preise, Versand und Rabatt selbst berechnet (nie Preise aus dem Browser übernehmen).</li>
+    <li>Spracheingabe: erster Download ca. 105 MB; auf älteren Handys langsam; englische Wörter in deutschen Sätzen
+    werden oft deutsch „gehört“; Pausen mitten in einem Satzteil werden nicht erkannt.</li>
+    <li>Gemälde und Produktfotos kommen von Wikimedia Commons; ohne Internet erscheinen gezeichnete Ersatzbilder.</li>
+    <li>Kontakt-Ersatzadresse ist eine Beispieladresse.</li>
+    <li>Offen zum 15.12.2026: Test der Spracheingabe mit echtem Mikrofon in Chrome und Firefox; Merge von
+    <code>develop</code> nach <code>main</code>.</li>
+  </ul>
+</section>
+
+<!-- ================================================================== -->
+<section id="glossar">
+  <h2><span class="nr">16</span>Kleines Glossar</h2>
+  <div class="tabelle"><table>
+    <tr><th>Begriff</th><th>Erklärung</th></tr>
+    <tr><td>Row Level Security (RLS)</td><td>Regeln in der Datenbank, die für jede Zeile entscheiden, wer sie lesen oder ändern darf</td></tr>
+    <tr><td>Publishable Key</td><td>öffentlicher Schlüssel für die Datenbank; schützt nichts, schützen tun die RLS-Regeln</td></tr>
+    <tr><td>Service-Rolle</td><td>Server-Zugang mit erweiterten Rechten; nur in der Edge Function</td></tr>
+    <tr><td>Edge Function</td><td>kleines Programm, das bei Supabase auf dem Server läuft (hier: der Chatbot)</td></tr>
+    <tr><td>Web Worker</td><td>Hintergrund-Thread im Browser, damit die Seite beim Rechnen flüssig bleibt</td></tr>
+    <tr><td>WebAssembly</td><td>schneller Programmcode im Browser; damit läuft das Sprachmodell lokal</td></tr>
+    <tr><td>pg_cron</td><td>Zeitplaner in der Datenbank, z. B. für Löschfristen</td></tr>
+    <tr><td>Structured Outputs</td><td>Claude antwortet garantiert in einem festen JSON-Format</td></tr>
+    <tr><td>WER</td><td>Word Error Rate: Anteil falsch erkannter Wörter</td></tr>
+  </table></div>
+</section>
+
+</main>
+
+<footer>
+  Tüdelkaffe ist ein fiktives Übungsprojekt (DSP Academy, KI-Manager, Baustein 3). Alle Daten erfunden.
+  Weiterführend: <code>datenmodell.md</code>, <code>Sprachfunktion_Doku.md</code>, <code>chatbot/LIESMICH.md</code>,
+  <code>CLAUDE.md</code>.
+</footer>
+</body>
+</html>
