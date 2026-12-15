@@ -716,6 +716,7 @@ laufen.
 | `07_chatbot_schaerfen.sql` | `contact_requests` (Abschnitt 2.11), neue Spalten in `chat_logs`, Lesen für den Admin, Rechte der Funktion neu (Tag 54), Funktion `chat_statistik()` |
 | `08_chatbot_lernen.sql` | Lern-System (Abschnitt 2.12): Spalten `flags`, `answer_source`, Feedback-Spalten, sieben Tabellen, Startwerte, Funktionen `chat_probleme()` und `chat_feedback()` |
 | `09_cms_faq.sql` | Mini-CMS (Abschnitte 2.13 und 2.14): `faqs` und `content_revisions`, Rechte nach der Rechtematrix, Protokoll-Trigger, Löschen nach 365 Tagen, fünf erste FAQ als Entwurf |
+| `10_feedback_rechte.sql` | Feedback-Rechte der Funktion `chat` auf `chat_logs` erneut vergeben (fehlten nach erneutem Lauf von 06/07, Fehler 42501); nach 06 oder 07 immer 08 und 10 nachziehen |
 
 **Funktionen in der Datenbank:**
 - `private.is_admin()`: Ist die angemeldete Person Admin? Grundlage aller Admin-Regeln.

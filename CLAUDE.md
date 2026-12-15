@@ -12,7 +12,7 @@ stehen in `Tuedelkaffe_Konzept_und_Anweisungen.md`; daran halten.
 - `docs/`: die Website (GitHub Pages). HTML im Hauptordner, Design in `css/`, Logik in `js/`, alte Stände in `archiv/`.
 - `datenmodell/`: Übersichtsseite zum Datenmodell (ER-Diagramm), gehört nicht zur Website.
 - `supabase/`: das SQL für die Datenbank, nummeriert in der Reihenfolge, in der es im SQL Editor läuft
-  (`01_schema.sql`, `02_seed.sql`, `03_tracking.sql`, `04_admin.sql`, bei Bedarf `05_statistik_leeren.sql`). Neue Änderungen bekommen die nächste Nummer.
+  (`01_schema.sql` bis `10_feedback_rechte.sql`, bei Bedarf `05_statistik_leeren.sql`). Neue Änderungen bekommen die nächste Nummer.
 
 ## Immer
 - Auf Deutsch erklären, Schritt für Schritt, für Nicht-Programmierer.
