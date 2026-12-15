@@ -192,36 +192,57 @@
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return puffer;
   }
-  function lautVerlauf(param, t, spitze, dauer) { // schneller Anschlag, dann abklingen
+  function lautVerlauf(param, t, spitze, dauer, anschlag) { // schneller Anschlag, dann abklingen
     param.setValueAtTime(0.0001, t);
-    param.exponentialRampToValueAtTime(spitze, t + 0.004);
+    param.exponentialRampToValueAtTime(spitze, t + (anschlag || 0.004));
     param.exponentialRampToValueAtTime(0.0001, t + dauer);
   }
-  // Porzellan: mehrere hohe Töne, die nicht zueinander passen und schnell verklingen, dazu ein kurzer Klick
-  function klirren(ctx, ziel, t, staerke) {
-    // tiefe Töne um 1,2 kHz klingen nach dickem Porzellan
-    [[1180, 0.30, 0.55], [1930, 0.22, 0.42], [2870, 0.12, 0.26], [4100, 0.05, 0.14]].forEach(function (p) {
+  // Kaffeetasse auf Untertasse: kleine, dünnwandige Teile klingen kurz und mittelhoch (nicht dumpf wie ein Krug).
+  // Tasse und Untertasse klingen gleichzeitig mit eigenen, nicht zueinander passenden Tönen.
+  const TASSE = [[1870, 1.0, 0.16], [2960, 0.6, 0.12], [4230, 0.3, 0.08]];
+  const UNTERTASSE = [[2480, 0.7, 0.22], [3710, 0.4, 0.15], [5350, 0.15, 0.07]];
+  function anschlag(ctx, ziel, t, staerke, mitUntertasse) {
+    const verstimmt = 0.99 + Math.random() * 0.02;
+    TASSE.concat(mitUntertasse ? UNTERTASSE : []).forEach(function (p) {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
-      o.frequency.value = p[0] * (0.98 + Math.random() * 0.04);
-      lautVerlauf(g.gain, t, p[1] * staerke, p[2]);
+      o.frequency.value = p[0] * verstimmt;
+      lautVerlauf(g.gain, t, p[1] * 0.16 * staerke, p[2] * (0.6 + 0.4 * staerke), 0.001);
       o.connect(g); g.connect(ziel);
-      o.start(t); o.stop(t + p[2] + 0.05);
+      o.start(t); o.stop(t + p[2] + 0.03);
     });
+    // das harte „Klack“ beim Berühren: sehr kurzes, helles Rauschen
     const klick = ctx.createBufferSource();
-    klick.buffer = rauschen(ctx, 0.04);
-    const hoch = ctx.createBiquadFilter();
-    hoch.type = "bandpass"; hoch.frequency.value = 1800; hoch.Q.value = 1.2; // weicher Anschlag
+    klick.buffer = rauschen(ctx, 0.015);
+    const filter = ctx.createBiquadFilter();
+    filter.type = "bandpass"; filter.frequency.value = 3200; filter.Q.value = 1.5;
     const kg = ctx.createGain();
-    lautVerlauf(kg.gain, t, 0.35 * staerke, 0.03);
-    klick.connect(hoch); hoch.connect(kg); kg.connect(ziel);
+    lautVerlauf(kg.gain, t, 0.3 * staerke, 0.012, 0.001);
+    klick.connect(filter); filter.connect(kg); kg.connect(ziel);
     klick.start(t);
-    const dumpf = ctx.createOscillator(); // die Untertasse auf dem Tisch
-    const dg = ctx.createGain();
-    dumpf.frequency.value = 140;
-    lautVerlauf(dg.gain, t, 0.3 * staerke, 0.11);
-    dumpf.connect(dg); dg.connect(ziel);
-    dumpf.start(t); dumpf.stop(t + 0.12);
+  }
+  // Teelöffel in der Tasse: Metall klingt heller und länger als Porzellan; seine Obertöne liegen
+  // beim 2,76-fachen des Grundtons (wie bei einem kleinen Metallstab), nicht harmonisch
+  function loeffel(ctx, ziel, t, staerke) {
+    const grund = 2650 * (0.98 + Math.random() * 0.04);
+    [[1, 1.0, 0.38], [2.76, 0.3, 0.2]].forEach(function (p) {
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.frequency.value = grund * p[0];
+      lautVerlauf(g.gain, t, p[1] * 0.07 * staerke, p[2], 0.001);
+      o.connect(g); g.connect(ziel);
+      o.start(t); o.stop(t + p[2] + 0.03);
+    });
+  }
+  // Die Tasse setzt auf und klappert kurz nach: mehrere schnelle, immer leisere Anschläge;
+  // dabei rutscht der Löffel und schlägt ein paarmal gegen den Tassenrand
+  function klirren(ctx, ziel, t) {
+    [[0, 1, true], [0.026, 0.5, true], [0.045, 0.32, false], [0.059, 0.2, true], [0.069, 0.12, false]].forEach(function (h) {
+      anschlag(ctx, ziel, t + h[0], h[1], h[2]);
+    });
+    [[0.014, 0.8], [0.058, 0.5], [0.11, 0.3], [0.17, 0.15]].forEach(function (h) {
+      loeffel(ctx, ziel, t + h[0] + Math.random() * 0.01, h[1]);
+    });
   }
   function tasseAbstellen() {
     if (!tonAn) return;
@@ -232,40 +253,57 @@
       const gesamt = ctx.createGain();
       gesamt.gain.value = 0.3; // dezent
       gesamt.connect(ctx.destination);
-      // 1. Schlürfen: Rauschen durch ein Filter, das nach oben wandert; das Flattern macht die Luftblasen
-      const luft = ctx.createBufferSource();
-      luft.buffer = rauschen(ctx, 0.75);
-      const band = ctx.createBiquadFilter();
-      band.type = "bandpass"; band.Q.value = 3;
-      band.frequency.setValueAtTime(550, t0);
-      band.frequency.exponentialRampToValueAtTime(1800, t0 + 0.6);
+      // 1. Schlürfen: Kaffee wird mit etwas Luft eingesogen („schlrrp“).
+      //    Nass klingt es durch winzige, ungleich laute Rausch-Stückchen (je 4 ms), die zwei Filter wie den
+      //    Mundraum durchlaufen; die Filter wandern beim Einsaugen nach oben. Dazu leise Luft und ein paar Bläschen.
+      const dauer = 0.65;
+      const nass = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dauer), ctx.sampleRate);
+      const d = nass.getChannelData(0);
+      const stueck = Math.round(ctx.sampleRate * 0.004);
+      let pegel = 0.5;
+      for (let i = 0; i < d.length; i++) {
+        if (i % stueck === 0) pegel = Math.random() < 0.18 ? 1 : 0.2 + Math.random() * 0.35;
+        d[i] = (Math.random() * 2 - 1) * pegel;
+      }
       const lg = ctx.createGain();
       lg.gain.setValueAtTime(0.0001, t0);
-      lg.gain.exponentialRampToValueAtTime(0.35, t0 + 0.1);
-      lg.gain.setValueAtTime(0.35, t0 + 0.5);
-      lg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.72);
-      const flattern = ctx.createOscillator();
-      const fg = ctx.createGain();
-      flattern.frequency.value = 15;
-      fg.gain.value = 0.18;
-      flattern.connect(fg); fg.connect(lg.gain);
-      luft.connect(band); band.connect(lg); lg.connect(gesamt);
-      luft.start(t0); flattern.start(t0); flattern.stop(t0 + 0.75);
-      // Wasser: kleine Luftblasen, je ein kurzer Ton, der schnell nach oben rutscht („blubb“)
-      for (let i = 0; i < 16; i++) {
-        const tb = t0 + 0.05 + Math.random() * 0.6;
-        const f = 320 + Math.random() * 650;
+      lg.gain.exponentialRampToValueAtTime(0.5, t0 + 0.12);
+      lg.gain.linearRampToValueAtTime(0.7, t0 + 0.45);
+      lg.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.62);
+      lg.connect(gesamt);
+      [[850, 1500, 3.5, 1.0], [2300, 3400, 3, 0.7]].forEach(function (f) { // zwei „Mundraum“-Filter
+        const quelle = ctx.createBufferSource();
+        quelle.buffer = nass;
+        const filter = ctx.createBiquadFilter();
+        filter.type = "bandpass"; filter.Q.value = f[2];
+        filter.frequency.setValueAtTime(f[0], t0);
+        filter.frequency.exponentialRampToValueAtTime(f[1], t0 + 0.5);
+        const g = ctx.createGain();
+        g.gain.value = f[3];
+        quelle.connect(filter); filter.connect(g); g.connect(lg);
+        quelle.start(t0);
+      });
+      const luft = ctx.createBufferSource(); // leise Luft obendrüber
+      luft.buffer = rauschen(ctx, dauer);
+      const hoch = ctx.createBiquadFilter();
+      hoch.type = "highpass"; hoch.frequency.value = 4000;
+      const hg = ctx.createGain();
+      hg.gain.value = 0.12;
+      luft.connect(hoch); hoch.connect(hg); hg.connect(lg);
+      luft.start(t0);
+      for (let i = 0; i < 6; i++) { // ein paar Bläschen
+        const tb = t0 + 0.12 + Math.random() * 0.42;
+        const f = 800 + Math.random() * 800;
         const blase = ctx.createOscillator();
         const bg = ctx.createGain();
         blase.frequency.setValueAtTime(f, tb);
-        blase.frequency.exponentialRampToValueAtTime(f * 1.9, tb + 0.04);
-        lautVerlauf(bg.gain, tb, 0.08 + Math.random() * 0.1, 0.06);
+        blase.frequency.exponentialRampToValueAtTime(f * 1.6, tb + 0.025);
+        lautVerlauf(bg.gain, tb, 0.03 + Math.random() * 0.03, 0.035, 0.002);
         blase.connect(bg); bg.connect(gesamt);
-        blase.start(tb); blase.stop(tb + 0.08);
+        blase.start(tb); blase.stop(tb + 0.05);
       }
-      // 2. Tasse aufsetzen, kurz nachruckeln
-      klirren(ctx, gesamt, t0 + 1.0, 1);
-      klirren(ctx, gesamt, t0 + 1.07, 0.4);
+      // 2. Tasse auf die Untertasse stellen
+      klirren(ctx, gesamt, t0 + 1.0);
     } catch (e) { /* ohne Ton geht es auch */ }
   }
 
@@ -566,7 +604,7 @@
   // Spracheingabe (Mikrofon-Knopf) nachladen: liegt neben dieser Datei. Fehlt sie, geht der Chat ohne.
   if (EIGENE_URL) {
     const sprache = document.createElement("script");
-    sprache.src = new URL("spracheingabe.js?v=2026-12-15i", EIGENE_URL).href;
+    sprache.src = new URL("spracheingabe.js?v=2026-12-15m", EIGENE_URL).href;
     document.body.appendChild(sprache);
   }
 

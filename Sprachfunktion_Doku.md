@@ -101,9 +101,14 @@ Whisper liefert glatten Schrifttext; Zögern und Ironie gehen verloren. Deshalb 
 
 ## Tassen-Geräusch
 Nach jeder gesendeten Frage (getippt oder gesprochen) ertönt kurz Schlürfen und eine Tasse, die auf die Untertasse
-gestellt wird. Der Ton wird im Browser erzeugt (Web Audio, `tasseAbstellen()` in `chat-widget.js`): gefiltertes
-Rauschen für das Schlürfen, mehrere hohe, schnell verklingende Töne für das Porzellan. Keine Sounddatei, keine
-Lizenz. Abschaltbar über 🔊 im Kopf des Chats (gilt für den Tab, `sessionStorage` `tdk-ton`).
+gestellt wird, mit Teelöffel. Der Ton wird im Browser erzeugt (Web Audio, `tasseAbstellen()` in `chat-widget.js`):
+- Schlürfen: Rauschen in 4-ms-Stückchen mit ungleicher Lautstärke (klingt nass), durch zwei nach oben wandernde
+  Filter (Mundraum), dazu leise Luft und einige Bläschen.
+- Tasse: kurze, mittelhohe Töne für Tasse (ab 1,9 kHz) und Untertasse (ab 2,5 kHz), fünf schnelle, immer leisere
+  Anschläge (die Tasse klappert nach) und ein kurzes „Klack“.
+- Löffel: heller, länger klingender Metallton (2,65 kHz, Oberton beim 2,76-fachen), der viermal anschlägt.
+Keine Sounddatei, keine Lizenz. Abgestimmt nach Rückmeldung der Geschäftsführung (erst zu hoch, dann „wie ein
+Krug“, Schlürfen erst „wie ein Abfluss“). Abschaltbar über 🔊 im Kopf des Chats (gilt für den Tab, `sessionStorage` `tdk-ton`).
 
 ## Testergebnisse (15.12.2026)
 11 Testsätze (6 Deutsch, 2 Deutsch mit englischen Wörtern, 3 Englisch), mit Windows-Sprachausgabe erzeugt, gemischt
