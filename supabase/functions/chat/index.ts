@@ -988,16 +988,17 @@ Deno.serve(async (req) => {
     const nr = Number.isInteger(daten.frage_nr) ? daten.frage_nr : -1;
     const grund = wert === -1 && FEEDBACK_GRUENDE.includes(daten.grund) ? daten.grund : null;
     if (!wert || nr < 1 || gespraechId !== daten.gespraech_id) return antwort(400, { fehler: "Ungültiges Feedback." });
-    const { data, error } = await admin.from("chat_logs")
-      .update({ feedback: wert, feedback_reason: grund, feedback_at: new Date().toISOString() })
+    // Nur zählen, nicht zurücklesen: Mit .select() fordert der Datenbank-Zugang die ganze Zeile an, die Funktion
+    // darf aber nur wenige Spalten lesen (Fehler 42501). Die Anzahl zeigt trotzdem, ob genau die Zeile getroffen wurde.
+    const { count, error } = await admin.from("chat_logs")
+      .update({ feedback: wert, feedback_reason: grund, feedback_at: new Date().toISOString() }, { count: "exact" })
       .eq("conversation_id", gespraechId).eq("question_no", nr).eq("purpose", "chat")
-      .gte("created_at", new Date(Date.now() - 86400000).toISOString())
-      .select("question_no");
+      .gte("created_at", new Date(Date.now() - 86400000).toISOString());
     if (error) {
       console.error("Feedback nicht gespeichert:", error.code);
       return antwort(500, { fehler: "Das Feedback ließ sich gerade nicht speichern." });
     }
-    return data && data.length ? antwort(200, { ok: true }) : antwort(404, { fehler: "Antwort nicht gefunden." });
+    return count && count > 0 ? antwort(200, { ok: true }) : antwort(404, { fehler: "Antwort nicht gefunden." });
   }
 
   // ------------------------------------------------------------------
