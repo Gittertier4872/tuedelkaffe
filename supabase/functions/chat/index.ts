@@ -22,11 +22,11 @@ const OEFFENTLICHER_KEY = "sb_publishable_VuW8NUsvWXaKdq8Lt5NMOw_c-G4YKbg";
 
 // 3. Kostenbremsen und Grenzen
 const MODELL = "claude-haiku-5-5";
-const MAX_ZEICHEN_FRAGE = 500;
+const MAX_ZEICHEN_FRAGE = 1000; // getippt: 500 (Browser), gesprochen: bis 1000 (Spracheingabe, Tag 57)
 const MAX_VERLAUF = 10;
 const MAX_TOKENS_ANTWORT = 500;
 const MAX_TOKENS_ENTWURF = 700;
-const MAX_ANFRAGE_BYTES = 10000;
+const MAX_ANFRAGE_BYTES = 20000; // Frage + 10 Nachrichten Verlauf mit je bis zu 1000 Zeichen
 const PREIS_EIN_PRO_MIO = 0.10; // US-Dollar, Haiku 5.5
 const PREIS_AUS_PRO_MIO = 0.50;
 const FRAGEN_PRO_MINUTE = 10;   // je Gespräch
@@ -1121,7 +1121,7 @@ Deno.serve(async (req) => {
   const frage = typeof daten.frage === "string" ? daten.frage.trim() : "";
   if (!frage) return antwort(400, { fehler: "Bitte schreibe eine Frage." });
   if (frage.length > MAX_ZEICHEN_FRAGE) {
-    return antwort(400, { fehler: "Bitte schreibe höchstens 500 Zeichen." });
+    return antwort(400, { fehler: `Bitte schreibe höchstens ${MAX_ZEICHEN_FRAGE} Zeichen.` });
   }
 
   // Bremse: höchstens 10 Fragen je Minute und Gespräch, dazu eine Tagesgrenze für alle.
@@ -1175,7 +1175,7 @@ Deno.serve(async (req) => {
     page: seite,
     flags: e.flags,
     answer_source: e.quelle,
-    question_text: maskiere(frage),
+    question_text: maskiere(frage).slice(0, 1000), // Datenbank erlaubt höchstens 1000 Zeichen
     answer_text: antwortText ? maskiere(antwortText).slice(0, 4000) : null,
   });
 

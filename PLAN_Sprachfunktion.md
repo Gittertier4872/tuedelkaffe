@@ -34,10 +34,11 @@ Datenschutzerklärung). Claude bekommt weiterhin nur Text; die Funktion `chat` i
 1. Chat öffnen: Mikrofon-Knopf erscheint nur, wenn der Browser Mikrofon, Aufnahme, Worker und WebAssembly kann.
 2. Erster Klick je Sitzung: Hinweis im Chat (Aufnahme bleibt auf dem Gerät, einmal ca. 105 MB Download), „Mikrofon
    starten“ oder „Abbrechen“.
-3. Browser fragt nach Mikrofon-Erlaubnis. Aufnahme läuft, bis „Stopp“ gedrückt wird, höchstens 30 Sekunden.
+3. Browser fragt nach Mikrofon-Erlaubnis. Aufnahme läuft, bis „Stopp“ gedrückt wird, höchstens 60 Sekunden (ab 30 s in Stücken erkannt).
 4. Mikrofon wird sofort freigegeben; Audio wird auf 16 kHz Mono umgerechnet und an einen Web Worker gegeben.
 5. Worker lädt (beim ersten Mal) das Modell und schreibt das Audio in Text (Sprache Deutsch).
-6. Text kommt **ins Eingabefeld** (nicht sofort gesendet), damit Fehler korrigiert werden können.
+6. Text kommt **ins Eingabefeld** (nie automatisch gesendet), damit Fehler korrigiert werden können. Für
+   gesprochene Fragen gilt ein Limit von 1000 statt 500 Zeichen (Nachtrag 15.12.2026), das Feld wächst mit.
 7. „Senden“: wie eine getippte Frage. Audio wird nirgends gespeichert.
 
 ## 5. Dateien
@@ -62,5 +63,5 @@ Text, den die Person selbst abschickt (wie bisher, Abschnitt 6).
 6. 320 px Breite, Bedienung mit Tastatur.
 
 ## 8. Grenzen (bekannt)
-Erster Download groß (mobil!), Erkennung auf alten Handys langsam, kein Live-Text beim Sprechen, max. 30 Sekunden,
+Erster Download groß (mobil!), Erkennung auf alten Handys langsam, kein Live-Text beim Sprechen, max. 60 Sekunden,
 Dialekt und Fachwörter („Tudèle“) werden teils falsch erkannt.

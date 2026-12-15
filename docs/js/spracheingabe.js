@@ -3,8 +3,8 @@
 // der erkannte Text landet im Eingabefeld und wird erst mit „Senden“ verschickt, wie eine getippte Frage.
 (function () {
   "use strict";
-  const MAX_SEKUNDEN = 30;          // Whisper verarbeitet höchstens 30 Sekunden am Stück
-  const MAX_ZEICHEN = 500;          // wie im Chat
+  const MAX_SEKUNDEN = 60;          // längere Aufnahmen teilt der Worker in Stücke zu 30 Sekunden
+  const MAX_ZEICHEN = 1000;         // Limit für gesprochene Fragen (getippt: 500, siehe chat-widget.js)
   const ABTASTRATE = 16000;         // das erwartet Whisper
   const HINWEIS_GESEHEN = "tdk-sprache-hinweis"; // sessionStorage: Hinweis in dieser Sitzung bestätigt
 
@@ -218,9 +218,12 @@
     }
     const vorher = eingabe.value.trim();
     text = (vorher ? vorher + " " : "") + text;
+    eingabe.maxLength = MAX_ZEICHEN; // gesprochene Frage: höheres Limit, bis sie gesendet oder gelöscht ist
     eingabe.value = text.slice(0, MAX_ZEICHEN);
     eingabe.dispatchEvent(new Event("input", { bubbles: true })); // Zeichenzähler aktualisieren
-    zeigeStatus("Bitte prüfen und dann „Senden“ drücken.");
+    zeigeStatus(text.length > MAX_ZEICHEN
+      ? "Die Frage war sehr lang und wurde nach " + MAX_ZEICHEN + " Zeichen abgeschnitten. Bitte prüfen und dann „Senden“ drücken."
+      : "Bitte prüfen und dann „Senden“ drücken. Gesendet wird erst mit deinem Klick."),
     setzeZustand("bereit");
     eingabe.focus();
   }

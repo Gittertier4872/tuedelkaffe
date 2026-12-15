@@ -45,7 +45,10 @@ self.onmessage = async function (ev) {
     const asr = await laden();
     self.postMessage({ typ: "bereit" });
     if (auftrag.typ !== "erkennen") return;
-    const ergebnis = await asr(auftrag.audio, { language: "german", task: "transcribe" });
+    // Whisper hört 30 Sekunden am Stück; längere Aufnahmen in überlappenden Stücken verarbeiten
+    const lang = auftrag.audio.length > 30 * 16000;
+    const ergebnis = await asr(auftrag.audio, Object.assign({ language: "german", task: "transcribe" },
+      lang ? { chunk_length_s: 30, stride_length_s: 5 } : {}));
     self.postMessage({ typ: "text", text: (ergebnis && ergebnis.text) || "" });
   } catch (fehler) {
     self.postMessage({ typ: "fehler", meldung: String((fehler && fehler.message) || fehler) });

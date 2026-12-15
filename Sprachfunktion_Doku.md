@@ -17,7 +17,7 @@ Kosten: 0 €. Kein neuer Dienst, kein Konto, kein Schlüssel.
    │ "Mikrofon starten"    │ 2. getUserMedia: Browser fragt         │                                   │
    │──────────────────────>│    nach Mikrofon-Erlaubnis             │                                   │
    │                       │ 3. Worker starten ────────────────────>│ Modell laden (erstes Mal ~105 MB, │
-   │ spricht, "Stopp"      │ 4. MediaRecorder nimmt auf (max. 30 s) │ danach aus dem Browser-Speicher)  │
+   │ spricht, "Stopp"      │ 4. MediaRecorder nimmt auf (max. 60 s) │ danach aus dem Browser-Speicher)  │
    │──────────────────────>│ 5. Mikrofon sofort freigeben           │                                   │
    │                       │ 6. dekodieren, 16 kHz mono, Stille?    │                                   │
    │                       │ 7. Audio ─────────────────────────────>│ Whisper: Audio → Text (Deutsch)   │
@@ -42,6 +42,22 @@ Kosten: 0 €. Kein neuer Dienst, kein Konto, kein Schlüssel.
 
 Die Supabase-Funktion `chat` und die Datenbank sind **nicht** verändert.
 
+## Zeichenlimit
+| Wo | Getippt | Gesprochen |
+|---|---|---|
+| Eingabefeld (`chat-widget.js`, `MAX_ZEICHEN` / `MAX_ZEICHEN_SPRACHE`) | 500 | 1000: `spracheingabe.js` setzt `maxLength` hoch, bis gesendet oder das Feld leer ist |
+| Funktion `chat` (`MAX_ZEICHEN_FRAGE`) | 1000 (gemeinsame Obergrenze) | 1000 |
+| Protokoll `chat_logs.question_text` (Datenbank) | höchstens 1000, die Funktion kürzt darauf | dto. |
+
+Die Funktion unterscheidet nicht, ob getippt oder gesprochen wurde (das könnte man ohnehin fälschen); die Grenze 500
+für getippte Fragen setzt nur die Oberfläche. Das Feld wächst mit dem Text bis ca. 7 Zeilen.
+**Wichtig:** Nach einer Änderung an `supabase/functions/chat/index.ts` die Funktion in Supabase neu veröffentlichen
+(Edge Functions > chat > Code einfügen > „Deploy updates“), sonst lehnt sie Fragen über 500 Zeichen ab.
+
+## Chatfenster
+420 × 680 Pixel (feste Höhe, damit der Nachrichtenbereich von Anfang an Platz hat), auf kleinen Bildschirmen
+höchstens Bildschirm minus 24 Pixel (`100dvh` berücksichtigt die Adressleiste am Handy).
+
 ## Wohin das Audio geht
 - **Nirgendwohin.** Aufnahme, Umrechnung und Erkennung passieren im Browser (Hauptseite + Web Worker).
 - Die Aufnahme liegt nur kurz im Arbeitsspeicher und wird nach der Erkennung verworfen; nichts wird gespeichert.
@@ -64,7 +80,9 @@ Die Supabase-Funktion `chat` und die Datenbank sind **nicht** verändert.
 - **Erster Download ca. 105 MB** (Modell 77 MB + WebAssembly 27 MB). Mobil ohne WLAN unangenehm; deshalb der Hinweis.
 - **Tempo:** Am Computer im Test 3 bis 4 Sekunden für eine Frage (Modell im Speicher). Auf älteren Handys deutlich
   langsamer. GitHub Pages schickt keine Header für mehrere Threads, daher rechnet WebAssembly mit einem Kern.
-- **Kein Live-Text:** Der Text kommt erst nach „Stopp“. Höchstens 30 Sekunden pro Aufnahme.
+- **Kein Live-Text:** Der Text kommt erst nach „Stopp“. Höchstens 60 Sekunden pro Aufnahme; ab 30 Sekunden zerlegt
+  der Worker das Audio in überlappende Stücke (`chunk_length_s: 30`, `stride_length_s: 5`). Im Test: 38 Sekunden
+  Sprache in 8 Sekunden erkannt.
 - **Erkennung:** Dialekt, Nuscheln, Hintergrundlärm und Eigennamen („Tudèle“, Produktnamen) werden teils falsch
   erkannt. Deshalb kommt der Text erst ins Feld und wird nicht sofort gesendet.
 - **Fantasietext bei Stille:** Whisper „hört“ bei Stille manchmal Abspanntexte („Untertitel …“). Abgefangen durch

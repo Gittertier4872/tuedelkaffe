@@ -2,7 +2,8 @@
 (function () {
   // Adresse der Funktion chat (Project URL von Supabase + /functions/v1/chat)
   const ENDPOINT = "https://iocsurvjphzbouwfodtf.supabase.co/functions/v1/chat";
-  const MAX_ZEICHEN = 500;
+  const MAX_ZEICHEN = 500;          // getippte Frage
+  const MAX_ZEICHEN_SPRACHE = 1000; // nach Spracheingabe (spracheingabe.js setzt eingabe.maxLength)
   const EIGENE_URL = document.currentScript && document.currentScript.src; // Adresse dieser Datei
   const BEGRUESSUNG = "Moin! Ich bin Tudèle, die KI-Assistentin von Tüdelkaffe. Wobei kann ich dir helfen?";
   const SCHNELLFRAGEN = [
@@ -123,9 +124,15 @@
   knopf.addEventListener("click", function () { oeffnen(true); });
   schliessen.addEventListener("click", function () { oeffnen(false); });
 
-  eingabe.addEventListener("input", function () {
-    zaehler.textContent = eingabe.value.length + " / " + MAX_ZEICHEN;
-  });
+  // Zähler und Höhe des Felds: Das Feld wächst mit dem Text (bis ca. 7 Zeilen, dann Scrollbalken).
+  // Ist es leer, gilt wieder das Limit für getippte Fragen.
+  function feldAnpassen() {
+    if (!eingabe.value) eingabe.maxLength = MAX_ZEICHEN;
+    zaehler.textContent = eingabe.value.length + " / " + eingabe.maxLength;
+    eingabe.style.height = "auto";
+    eingabe.style.height = Math.min(eingabe.scrollHeight + 2, 160) + "px";
+  }
+  eingabe.addEventListener("input", feldAnpassen);
 
   eingabe.addEventListener("keydown", function (ev) {
     if (ev.key === "Enter" && !ev.shiftKey) {
@@ -147,12 +154,12 @@
   }
 
   async function senden(text) {
-    if (!text || text.length > MAX_ZEICHEN || beschaeftigt) return;
+    if (!text || text.length > Math.max(MAX_ZEICHEN, Math.min(eingabe.maxLength, MAX_ZEICHEN_SPRACHE)) || beschaeftigt) return;
     beschaeftigt = true;
     frageNr += 1;
     const nr = frageNr;
     eingabe.value = "";
-    zaehler.textContent = "0 / " + MAX_ZEICHEN;
+    feldAnpassen(); // zurück auf 500 Zeichen und zwei Zeilen
     nachrichtAnzeigen("user", text);
     const platz = nachrichtAnzeigen("assistant", "…");
 
@@ -377,7 +384,7 @@
   // Spracheingabe (Mikrofon-Knopf) nachladen: liegt neben dieser Datei. Fehlt sie, geht der Chat ohne.
   if (EIGENE_URL) {
     const sprache = document.createElement("script");
-    sprache.src = new URL("spracheingabe.js?v=2026-12-15a", EIGENE_URL).href;
+    sprache.src = new URL("spracheingabe.js?v=2026-12-15b", EIGENE_URL).href;
     document.body.appendChild(sprache);
   }
 
