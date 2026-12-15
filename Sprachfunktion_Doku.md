@@ -100,7 +100,7 @@ Whisper liefert glatten Schrifttext; Zögern und Ironie gehen verloren. Deshalb 
   Pausen mitten in einem Satzteil erkennt das Verfahren nicht.
 
 ## Tassen-Geräusch
-Nach jeder gesendeten Frage (getippt oder gesprochen) ertönt kurz Schlürfen und eine Tasse, die auf die Untertasse
+Nach jeder gesendeten Nachricht (getippt, gesprochen, Vorschlags-Knopf oder Kontaktformular) ertönt kurz Schlürfen und eine Tasse, die auf die Untertasse
 gestellt wird, mit Teelöffel. Der Ton wird im Browser erzeugt (Web Audio, `tasseAbstellen()` in `chat-widget.js`):
 - Schlürfen: Rauschen in 4-ms-Stückchen mit ungleicher Lautstärke (klingt nass), durch zwei nach oben wandernde
   Filter (Mundraum), dazu leise Luft und einige Bläschen.

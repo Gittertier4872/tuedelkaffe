@@ -575,6 +575,7 @@
 
       absenden.disabled = true;
       sagen("Wird gesendet …");
+      tasseAbstellen(); // wie bei jeder Frage
       try {
         const res = await fetch(ENDPOINT, {
           method: "POST",
@@ -604,7 +605,7 @@
   // Spracheingabe (Mikrofon-Knopf) nachladen: liegt neben dieser Datei. Fehlt sie, geht der Chat ohne.
   if (EIGENE_URL) {
     const sprache = document.createElement("script");
-    sprache.src = new URL("spracheingabe.js?v=2026-12-15m", EIGENE_URL).href;
+    sprache.src = new URL("spracheingabe.js?v=2026-12-15n", EIGENE_URL).href;
     document.body.appendChild(sprache);
   }
 
