@@ -199,7 +199,7 @@
   }
   // Porzellan: mehrere hohe Töne, die nicht zueinander passen und schnell verklingen, dazu ein kurzer Klick
   function klirren(ctx, ziel, t, staerke) {
-    [[2150, 0.30, 0.40], [3470, 0.22, 0.28], [5230, 0.14, 0.18], [7090, 0.08, 0.10]].forEach(function (p) {
+    [[1180, 0.30, 0.55], [1930, 0.22, 0.42], [2870, 0.12, 0.26], [4100, 0.05, 0.14]] // tiefer: dickes Porzellan.forEach(function (p) {
       const o = ctx.createOscillator();
       const g = ctx.createGain();
       o.frequency.value = p[0] * (0.98 + Math.random() * 0.04);
@@ -210,15 +210,15 @@
     const klick = ctx.createBufferSource();
     klick.buffer = rauschen(ctx, 0.04);
     const hoch = ctx.createBiquadFilter();
-    hoch.type = "highpass"; hoch.frequency.value = 2500;
+    hoch.type = "bandpass"; hoch.frequency.value = 1800; hoch.Q.value = 1.2; // weicher Anschlag
     const kg = ctx.createGain();
     lautVerlauf(kg.gain, t, 0.35 * staerke, 0.03);
     klick.connect(hoch); hoch.connect(kg); kg.connect(ziel);
     klick.start(t);
     const dumpf = ctx.createOscillator(); // die Untertasse auf dem Tisch
     const dg = ctx.createGain();
-    dumpf.frequency.value = 190;
-    lautVerlauf(dg.gain, t, 0.25 * staerke, 0.09);
+    dumpf.frequency.value = 140;
+    lautVerlauf(dg.gain, t, 0.3 * staerke, 0.11);
     dumpf.connect(dg); dg.connect(ziel);
     dumpf.start(t); dumpf.stop(t + 0.12);
   }
@@ -553,7 +553,7 @@
   // Spracheingabe (Mikrofon-Knopf) nachladen: liegt neben dieser Datei. Fehlt sie, geht der Chat ohne.
   if (EIGENE_URL) {
     const sprache = document.createElement("script");
-    sprache.src = new URL("spracheingabe.js?v=2026-12-15f", EIGENE_URL).href;
+    sprache.src = new URL("spracheingabe.js?v=2026-12-15g", EIGENE_URL).href;
     document.body.appendChild(sprache);
   }
 
