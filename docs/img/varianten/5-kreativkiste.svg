@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" role="img" aria-label="Tudèle als Kreativkiste">
+  <!-- Variante 5: Tudèle als offene Kreativkiste, aus der Pinsel wie Haare ragen.
+       Doya-Seite: weises Auge mit Braue, Teeblatt, Zimtstock -->
+  <circle cx="150" cy="175" r="140" fill="#f3e6d3"/>
+  <ellipse cx="150" cy="304" rx="90" ry="10" fill="#6b4226" opacity="0.18"/>
+  <!-- Pinsel und Stifte ragen heraus -->
+  <g stroke="#3b2a20" stroke-width="2.5">
+    <rect x="150" y="66" width="10" height="74" fill="#e8a04a" transform="rotate(6 155 103)"/>
+    <path d="M150 66 l5 -18 l5 18 z" fill="#f2d3b0" transform="rotate(6 155 103)"/>
+    <path d="M153 55 l2 -7 l2 7 z" fill="#3b2a20" transform="rotate(6 155 103)"/>
+    <rect x="200" y="74" width="10" height="66" fill="#5b8fb0" transform="rotate(16 205 107)"/>
+    <path d="M200 76 q5 -30 10 0 z" fill="#6b9a5a" transform="rotate(16 205 107)"/>
+  </g>
+  <!-- Deckel-Klappen -->
+  <path d="M64 136 l-30 -34 l90 -6 l14 40 z" fill="#d6a56c" stroke="#6b4226" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M236 136 l30 -34 l-90 -6 l-14 40 z" fill="#c8945e" stroke="#6b4226" stroke-width="4" stroke-linejoin="round"/>
+  <!-- Kiste -->
+  <rect x="64" y="136" width="172" height="160" rx="6" fill="#c8945e" stroke="#6b4226" stroke-width="4"/>
+  <path d="M64 160 h172" stroke="#6b4226" stroke-width="2" opacity="0.35"/>
+  <!-- Etikett -->
+  <rect x="88" y="252" width="124" height="28" rx="4" fill="#fffaf2" stroke="#6b4226" stroke-width="2"/>
+  <text x="150" y="271" text-anchor="middle" font-family="Georgia, serif" font-size="13" font-style="italic" fill="#3b2a20">Moin! Tüdelkiste</text>
+  <!-- Elbsegler-Mütze mit Teeblatt sitzt schief auf der linken Klappe -->
+  <g transform="rotate(-16 84 96)">
+    <path d="M112 82 C106 62 118 46 138 46 C140 66 128 80 112 82 Z" fill="#7fae5a" stroke="#4f7a35" stroke-width="2.5"/>
+    <path d="M112 82 C122 70 130 58 136 48" fill="none" stroke="#4f7a35" stroke-width="2"/>
+    <path d="M44 98 c0 -26 84 -26 84 0 z" fill="#23324d" stroke="#141d2e" stroke-width="3"/>
+    <rect x="44" y="92" width="84" height="9" rx="3" fill="#2c3d5c" stroke="#141d2e" stroke-width="2.5"/>
+    <path d="M48 96.5 h76" stroke="#d9b45a" stroke-width="2.5"/>
+    <path d="M48 101 q28 16 58 0 z" fill="#141d2e"/>
+  </g>
+  <!-- Anker-Stempel -->
+  <g transform="translate(212 186)" fill="none" stroke="#23324d" stroke-width="3" stroke-linecap="round" opacity="0.8">
+    <circle cx="0" cy="-12" r="4"/>
+    <path d="M0 -8 v24 M-8 -2 h16 M-12 8 q12 16 24 0"/>
+  </g>
+  <!-- linkes Auge: wach -->
+  <ellipse cx="118" cy="196" rx="13" ry="15" fill="#3b2a20"/>
+  <circle cx="122" cy="190" r="4.5" fill="#fff"/>
+  <!-- rechtes Auge: weise -->
+  <path d="M168 200 q14 9 30 0" fill="none" stroke="#3b2a20" stroke-width="4" stroke-linecap="round"/>
+  <path d="M170 198 q13 -5 26 0" fill="#3b2a20"/>
+  <path d="M162 178 q18 -14 40 -4 M166 172 q14 -7 28 -3" fill="none" stroke="#9a8b7c" stroke-width="5" stroke-linecap="round"/>
+  <!-- Bäckchen, Lächeln -->
+  <ellipse cx="98" cy="222" rx="12" ry="6" fill="#e58a74" opacity="0.75"/>
+  <ellipse cx="204" cy="222" rx="12" ry="6" fill="#e58a74" opacity="0.75"/>
+  <path d="M132 226 q20 18 40 -2" fill="none" stroke="#3b2a20" stroke-width="3.5" stroke-linecap="round"/>
+  <!-- Farbklecks -->
+  <path d="M212 262 c6 -8 18 -4 16 6 c8 2 4 14 -4 12 c-4 8 -16 4 -14 -4 c-8 -2 -6 -14 2 -14 z" fill="#5b8fb0" opacity="0.8"/>
+  <!-- Arm links winkt -->
+  <path d="M64 210 q-26 -6 -30 -34" fill="none" stroke="#6b4226" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="34" cy="172" r="9" fill="#fffaf2" stroke="#6b4226" stroke-width="3"/>
+  <!-- Arm rechts mit Zimtstock -->
+  <rect x="256" y="178" width="12" height="122" rx="5" fill="#a4643a" stroke="#6b3c1f" stroke-width="2.5"/>
+  <path d="M258 194 h8 M258 212 h8 M258 230 h8 M258 248 h8 M258 266 h8 M258 284 h8" stroke="#6b3c1f" stroke-width="1.6"/>
+  <path d="M236 220 q14 -2 20 -14" fill="none" stroke="#6b4226" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="262" cy="202" r="9" fill="#fffaf2" stroke="#6b4226" stroke-width="3"/>
+  <!-- Füße -->
+  <path d="M110 296 v8 h-12 M190 296 v8 h12" fill="none" stroke="#6b4226" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

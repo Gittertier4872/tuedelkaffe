@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 340" role="img" aria-label="Tudèle als Kaffeebohne">
+  <!-- Variante 1: Tudèle als Kaffeebohne. Doya-Seite: weises Auge mit Braue, Teeblatt, Zimtstock -->
+  <circle cx="150" cy="175" r="140" fill="#f3e6d3"/>
+  <!-- Schatten -->
+  <ellipse cx="150" cy="305" rx="70" ry="10" fill="#6b4226" opacity="0.18"/>
+  <!-- Beine -->
+  <path d="M128 270 v28 h-14 M172 270 v28 h14" fill="none" stroke="#3b2a20" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Körper: Bohne -->
+  <ellipse cx="150" cy="190" rx="78" ry="98" fill="#7a4a2c" stroke="#3b2a20" stroke-width="4"/>
+  <ellipse cx="130" cy="150" rx="22" ry="34" fill="#9a6440" opacity="0.6"/>
+  <!-- Bohnen-Furche als Linie mitten durchs Gesicht nach unten -->
+  <path d="M150 96 c-22 40 22 70 -4 110 c-14 22 -2 50 4 78" fill="none" stroke="#3b2a20" stroke-width="4" stroke-linecap="round"/>
+  <!-- Augen: links wach, rechts weise -->
+  <ellipse cx="122" cy="168" rx="15" ry="17" fill="#fffaf2"/>
+  <circle cx="125" cy="170" r="8" fill="#3b2a20"/>
+  <circle cx="128" cy="166" r="3" fill="#fff"/>
+  <ellipse cx="180" cy="170" rx="15" ry="13" fill="#fffaf2"/>
+  <path d="M165 168 h30 v-10 h-30 z" fill="#7a4a2c"/>
+  <path d="M165 168 q15 -4 30 0" fill="none" stroke="#3b2a20" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="180" cy="174" r="6" fill="#3b2a20"/>
+  <path d="M162 152 q16 -14 36 -4 M166 146 q12 -7 26 -3" fill="none" stroke="#e8dccb" stroke-width="5" stroke-linecap="round"/>
+  <!-- Bäckchen und Lächeln -->
+  <ellipse cx="108" cy="198" rx="11" ry="6" fill="#e58a74" opacity="0.7"/>
+  <ellipse cx="196" cy="200" rx="11" ry="6" fill="#e58a74" opacity="0.7"/>
+  <path d="M132 210 q20 18 40 -2" fill="none" stroke="#fffaf2" stroke-width="4" stroke-linecap="round"/>
+  <!-- Ringelschal (blau-weiß, wie ein Fischerhemd) -->
+  <path d="M84 236 q66 30 132 0 l4 18 q-70 30 -140 0 z" fill="#fffaf2" stroke="#23324d" stroke-width="3"/>
+  <path d="M100 244 l4 18 M122 250 l2 18 M146 252 l0 18 M170 250 l-2 18 M194 244 l-4 18" stroke="#2f5d8a" stroke-width="7"/>
+  <path d="M188 252 l10 40 l14 -4 l-8 -38" fill="#fffaf2" stroke="#23324d" stroke-width="3"/>
+  <path d="M192 264 l12 -2 M196 278 l12 -2" stroke="#2f5d8a" stroke-width="5"/>
+  <!-- Elbsegler-Mütze mit Teeblatt -->
+  <g transform="rotate(-10 150 96)">
+    <path d="M184 80 C178 60 190 44 210 44 C212 64 200 78 184 80 Z" fill="#7fae5a" stroke="#4f7a35" stroke-width="2.5"/>
+    <path d="M184 80 C194 68 202 56 208 46" fill="none" stroke="#4f7a35" stroke-width="2"/>
+    <path d="M96 96 c0 -28 108 -28 108 0 z" fill="#23324d" stroke="#141d2e" stroke-width="3"/>
+    <rect x="96" y="90" width="108" height="10" rx="3" fill="#2c3d5c" stroke="#141d2e" stroke-width="2.5"/>
+    <path d="M100 95 h100" stroke="#d9b45a" stroke-width="2.5"/>
+    <path d="M100 100 q36 18 74 0 z" fill="#141d2e"/>
+  </g>
+  <!-- Arm links winkt -->
+  <path d="M74 190 q-26 -10 -30 -40" fill="none" stroke="#3b2a20" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="44" cy="146" r="9" fill="#fffaf2" stroke="#3b2a20" stroke-width="3"/>
+  <!-- Arm rechts mit Zimtstock -->
+  <rect x="240" y="170" width="12" height="130" rx="5" fill="#a4643a" stroke="#6b3c1f" stroke-width="2.5"/>
+  <path d="M242 186 h8 M242 204 h8 M242 222 h8 M242 240 h8 M242 258 h8 M242 276 h8" stroke="#6b3c1f" stroke-width="1.6"/>
+  <path d="M226 206 q10 -2 14 -10" fill="none" stroke="#3b2a20" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="246" cy="194" r="9" fill="#fffaf2" stroke="#3b2a20" stroke-width="3"/>
+</svg>
